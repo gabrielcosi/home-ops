@@ -19,7 +19,7 @@ jobs:
     outputs:
       images: ${{ steps.extract.outputs.images }}
     env:
-      FLATE_VERSION: 'v0.8.0' # renovate: github-releases=home-operations/flate
+      FLATE_VERSION: 'v0.8.1' # renovate: github-releases=home-operations/flate
     steps:
       - name: Checkout PR
         uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
