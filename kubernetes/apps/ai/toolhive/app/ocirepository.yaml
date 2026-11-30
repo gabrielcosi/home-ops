@@ -9,6 +9,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.70.1
-    digest: sha256:645f02072fdf419d4e15959ddd83e206ef75db6e8bfeaff669d1afec0820020c
+    tag: 0.71.0
+    digest: sha256:255613fe44f34797b686371a48fd28ec779df516d61b71eb12a3c43be8719a58
   url: oci://ghcr.io/stacklok/toolhive/toolhive-operator
