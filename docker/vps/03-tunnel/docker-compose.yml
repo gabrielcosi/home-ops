@@ -6,7 +6,7 @@ x-logging: &default-logging
     max-file: "3"
 services:
   towonel-hub:
-    image: git.ow-ops.eu/towonel/towonel-node:1.15.1@sha256:aff722cc1509fd4c2a20ee87cccfad2f8f1558af366f366cfb110823fd60a941
+    image: git.ow-ops.eu/towonel/towonel-node:1.16.0@sha256:79d395ee4b8ec08e5014b7fa1b1328b67a7898677ba37def4ab6aae5023b24b8
     container_name: towonel-hub
     restart: unless-stopped
     user: "10001:10001"
