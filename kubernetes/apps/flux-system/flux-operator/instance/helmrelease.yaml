@@ -171,10 +171,10 @@ spec:
                         resources:
                           requests:
                             cpu: 5m
-                            memory: 32Mi
+                            memory: 64Mi
                           limits:
                             cpu: null
-                            memory: 64Mi
+                            memory: 128Mi
             target:
               kind: Deployment
               name: source-watcher
