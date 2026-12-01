@@ -83,7 +83,7 @@ spec:
     seccompProfile:
       type: RuntimeDefault
   resources:
-    cpu: "2"
+    cpu: 100m
     memory: 8Gi
     memoryLimit: 16Gi
 ---
