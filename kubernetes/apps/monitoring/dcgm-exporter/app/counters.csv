@@ -40,5 +40,5 @@ DCGM_FI_PROF_TENSOR_UTIL_RATIO, gauge, Ratio of cycles the tensor (HMMA) pipe is
 DCGM_FI_PROF_FP32_UTIL_RATIO, gauge, Ratio of cycles the fp32 pipes are active.
 DCGM_FI_PROF_FP16_UTIL_RATIO, gauge, Ratio of cycles the fp16 pipes are active.
 DCGM_FI_PROF_DRAM_UTIL_RATIO, gauge, Ratio of cycles the device memory interface is active.
-DCGM_FI_PROF_PCIE_TX_BYTES, gauge, Rate of data transmitted over the PCIe bus in bytes per second.
-DCGM_FI_PROF_PCIE_RX_BYTES, gauge, Rate of data received over the PCIe bus in bytes per second.
+DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND, gauge, Rate of data transmitted over the PCIe bus in bytes per second.
+DCGM_FI_PROF_PCIE_RX_BYTES_PER_SECOND, gauge, Rate of data received over the PCIe bus in bytes per second.

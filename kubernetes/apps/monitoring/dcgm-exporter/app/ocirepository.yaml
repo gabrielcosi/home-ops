@@ -9,6 +9,6 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 4.9.0
-    digest: sha256:78529fca401201118f36480c9c1696279350cc403f2cdb3d77b81fc5fb077337
+    tag: 4.10.0
+    digest: sha256:9687f0cf6593fd4723affcc20ad1ae8a4e9ddaead90b3fa8854744c2032eb079
   url: oci://registry.xcd.dev/x/nvidia.github.io/dcgm-exporter/helm-charts/dcgm-exporter

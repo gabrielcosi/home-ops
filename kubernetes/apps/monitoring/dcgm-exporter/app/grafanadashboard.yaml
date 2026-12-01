@@ -618,8 +618,8 @@ spec:
               "gridPos": {"h": 8, "w": 12, "x": 0, "y": 46},
               "datasource": {"type": "prometheus", "uid": "victoriametrics"},
               "targets": [
-                {"refId": "A", "expr": "label_replace(max by (instance, gpu, modelName) (DCGM_FI_PROF_PCIE_RX_BYTES{instance=~\"$instance\",modelName=~\"$model\"}), \"card\", \"$1\", \"modelName\", \"NVIDIA RTX (PRO [0-9]+).*\")", "legendFormat": "{{card}} rx"},
-                {"refId": "B", "expr": "label_replace(max by (instance, gpu, modelName) (DCGM_FI_PROF_PCIE_TX_BYTES{instance=~\"$instance\",modelName=~\"$model\"}), \"card\", \"$1\", \"modelName\", \"NVIDIA RTX (PRO [0-9]+).*\")", "legendFormat": "{{card}} tx"}
+                {"refId": "A", "expr": "label_replace(max by (instance, gpu, modelName) (DCGM_FI_PROF_PCIE_RX_BYTES_PER_SECOND{instance=~\"$instance\",modelName=~\"$model\"}), \"card\", \"$1\", \"modelName\", \"NVIDIA RTX (PRO [0-9]+).*\")", "legendFormat": "{{card}} rx"},
+                {"refId": "B", "expr": "label_replace(max by (instance, gpu, modelName) (DCGM_FI_PROF_PCIE_TX_BYTES_PER_SECOND{instance=~\"$instance\",modelName=~\"$model\"}), \"card\", \"$1\", \"modelName\", \"NVIDIA RTX (PRO [0-9]+).*\")", "legendFormat": "{{card}} tx"}
               ],
               "fieldConfig": {
                 "defaults": {
