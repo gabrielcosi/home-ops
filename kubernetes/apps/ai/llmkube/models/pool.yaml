@@ -6,7 +6,7 @@ metadata:
 spec:
   default: d3-flash
   swapPolicy: reclaim
-  swapBudget: "180s"
+  swapBudget: "360s"
   reclaimAfter: "1h"
   members:
     - inferenceServiceRef:
