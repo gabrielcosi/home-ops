@@ -10,13 +10,18 @@ spec:
         - alert: CrowdSecLogIntakeStalled
           expr: |-
             (
-              sum by (job) (increase(cs_parser_hits_ok_total[6h]))
-              or max by (job) (cs_info{job=~"crowdsec|crowdsec-agent-service"}) * 0
+              sum by (job) (increase(cs_parser_hits_ok_total{job="crowdsec-agent-service"}[6h]))
+              or sum by (job) (increase(cs_parser_hits_ok_total{job="crowdsec"}[24h]))
+              or sum by (job) (increase(cs_appsec_reqs_total[6h]))
+              or max by (job) (cs_info{job=~"crowdsec|crowdsec-agent-service|crowdsec-appsec-service"}) * 0
+            ) == 0
+            or sum by (job, source_namespace) (
+              label_replace(increase(cs_kubernetessource_hits_total[6h]), "source_namespace", "$1", "source", "([^/]+)/.*")
             ) == 0
           for: 30m
           annotations:
             summary: >-
-              CrowdSec {{ $labels.job }} has parsed no log lines for 6 hours
+              CrowdSec {{ $labels.job }}{{ with $labels.source_namespace }} ({{ . }} logs){{ end }} has stopped receiving input
           labels:
             severity: warning
 
