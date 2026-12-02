@@ -25,8 +25,10 @@ spec:
   dependsOn:
     - name: toolhive-operator-crds
       namespace: ai
-    - name: dragonfly
-      namespace: database
+    - name: dragonfly-operator
+      namespace: dragonfly-system
+  components:
+    - ../../../../components/dragonfly
   interval: 1h
   path: ./kubernetes/apps/ai/toolhive/app
   prune: true
@@ -35,7 +37,14 @@ spec:
     name: toolhive
   targetNamespace: ai
   healthChecks:
+    - apiVersion: dragonflydb.io/v1alpha1
+      kind: Dragonfly
+      name: toolhive-dragonfly
+      namespace: ai
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       name: toolhive-operator
       namespace: ai
+  postBuild:
+    substitute:
+      APP: toolhive

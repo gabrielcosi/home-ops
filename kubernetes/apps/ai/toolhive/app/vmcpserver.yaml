@@ -7,14 +7,22 @@ spec:
   authServerConfig:
     issuer: https://mcp.xcd.dev
     signingKeySecretRefs:
-      - name: toolhive-vmcp-secrets
+      - name: toolhive-secrets
         key: AUTH_SIGNING_KEY
     hmacSecretRefs:
-      - name: toolhive-vmcp-secrets
+      - name: toolhive-secrets
         key: AUTH_HMAC_KEY
     baselineClientScopes:
       - openid
       - offline_access
+    storage:
+      type: redis
+      redis:
+        addr: toolhive-dragonfly.ai.svc.cluster.local:6379
+        aclUserConfig:
+          passwordSecretRef:
+            name: toolhive-secrets
+            key: DRAGONFLY_PASSWORD
     tokenLifespans:
       accessTokenLifespan: 1h
       refreshTokenLifespan: 720h
@@ -25,7 +33,7 @@ spec:
           issuerUrl: https://auth.xcd.dev/application/o/toolhive/
           clientId: toolhive
           clientSecretRef:
-            name: toolhive-vmcp-secrets
+            name: toolhive-secrets
             key: OIDC_CLIENT_SECRET
           redirectUri: https://mcp.xcd.dev/oauth/callback
           allowPrivateIPs: true
@@ -63,13 +71,14 @@ spec:
             - name: OPENAI_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: toolhive-vmcp-secrets
+                  name: toolhive-secrets
                   key: OPENAI_API_KEY
   sessionStorage:
     provider: redis
-    address: dragonfly.database.svc.cluster.local:6379
-    db: 7
-    keyPrefix: 'thv:vmcp:mcp-gateway:'
+    address: toolhive-dragonfly.ai.svc.cluster.local:6379
+    passwordRef:
+      name: toolhive-secrets
+      key: DRAGONFLY_PASSWORD
   groupRef:
     name: mcp-tools
   telemetryConfigRef:
