@@ -36,9 +36,9 @@ Allowed (non-mutating): `flate test|build|diff`, `mise run //kubernetes:view-sec
 
 flate renders what Flux applies (Kustomizations + HelmReleases + `postBuild` substitutions + components + OCI/Helm/Git sources).
 
-- Whole tree (PASS/FAIL per object, non-zero exit on failure): `flate test all --path ./kubernetes`
-- Change vs a baseline branch (git-to-git, not the live cluster): `flate diff all --path ./kubernetes --base main`
-- Render one app: `flate build hr --path ./kubernetes <app>` (or `build ks --namespace <ns> <app>`)
+- Whole tree (PASS/FAIL per object, non-zero exit on failure): `flate test all --path ./kubernetes/apps`
+- Change vs a baseline branch (git-to-git, not the live cluster): `flate diff all --path ./kubernetes/apps --base main`
+- Render one namespace, charts included: `flate build all --path ./kubernetes/apps -n <ns>`
 
 kritika reviews every PR, with `flate` installed to render its Flux changes; on Renovate's it follows `.agents/skills/renovate/SKILL.md` and its confidence score gates automerge through the `Kritika / Review` check. Its repository settings live in `.kritika.yaml`.
 
