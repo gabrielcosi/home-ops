@@ -6,9 +6,13 @@ metadata:
   annotations:
     anubis.home/skip-route-patch: 'true'
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: forgejo
+    spec:
+      url: oci://code.forgejo.org/forgejo-helm/forgejo
+      ref:
+        tag: 17.3.3
+        digest: sha256:420f4ece79befff4c7b58afff86eda5632eede333a583571f274ddad409c6eb8
   interval: 1h
   values:
     replicaCount: 1

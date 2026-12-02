@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: cachette
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: cachette
+    spec:
+      url: oci://git.xcd.dev/gabrielcosi/charts/cachette
+      ref:
+        tag: 0.10.3
+        digest: sha256:5a05a686c942384fbe8da25083c8bf6a444c4afb8e29799b693ccf8407fe06c4
   interval: 1h
   values:
     defaultPodOptions:

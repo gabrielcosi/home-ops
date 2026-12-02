@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: miroir
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: miroir
+    spec:
+      url: oci://ghcr.io/home-operations/charts/miroir
+      ref:
+        tag: 0.12.15
+        digest: sha256:56ac92129b188dc365953eb3a6891d798cd691faf3b6b87524f9099bb740b395
   interval: 1h
   values:
     autoEvictAfter: 1h

@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: memini
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: memini
+    spec:
+      url: oci://registry.xcd.dev/x/registry.erwanleboucher.dev/eleboucher/charts/memini
+      ref:
+        tag: v0.7.40
+        digest: sha256:a83726f946fa8a373f7d0d5f9858fe352ffc47ba72dd0a80bf384bbcbaf94a0d
   interval: 1h
   values:
     global:

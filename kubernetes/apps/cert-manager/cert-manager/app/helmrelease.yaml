@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: cert-manager
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: cert-manager
+    spec:
+      url: oci://quay.io/jetstack/charts/cert-manager
+      ref:
+        tag: v1.21.3
+        digest: sha256:e482675aec32862d323a9218293ff7de81192337998615e4378c56498473f240
   interval: 1h
   values:
     crds:

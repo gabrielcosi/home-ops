@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: runner
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: runner
+    spec:
+      url: oci://registry.xcd.dev/x/git.erwanleboucher.dev/eleboucher/charts/forgejo-runner
+      ref:
+        tag: 13.3.1
+        digest: sha256:85d7c1e5d0b392424dc79192aa06c91daa88b61eda50147ab0da81b74c698e65
   interval: 1h
   valuesFrom:
     - kind: ConfigMap

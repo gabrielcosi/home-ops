@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: keda
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: keda
+    spec:
+      url: oci://registry.xcd.dev/x/kedacore.github.io/charts/keda
+      ref:
+        tag: 2.21.1
+        digest: sha256:6cd91636a18077a82065ae3b273284ce724c446b149bf16b55c1315c57bae3eb
   interval: 1h
   values:
     enableServiceLinks: false

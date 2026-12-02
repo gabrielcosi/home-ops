@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: external-secrets
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: external-secrets
+    spec:
+      url: oci://ghcr.io/external-secrets/charts/external-secrets
+      ref:
+        tag: 2.15.0
+        digest: sha256:839666a0c7dd395b4c6bdc616e31b3a839407afbedf33620696578ab6f2268cb
   interval: 1h
   values:
     leaderElect: true

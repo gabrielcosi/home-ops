@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: plugin-barman-cloud
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: plugin-barman-cloud
+    spec:
+      url: oci://ghcr.io/cloudnative-pg/charts/plugin-barman-cloud
+      ref:
+        tag: 0.9.0
+        digest: sha256:d34ada2eedffaee9153c6ae31e0e5b93fd28765cc8fba7c5fb45d4ed6b60df1a
   interval: 1h
   values:
     resources:

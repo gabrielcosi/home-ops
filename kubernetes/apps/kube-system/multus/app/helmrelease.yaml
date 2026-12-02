@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: multus
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: multus
+    spec:
+      url: oci://ghcr.io/home-operations/charts/multus
+      ref:
+        tag: 0.1.2
+        digest: sha256:05c548d9bab6ca77b294888ab1f7b0adf863bd54dc4c20ceb3be3987b83c7e83
   interval: 1h
   values:
     resources:

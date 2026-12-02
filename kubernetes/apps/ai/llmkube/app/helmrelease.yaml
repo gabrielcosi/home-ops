@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: llmkube
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: llmkube
+    spec:
+      url: oci://ghcr.io/defilantech/charts/llmkube
+      ref:
+        tag: 0.10.19
+        digest: sha256:13380f7e22f5132249261eecab5dc71f899080966c220ea5122f2cee045cd2ee
   interval: 1h
   values:
     controllerManager:

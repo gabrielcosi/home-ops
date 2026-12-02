@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: external-dns
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: external-dns
+    spec:
+      url: oci://registry.xcd.dev/x/kubernetes-sigs.github.io/external-dns/external-dns
+      ref:
+        tag: 1.24.0
+        digest: sha256:18b384cae6c84382c3915184647c897f3683d743dac8b2eab9a4eea1d7661c74
   interval: 1h
   values:
     fullnameOverride: external-dns-unifi

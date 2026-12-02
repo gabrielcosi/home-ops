@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: toolhive-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: toolhive-operator
+    spec:
+      url: oci://ghcr.io/stacklok/toolhive/toolhive-operator
+      ref:
+        tag: 0.72.0
+        digest: sha256:1d612a1d96b6d4ebea86cccac0f31f85f682e67375d0f390a55f4ee0a8f1a43b
   interval: 1h
   values:
     operator:

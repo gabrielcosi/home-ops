@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: tailscale-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: tailscale-operator
+    spec:
+      url: oci://registry.xcd.dev/x/pkgs.tailscale.com/helmcharts/tailscale-operator
+      ref:
+        tag: 1.104.7
+        digest: sha256:ac1273fe1a83d944bd55bdeb1ede082db90c54754a1feeb7c2a1f773490575f3
   interval: 1h
   values:
     oauthSecretVolume:

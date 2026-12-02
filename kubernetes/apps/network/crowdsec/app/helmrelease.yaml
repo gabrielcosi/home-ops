@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: crowdsec
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: crowdsec
+    spec:
+      url: oci://ghcr.io/crowdsecurity/helm-charts/crowdsec
+      ref:
+        tag: 0.24.3
+        digest: sha256:cae3cb95b97e0e4de1e19060adf7ebe7ece799b9a0a9620294e2118a9822178b
   install:
     disableSchemaValidation: true # the chart schema has no entry for the kubernetes pod-log acquisition source
   interval: 1h

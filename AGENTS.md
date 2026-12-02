@@ -6,7 +6,7 @@ Operational guide for coding agents working in this repository.
 
 Homelab infrastructure-as-code. Work from the repo root.
 
-- `kubernetes/` — Flux-managed cluster: `HelmRelease` + `OCIRepository`/`HelmRepository`, with reusable Kustomize Components.
+- `kubernetes/` — Flux-managed cluster: `HelmRelease` with an inline `OCIRepository` chart, with reusable Kustomize Components.
 - `talos/` — Talos machine-config rendering (minijinja + `talosctl`).
 - `bootstrap/` — mise tasks that bring up a fresh cluster (secrets, CRDs, core apps).
 - `ansible/` + `docker/` — off-cluster nodes (VPS edge). `ansible` provisions them (`mise run //ansible:install|deploy <target>`); `docker/` holds their Compose stacks, deployed by doco-cd (compose-GitOps), not Flux.
@@ -53,7 +53,7 @@ kritika reviews every PR, with `flate` installed to render its Flux changes; on 
 
 ### Flux
 
-- App shape: `kubernetes/apps/<group>/<app>` with a `ks.yaml` (Flux `Kustomization`) and an `app/` dir (`OCIRepository`/`HelmRepository` + `HelmRelease` + manifests). Apps use HelmReleases, not kustomize `helmCharts` inflation.
+- App shape: `kubernetes/apps/<group>/<app>` with a `ks.yaml` (Flux `Kustomization`) and an `app/` dir (`HelmRelease` + manifests). Apps use HelmReleases, not kustomize `helmCharts` inflation.
 - Reusable Kopiur/dragonfly/alert behaviour attaches via `components` at the `ks.yaml` layer, parameterized with `postBuild.substitute`.
 
 ### Secrets
@@ -62,7 +62,7 @@ kritika reviews every PR, with `flate` installed to render its Flux changes; on 
 
 ### Renovate & git hygiene
 
-- Pin every version explicitly — source tags (`OCIRepository`/`HelmRepository` `ref`), container image tags, tool/provider versions; no floating tags or ranges. Renovate proposes the bumps.
+- Pin every version explicitly — chart tags (`HelmRelease` `spec.chart.spec.ref`), container image tags, tool/provider versions; no floating tags or ranges. Renovate proposes the bumps.
 - Small, low-risk changes go straight to `main`. Big or infra changes go through a Forgejo PR, merged in Forgejo, never by pushing to `main`.
 - Never push a branch or open a PR without the user's explicit approval for that PR.
 - Apply a `talos/` change to the nodes from its PR branch before the PR merges, so `main` only carries config that is live.

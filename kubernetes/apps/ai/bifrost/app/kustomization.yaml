@@ -7,7 +7,6 @@ resources:
   - ./helmrelease.yaml
   - ./httproute.yaml
   - ./netpol.yaml
-  - ./ocirepository.yaml
   - ./pdb.yaml
   - ./prometheusrule.yaml
   - ./servicemonitor.yaml

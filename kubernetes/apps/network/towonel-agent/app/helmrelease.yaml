@@ -4,9 +4,13 @@ kind: HelmRelease
 metadata:
   name: towonel-agent
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: towonel-agent
+    spec:
+      url: oci://registry.xcd.dev/x/git.ow-ops.eu/towonel/charts/towonel-agent
+      ref:
+        tag: 1.16.0
+        digest: sha256:08885a6c0f172686187be8ba44aae0acba049c9b06fd0c52b336ce13b784f7a9
   interval: 1h
   values:
     controllers:
