@@ -32,6 +32,11 @@ spec:
               PAPERLESS_TIME_ZONE: Europe/Berlin
               PAPERLESS_URL: https://paperless.xcd.dev
               PAPERLESS_OCR_LANGUAGE: deu+eng+spa
+              PAPERLESS_REDIS:
+                valueFrom:
+                  secretKeyRef:
+                    name: paperless-ngx-dragonfly
+                    key: url
               PAPERLESS_FILENAME_FORMAT: '{{ `{{ created_year }}/{{ document_type }}/{{ created_year }}-{{ created_month }}-{{ created_day }}_{{ title }}` }}'
               PAPERLESS_DATA_DIR: /paperless/data
               PAPERLESS_MEDIA_ROOT: /paperless/media

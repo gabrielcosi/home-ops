@@ -37,6 +37,11 @@ spec:
                   secretKeyRef:
                     name: outline-postgres
                     key: url
+              REDIS_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: outline-dragonfly
+                    key: url
               # General
               TZ: Europe/Berlin
               URL: 'https://docs.xcd.dev'

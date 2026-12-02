@@ -5,17 +5,43 @@ metadata:
   name: dragonfly-allow-clients
   namespace: database
 spec:
-  description: Allow any in-cluster pod to reach the shared Dragonfly client port; egress only to replicas.
+  description: Allow the shared Dragonfly clients, its replicas, and the operator in; egress only to replicas.
   endpointSelector:
     matchLabels:
       k8s:app: dragonfly
       k8s:app.kubernetes.io/name: dragonfly
   ingress:
-    - fromEntities:
-        - cluster
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: home
+            k8s:app.kubernetes.io/name: paperless-ngx
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            k8s:app.kubernetes.io/name: outline
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            k8s:app.kubernetes.io/name: searxng
+        - matchLabels:
+            k8s:app.kubernetes.io/controller: anubis
+          matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
       toPorts:
         - ports:
             - port: "6379"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: dragonfly-system
+            k8s:app.kubernetes.io/name: dragonfly-operator
+        - matchLabels:
+            k8s:app: dragonfly
+            k8s:app.kubernetes.io/name: dragonfly
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+            - port: "9999"
               protocol: TCP
   egress:
     - toEndpoints:

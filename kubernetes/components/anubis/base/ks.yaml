@@ -16,7 +16,6 @@ spec:
       ANUBIS_TARGET: ${ANUBIS_TARGET}
       ANUBIS_DIFFICULTY: '${ANUBIS_DIFFICULTY:="4"}'
       ANUBIS_ALLOW_PATH_REGEX: '${ANUBIS_ALLOW_PATH_REGEX:=^/-anubis-extra-paths-disabled-}'
-      ANUBIS_VALKEY_URL: '${ANUBIS_VALKEY_URL:=redis://dragonfly.database.svc.cluster.local:6379/10}'
   prune: true
   retryInterval: 2m
   sourceRef:
