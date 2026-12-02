@@ -42,7 +42,7 @@ metadata:
 spec:
   modelRef: d3-flash
   runtime: vllm
-  image: docker.io/vllm/vllm-openai:nightly@sha256:3f80650e404965216b36042caca709598d4163342366d86c4247a06541eca81d # renovate: docker=docker.io/vllm/vllm-openai
+  image: docker.io/vllm/vllm-openai:nightly@sha256:206f242402932fa9b6d1a9f8887a52f0ff591c9764ed6f06177ff211d8b5f02a # renovate: docker=docker.io/vllm/vllm-openai
   containerPort: 8080
   parallelSlots: 4
   hubOffline: true
