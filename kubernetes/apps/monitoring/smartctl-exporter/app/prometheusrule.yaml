@@ -57,6 +57,53 @@ spec:
           labels:
             severity: warning
 
+        - alert: SmartDeviceWearHigh
+          expr: |-
+            smartctl_device_percentage_used > 80
+          for: 1h
+          annotations:
+            summary: >-
+              Drive {{ $labels.device }} on {{ $labels.instance }} has used {{ $value }}% of its rated endurance
+          labels:
+            severity: warning
+
+        - alert: SmartDeviceWearingFast
+          expr: |-
+            (100 - max by (instance, serial_number) (smartctl_device_percentage_used * on (instance, device) group_left (serial_number) smartctl_device))
+              / (deriv((max by (instance, serial_number) (smartctl_device_percentage_used * on (instance, device) group_left (serial_number) smartctl_device))[14d:1h]) * 86400 > 0)
+              < 180
+          for: 6h
+          annotations:
+            summary: >-
+              Drive {{ $labels.serial_number }} on {{ $labels.instance }} reaches its rated endurance in {{ $value | humanize }} days
+          labels:
+            severity: warning
+
+        - alert: SmartDeviceWritesIncreased
+          expr: |-
+            (
+              avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m])
+                / avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d)
+              > 1.5
+            )
+            and avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m]) * 86400 > 50e9
+            and count_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d) > 3600
+          for: 1h
+          annotations:
+            summary: >-
+              Drive {{ $labels.serial_number }} on {{ $labels.instance }} has written {{ $value | humanize }}x its usual daily volume this week
+          labels:
+            severity: warning
+
+        - alert: SmartDeviceCrcErrorsIncreasing
+          expr: |-
+            increase(smartctl_device_attribute{attribute_name=~".*CRC_Error_Count", attribute_value_type="raw"}[1h]) > 0
+          annotations:
+            summary: >-
+              Drive {{ $labels.device }} on {{ $labels.instance }} is logging new interface CRC errors
+          labels:
+            severity: warning
+
         - alert: SmartDeviceInterfaceSlow
           expr: |-
             smartctl_device_interface_speed{speed_type="current"} != on(instance, device) smartctl_device_interface_speed{speed_type="max"}
