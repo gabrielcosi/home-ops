@@ -31,7 +31,7 @@ spec:
   modelRef: qwen3-8-flash-next
   runtime: generic
   stageModel: true
-  image: ghcr.io/gabrielcosi/containers/basalt:v0.6.0@sha256:3b13eccd145c781c32c835b50f0e28da659266aae357898d50cbf28590313dfd # renovate: docker=ghcr.io/gabrielcosi/containers/basalt
+  image: ghcr.io/gabrielcosi/containers/basalt:v0.6.1@sha256:d4d2928964b784b3fdbf8045cfab2b758b6c7b93d769f2064b8aa88ebf7beb9e # renovate: docker=ghcr.io/gabrielcosi/containers/basalt
   replicas: 1
   args:
     - serve
