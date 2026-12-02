@@ -165,4 +165,4 @@ usage = '''
 arg "<ns>" help="Namespace of the Flux Kustomization"
 arg "<ks>" help="Name of the Flux Kustomization"
 '''
-run = 'flate build ks --namespace "$usage_ns" --path . --output yaml "$usage_ks"'
+run = 'flate build ks --namespace "$usage_ns" --output yaml "$usage_ks"'
