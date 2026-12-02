@@ -9,7 +9,7 @@ spec:
     - ping
     - push
   secretRef:
-    name: flux-secrets
+    name: github-webhook-token-secret
   resources:
     - apiVersion: source.toolkit.fluxcd.io/v1
       kind: GitRepository
