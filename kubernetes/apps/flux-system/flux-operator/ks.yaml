@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: flux-operator
-    namespace: flux-system
   targetNamespace: flux-system
   wait: true
 ---
@@ -27,6 +26,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: flux-operator
-    namespace: flux-system
   targetNamespace: flux-system
   wait: false

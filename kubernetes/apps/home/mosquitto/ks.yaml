@@ -16,7 +16,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: mosquitto
-    namespace: flux-system
   targetNamespace: home
   wait: false
   postBuild:

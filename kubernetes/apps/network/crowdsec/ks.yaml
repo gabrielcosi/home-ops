@@ -22,7 +22,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: crowdsec
-    namespace: flux-system
   targetNamespace: network
   wait: false
   postBuild:
@@ -48,6 +47,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: crowdsec
-    namespace: flux-system
   targetNamespace: network
   wait: false

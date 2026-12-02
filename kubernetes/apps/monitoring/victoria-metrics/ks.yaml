@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: victoria-metrics
-    namespace: flux-system
   targetNamespace: monitoring
   wait: true
 ---
@@ -31,6 +30,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: victoria-metrics
-    namespace: flux-system
   targetNamespace: monitoring
   wait: false

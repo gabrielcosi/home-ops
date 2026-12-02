@@ -10,6 +10,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: wyoming-openai
-    namespace: flux-system
   targetNamespace: home
   wait: false

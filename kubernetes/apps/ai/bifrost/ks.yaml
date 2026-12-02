@@ -17,7 +17,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: bifrost
-    namespace: flux-system
   targetNamespace: ai
   wait: false
   postBuild:

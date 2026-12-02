@@ -16,7 +16,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: prowlarr
-    namespace: flux-system
   targetNamespace: media
   wait: false
   postBuild:

@@ -20,5 +20,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: tailscale
-    namespace: flux-system
   wait: false

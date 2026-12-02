@@ -24,6 +24,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: kritika
-    namespace: flux-system
   targetNamespace: kritika
   wait: false

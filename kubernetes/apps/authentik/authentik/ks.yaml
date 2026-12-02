@@ -26,6 +26,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: authentik
-    namespace: flux-system
   targetNamespace: authentik
   wait: false

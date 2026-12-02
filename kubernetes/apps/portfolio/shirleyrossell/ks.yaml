@@ -15,6 +15,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: shirleyrossell
-    namespace: flux-system
   targetNamespace: portfolio
   wait: false

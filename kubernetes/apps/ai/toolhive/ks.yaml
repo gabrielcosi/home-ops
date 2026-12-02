@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: toolhive
-    namespace: flux-system
   targetNamespace: ai
   wait: false
   healthChecks:
@@ -35,7 +34,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: toolhive
-    namespace: flux-system
   targetNamespace: ai
   wait: false
   healthChecks:

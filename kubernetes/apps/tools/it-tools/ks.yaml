@@ -15,7 +15,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: it-tools
-    namespace: flux-system
   targetNamespace: tools
   wait: false
   postBuild:

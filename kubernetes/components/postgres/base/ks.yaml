@@ -23,7 +23,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: ${APP}
-    namespace: flux-system
   targetNamespace: database
   wait: false
   postBuild:

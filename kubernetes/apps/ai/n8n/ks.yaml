@@ -16,7 +16,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: n8n
-    namespace: flux-system
   targetNamespace: ai
   wait: false
   postBuild:

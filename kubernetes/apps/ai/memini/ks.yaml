@@ -16,7 +16,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: memini
-    namespace: flux-system
   targetNamespace: ai
   wait: false
   postBuild:

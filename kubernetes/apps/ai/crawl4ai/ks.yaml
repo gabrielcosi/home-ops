@@ -10,6 +10,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: crawl4ai
-    namespace: flux-system
   targetNamespace: ai
   wait: false

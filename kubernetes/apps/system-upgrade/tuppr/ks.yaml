@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: tuppr
-    namespace: flux-system
   targetNamespace: system-upgrade
   wait: true
 ---
@@ -31,6 +30,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: tuppr
-    namespace: flux-system
   targetNamespace: system-upgrade
   wait: false

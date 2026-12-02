@@ -10,6 +10,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: gate
-    namespace: flux-system
   targetNamespace: games
   wait: false

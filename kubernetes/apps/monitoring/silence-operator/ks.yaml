@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: silence-operator
-    namespace: flux-system
   targetNamespace: monitoring
   wait: true
 ---
@@ -27,6 +26,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: silence-operator
-    namespace: flux-system
   targetNamespace: monitoring
   wait: false

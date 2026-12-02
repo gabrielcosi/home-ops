@@ -15,6 +15,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: snapshot-controller
-    namespace: flux-system
   targetNamespace: kube-system
   wait: false

@@ -20,6 +20,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: runner-shirley
-    namespace: flux-system
   targetNamespace: forgejo
   wait: false

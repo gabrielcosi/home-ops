@@ -15,7 +15,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: llmkube
-    namespace: flux-system
   targetNamespace: ai
   wait: false
 ---
@@ -35,6 +34,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: llmkube
-    namespace: flux-system
   targetNamespace: ai
   wait: false

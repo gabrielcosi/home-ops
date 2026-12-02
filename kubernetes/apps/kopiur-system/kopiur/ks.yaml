@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: kopiur
-    namespace: flux-system
   targetNamespace: kopiur-system
   wait: false
   healthChecks:
@@ -32,6 +31,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: kopiur
-    namespace: flux-system
   targetNamespace: kopiur-system
   wait: false

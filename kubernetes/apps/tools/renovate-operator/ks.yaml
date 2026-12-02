@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: renovate-operator
-    namespace: flux-system
   targetNamespace: tools
   wait: false
   healthChecks:
@@ -32,6 +31,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: renovate-operator
-    namespace: flux-system
   targetNamespace: tools
   wait: false

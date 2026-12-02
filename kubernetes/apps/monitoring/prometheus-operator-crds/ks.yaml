@@ -10,6 +10,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: prometheus-operator-crds
-    namespace: flux-system
   targetNamespace: monitoring
   wait: false

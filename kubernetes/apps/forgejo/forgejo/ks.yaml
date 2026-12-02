@@ -37,7 +37,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: forgejo
-    namespace: flux-system
   targetNamespace: forgejo
   wait: false
   postBuild:

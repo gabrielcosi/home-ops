@@ -10,6 +10,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: coredns
-    namespace: flux-system
   targetNamespace: kube-system
   wait: false

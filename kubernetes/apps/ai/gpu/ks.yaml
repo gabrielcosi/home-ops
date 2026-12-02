@@ -13,6 +13,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: gpu
-    namespace: flux-system
   targetNamespace: ai
   wait: false

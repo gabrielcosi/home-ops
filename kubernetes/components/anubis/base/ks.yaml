@@ -22,6 +22,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: ${APP}
-    namespace: flux-system
   targetNamespace: ${APP_NAMESPACE}
   wait: false

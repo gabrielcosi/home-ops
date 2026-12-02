@@ -15,7 +15,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: envoy-gateway
-    namespace: flux-system
   targetNamespace: network
   wait: false
 ---
@@ -33,6 +32,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: envoy-gateway
-    namespace: flux-system
   targetNamespace: network
   wait: false

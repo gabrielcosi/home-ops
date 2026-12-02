@@ -25,5 +25,4 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: onepassword-connect
-    namespace: flux-system
   targetNamespace: external-secrets

@@ -25,7 +25,6 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: gabrielcosi
-    namespace: flux-system
   targetNamespace: portfolio
   wait: false
   postBuild:
