@@ -99,7 +99,7 @@ spec:
             k8s:io.kubernetes.pod.namespace: flux-system
             k8s:app: notification-controller
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: system-upgrade
+            k8s:io.kubernetes.pod.namespace: tuppr-system
             k8s:app.kubernetes.io/name: tuppr
       toPorts:
         - ports:
