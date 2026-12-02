@@ -2,7 +2,6 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
     "github>home-operations/renovate-presets#12.0.0",
-    "github>home-operations/renovate-presets//apps/cnpg.json5#12.0.0",
     "github>home-operations/renovate-presets//apps/grafanaDashboards.json5#12.0.0",
     "github>home-operations/renovate-presets//apps/searxng.json5#12.0.0",
     "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
@@ -10,6 +9,15 @@
   ],
   assignees: ["@gabrielcosi"],
   customManagers: [
+    {
+      description: "Process CNPG extension image references",
+      customType: "regex",
+      managerFilePatterns: ["/\\.ya?ml$/"],
+      matchStrings: [
+        "reference:\\s+(?<depName>[^@\\s]+):(?<currentValue>[^@\\s/]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
+      ],
+      datasourceTemplate: "docker",
+    },
     {
       customType: "regex",
       description: "Process trailing-comment annotated dependencies",
@@ -202,10 +210,11 @@
       allowedVersions: "/[.]dev\\d+$/",
     },
     {
-      description: "Keep PG18 CNPG clusters on PG18 standard images",
+      description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
+      matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
-      versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-standard-trixie$",
-      allowedVersions: "/^18\\.\\d+-standard-trixie$/",
+      matchUpdateTypes: ["major"],
+      enabled: false,
     },
     { matchUpdateTypes: ["major"], addLabels: ["type/major"] },
     { matchUpdateTypes: ["minor"], addLabels: ["type/minor"] },

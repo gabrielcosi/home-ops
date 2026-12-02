@@ -10,7 +10,7 @@ spec:
     - ../../../../components/anubis
     - ../../../../components/dragonfly
   dependsOn:
-    - name: cloudnative-pg
+    - name: cloudnative-pg-catalog
       namespace: cnpg-system
     - name: plugin-barman-cloud
       namespace: cnpg-system
