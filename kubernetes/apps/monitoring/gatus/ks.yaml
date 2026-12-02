@@ -18,7 +18,6 @@ spec:
     kind: ExternalArtifact
     name: gatus
   targetNamespace: monitoring
-  wait: false
   postBuild:
     substitute:
       APP: gatus

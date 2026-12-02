@@ -20,7 +20,6 @@ spec:
     kind: ExternalArtifact
     name: bazarr
   targetNamespace: media
-  wait: false
   postBuild:
     substitute:
       APP: bazarr

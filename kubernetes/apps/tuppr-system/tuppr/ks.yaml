@@ -31,4 +31,3 @@ spec:
     kind: ExternalArtifact
     name: tuppr
   targetNamespace: tuppr-system
-  wait: false

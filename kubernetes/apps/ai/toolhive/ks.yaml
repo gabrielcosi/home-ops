@@ -11,7 +11,6 @@ spec:
     kind: ExternalArtifact
     name: toolhive
   targetNamespace: ai
-  wait: false
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
@@ -35,7 +34,6 @@ spec:
     kind: ExternalArtifact
     name: toolhive
   targetNamespace: ai
-  wait: false
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease

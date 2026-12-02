@@ -27,4 +27,3 @@ spec:
     kind: ExternalArtifact
     name: silence-operator
   targetNamespace: monitoring
-  wait: false

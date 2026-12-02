@@ -29,7 +29,6 @@ spec:
     kind: ExternalArtifact
     name: outline
   targetNamespace: tools
-  wait: false
   postBuild:
     substitute:
       APP: outline

@@ -17,7 +17,6 @@ spec:
     kind: ExternalArtifact
     name: zigbee
   targetNamespace: home
-  wait: false
   postBuild:
     substitute:
       APP: zigbee

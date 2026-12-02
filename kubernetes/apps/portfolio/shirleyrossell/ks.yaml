@@ -16,4 +16,3 @@ spec:
     kind: ExternalArtifact
     name: shirleyrossell
   targetNamespace: portfolio
-  wait: false

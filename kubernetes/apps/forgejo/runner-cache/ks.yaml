@@ -21,4 +21,3 @@ spec:
     kind: ExternalArtifact
     name: runner-cache
   targetNamespace: forgejo
-  wait: false

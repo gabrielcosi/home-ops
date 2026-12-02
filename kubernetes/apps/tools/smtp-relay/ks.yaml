@@ -11,4 +11,3 @@ spec:
     kind: ExternalArtifact
     name: smtp-relay
   targetNamespace: tools
-  wait: false

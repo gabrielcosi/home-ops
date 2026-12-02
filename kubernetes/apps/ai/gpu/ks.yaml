@@ -14,4 +14,3 @@ spec:
     kind: ExternalArtifact
     name: gpu
   targetNamespace: ai
-  wait: false

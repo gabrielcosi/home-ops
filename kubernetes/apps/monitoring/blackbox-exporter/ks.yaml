@@ -11,4 +11,3 @@ spec:
     kind: ExternalArtifact
     name: blackbox-exporter
   targetNamespace: monitoring
-  wait: false

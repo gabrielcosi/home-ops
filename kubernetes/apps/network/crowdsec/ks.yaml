@@ -23,7 +23,6 @@ spec:
     kind: ExternalArtifact
     name: crowdsec
   targetNamespace: network
-  wait: false
   postBuild:
     substitute:
       APP: crowdsec
@@ -48,4 +47,3 @@ spec:
     kind: ExternalArtifact
     name: crowdsec
   targetNamespace: network
-  wait: false

@@ -24,7 +24,6 @@ spec:
     kind: ExternalArtifact
     name: ${APP}
   targetNamespace: database
-  wait: false
   postBuild:
     substitute:
       APP: ${APP}

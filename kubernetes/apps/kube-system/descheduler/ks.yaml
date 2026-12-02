@@ -11,4 +11,3 @@ spec:
     kind: ExternalArtifact
     name: descheduler
   targetNamespace: kube-system
-  wait: false

@@ -23,4 +23,3 @@ spec:
     kind: ExternalArtifact
     name: runner
   targetNamespace: forgejo
-  wait: false

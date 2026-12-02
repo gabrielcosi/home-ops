@@ -17,7 +17,6 @@ spec:
     kind: ExternalArtifact
     name: matter
   targetNamespace: home
-  wait: false
   postBuild:
     substitute:
       APP: matter

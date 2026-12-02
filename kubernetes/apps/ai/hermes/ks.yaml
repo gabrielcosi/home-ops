@@ -19,7 +19,6 @@ spec:
     kind: ExternalArtifact
     name: hermes
   targetNamespace: ai
-  wait: false
   postBuild:
     substitute:
       APP: hermes

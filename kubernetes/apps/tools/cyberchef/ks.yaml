@@ -16,7 +16,6 @@ spec:
     kind: ExternalArtifact
     name: cyberchef
   targetNamespace: tools
-  wait: false
   postBuild:
     substitute:
       APP: cyberchef

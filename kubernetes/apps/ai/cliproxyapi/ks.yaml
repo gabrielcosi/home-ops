@@ -17,7 +17,6 @@ spec:
     kind: ExternalArtifact
     name: cliproxyapi
   targetNamespace: ai
-  wait: false
   postBuild:
     substitute:
       APP: cliproxyapi

@@ -11,4 +11,3 @@ spec:
     kind: ExternalArtifact
     name: karma
   targetNamespace: monitoring
-  wait: false

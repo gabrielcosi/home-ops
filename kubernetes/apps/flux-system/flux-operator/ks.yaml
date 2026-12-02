@@ -27,4 +27,3 @@ spec:
     kind: ExternalArtifact
     name: flux-operator
   targetNamespace: flux-system
-  wait: false

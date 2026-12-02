@@ -17,7 +17,6 @@ spec:
     kind: ExternalArtifact
     name: prowlarr
   targetNamespace: media
-  wait: false
   postBuild:
     substitute:
       APP: prowlarr

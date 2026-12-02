@@ -16,4 +16,3 @@ spec:
     kind: ExternalArtifact
     name: dragonfly-operator
   targetNamespace: dragonfly-system
-  wait: false

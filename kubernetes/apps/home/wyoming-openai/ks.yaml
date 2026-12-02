@@ -11,4 +11,3 @@ spec:
     kind: ExternalArtifact
     name: wyoming-openai
   targetNamespace: home
-  wait: false

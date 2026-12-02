@@ -23,4 +23,3 @@ spec:
     kind: ExternalArtifact
     name: ${APP}
   targetNamespace: ${APP_NAMESPACE}
-  wait: false

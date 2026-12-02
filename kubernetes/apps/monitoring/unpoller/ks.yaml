@@ -11,4 +11,3 @@ spec:
     kind: ExternalArtifact
     name: unpoller
   targetNamespace: monitoring
-  wait: false

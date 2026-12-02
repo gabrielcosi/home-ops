@@ -16,4 +16,3 @@ spec:
     kind: ExternalArtifact
     name: towonel-agent
   targetNamespace: network
-  wait: false

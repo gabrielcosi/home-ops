@@ -20,7 +20,6 @@ spec:
     kind: ExternalArtifact
     name: jellyfin
   targetNamespace: media
-  wait: false
   postBuild:
     substitute:
       APP: jellyfin

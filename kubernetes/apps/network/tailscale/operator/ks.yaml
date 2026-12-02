@@ -16,4 +16,3 @@ spec:
     kind: ExternalArtifact
     name: tailscale
   targetNamespace: network
-  wait: false

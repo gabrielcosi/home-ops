@@ -20,4 +20,3 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: tailscale
-  wait: false

@@ -27,4 +27,3 @@ spec:
     kind: ExternalArtifact
     name: grafana-operator
   targetNamespace: monitoring
-  wait: false

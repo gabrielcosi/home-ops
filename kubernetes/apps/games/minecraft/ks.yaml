@@ -17,7 +17,6 @@ spec:
     kind: ExternalArtifact
     name: minecraft
   targetNamespace: games
-  wait: false
   postBuild:
     substitute:
       APP: minecraft

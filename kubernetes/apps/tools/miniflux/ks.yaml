@@ -23,7 +23,6 @@ spec:
     kind: ExternalArtifact
     name: miniflux
   targetNamespace: tools
-  wait: false
   postBuild:
     substitute:
       APP: miniflux

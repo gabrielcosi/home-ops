@@ -19,7 +19,6 @@ spec:
     kind: ExternalArtifact
     name: paperless-ngx
   targetNamespace: home
-  wait: false
   postBuild:
     substitute:
       APP: paperless-ngx

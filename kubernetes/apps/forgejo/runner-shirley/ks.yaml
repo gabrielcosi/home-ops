@@ -21,4 +21,3 @@ spec:
     kind: ExternalArtifact
     name: runner-shirley
   targetNamespace: forgejo
-  wait: false

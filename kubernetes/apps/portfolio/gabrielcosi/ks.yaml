@@ -26,7 +26,6 @@ spec:
     kind: ExternalArtifact
     name: gabrielcosi
   targetNamespace: portfolio
-  wait: false
   postBuild:
     substitute:
       APP: gabrielcosi

@@ -18,7 +18,6 @@ spec:
     kind: ExternalArtifact
     name: seerr
   targetNamespace: media
-  wait: false
   postBuild:
     substitute:
       APP: seerr

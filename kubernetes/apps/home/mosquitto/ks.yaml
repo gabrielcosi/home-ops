@@ -17,7 +17,6 @@ spec:
     kind: ExternalArtifact
     name: mosquitto
   targetNamespace: home
-  wait: false
   postBuild:
     substitute:
       APP: mosquitto

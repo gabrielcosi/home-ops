@@ -16,7 +16,6 @@ spec:
     kind: ExternalArtifact
     name: freeze-frame
   targetNamespace: tools
-  wait: false
   postBuild:
     substitute:
       APP: freeze-frame

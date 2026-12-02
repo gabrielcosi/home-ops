@@ -16,7 +16,6 @@ spec:
     kind: ExternalArtifact
     name: it-tools
   targetNamespace: tools
-  wait: false
   postBuild:
     substitute:
       APP: it-tools

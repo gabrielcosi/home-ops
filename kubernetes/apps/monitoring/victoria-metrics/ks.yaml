@@ -31,4 +31,3 @@ spec:
     kind: ExternalArtifact
     name: victoria-metrics
   targetNamespace: monitoring
-  wait: false

@@ -11,4 +11,3 @@ spec:
     kind: ExternalArtifact
     name: kromgo
   targetNamespace: monitoring
-  wait: false
