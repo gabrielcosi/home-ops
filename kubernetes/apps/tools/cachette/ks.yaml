@@ -29,8 +29,3 @@ spec:
       KOPIUR_PUID: "1000"
       KOPIUR_PGID: "1000"
       KOPIUR_CAPACITY: "100Gi"
-      KOPIUR_STORAGECLASS: ceph-filesystem
-      KOPIUR_ACCESSMODES: ReadWriteMany
-      KOPIUR_SNAPSHOTCLASS: csi-ceph-filesystem
-      KOPIUR_STAGING_STORAGECLASS: cephfs-backingsnapshot
-      KOPIUR_STAGING_ACCESSMODES: ReadOnlyMany

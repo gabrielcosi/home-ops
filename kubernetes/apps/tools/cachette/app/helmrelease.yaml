@@ -21,21 +21,9 @@ spec:
 
     controllers:
       main:
-        replicas: 2
-        strategy: RollingUpdate
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: 'true'
-        podDisruptionBudget:
-          minAvailable: 1
-        pod:
-          topologySpreadConstraints:
-            - maxSkew: 1
-              topologyKey: kubernetes.io/hostname
-              whenUnsatisfiable: DoNotSchedule
-              labelSelector:
-                matchLabels:
-                  app.kubernetes.io/name: cachette
-                  app.kubernetes.io/controller: main
         containers:
           main:
             resources:
