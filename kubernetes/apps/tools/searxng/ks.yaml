@@ -4,6 +4,8 @@ kind: Kustomization
 metadata:
   name: searxng
 spec:
+  components:
+    - ../../../../components/dragonfly/shared
   dependsOn:
     - name: dragonfly
       namespace: database
@@ -14,3 +16,8 @@ spec:
     kind: ExternalArtifact
     name: searxng
   targetNamespace: tools
+  postBuild:
+    substitute:
+      APP: searxng
+      DRAGONFLY_DB: '2'
+      DRAGONFLY_SCHEME: valkey

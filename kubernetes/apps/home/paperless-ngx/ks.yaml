@@ -7,6 +7,7 @@ spec:
   components:
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup
+    - ../../../../components/dragonfly/shared
   dependsOn:
     - name: dragonfly
       namespace: database
@@ -22,4 +23,6 @@ spec:
   postBuild:
     substitute:
       APP: paperless-ngx
+      DRAGONFLY_DB: '1'
+      DRAGONFLY_CHANNELS: allchannels
       KOPIUR_CAPACITY: "1Gi"

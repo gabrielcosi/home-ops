@@ -28,7 +28,7 @@ spec:
     - name: dragonfly-operator
       namespace: dragonfly-system
   components:
-    - ../../../../components/dragonfly
+    - ../../../../components/dragonfly/dedicated
   interval: 1h
   path: ./kubernetes/apps/ai/toolhive/app
   prune: true

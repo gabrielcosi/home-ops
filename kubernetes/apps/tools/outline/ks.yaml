@@ -8,6 +8,7 @@ spec:
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup
     - ../../../../components/postgres/pass
+    - ../../../../components/dragonfly/shared
   dependsOn:
     - name: cloudnative-pg
       namespace: cnpg-system
@@ -32,4 +33,6 @@ spec:
   postBuild:
     substitute:
       APP: outline
+      DRAGONFLY_DB: '3'
+      DRAGONFLY_CHANNELS: allchannels
       KOPIUR_CAPACITY: "1Gi"

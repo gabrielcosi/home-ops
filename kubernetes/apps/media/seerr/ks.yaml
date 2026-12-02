@@ -22,5 +22,6 @@ spec:
     substitute:
       APP: seerr
       APP_NAMESPACE: media
+      ANUBIS_DRAGONFLY_DB: '11'
       ANUBIS_TARGET: http://seerr.media.svc.cluster.local:5055
       KOPIUR_CAPACITY: '100Mi'
