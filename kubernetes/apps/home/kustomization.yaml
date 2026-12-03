@@ -12,5 +12,4 @@ resources:
   - ./music-assistant/ks.yaml
   - ./paperless-ngx/ks.yaml
   - ./scrypted/ks.yaml
-  - ./wyoming-openai/ks.yaml
   - ./zigbee/ks.yaml
