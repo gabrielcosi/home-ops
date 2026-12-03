@@ -44,6 +44,16 @@ Some apps pin `image.tag` in values on top of the chart, so chart and image bump
 
 A version in the diff is a request; something else here carries it out: an operator that reconciles it, a controller that watches it, a CLI pinned in a job image. Find it, read its pinned version from the repo, and check its supported range against the new target. A target outside the range fails when it runs, not when it renders. The constraint runs both ways.
 
+### Inference engines
+
+The `image` of an InferenceService in `kubernetes/apps/ai/llmkube/models/` is an inference engine: vLLM, SGLang, llama.cpp or basalt. Engines move daily or close to it, and one step can touch hundreds of files. The review answers what changes for the models served here, not what changed in the engine. Do not try to read the whole diff.
+
+1. Find the models that run the bumped image: search `kubernetes/apps/ai/llmkube/models/` for its repository. For each one, note what the engine touches: the model and its architecture (the engine's model file, found by searching the engine source at the new revision for the model name), the layer types it is built from (attention backend, linear attention such as GDN or Mamba, MoE, vision encoder), the quantization from the `Model` (`quantization`, `format`), the GPU from its `resourceClaims`, and every flag, config field and env var the InferenceService sets.
+2. List the commits between the two revisions by title: `gh api "repos/<o>/<r>/compare/<old>...<new>" --jq '.commits[] | .sha[0:9] + " " + (.commit.message | split("\n")[0])'`. Pick the ones whose title names one of those models, layers, quantizations, GPUs or flags, and the ones that change the CLI, the config or the base image. Read those PRs with `gh pr view`. To find a change the titles hide, list the changed paths with the same compare call and `--jq '.files[].filename'` and match them against the model's files.
+3. Commits outside that scope are out of scope, not unverified. Do not read them, and do not report them except for a removed or renamed flag or env var that the manifest sets.
+
+The update is unverified only when the scoped part cannot be established: the image revision labels are missing, or the compare and the picked PRs cannot be read.
+
 ## Exposure here
 
 The question is whether anything here depends on what changed. Search `kubernetes/` for:
@@ -69,7 +79,7 @@ Before prescribing a rename or new value, confirm it from the upstream PR's diff
 - Put the evidence in the claim: the value found and the file it came from, or the source that says so.
 - What the repository cannot show is not a check: say what could not be verified and what to look at after the merge.
 - Upstream is not "unreadable" until both `gh` and `curl` have been tried on it: name what was tried and what came back.
-- An update is unverified when what it changes cannot be established from evidence: a digest move without a cause, a version without readable release notes or a source diff, or a wrapper whose upstream went unread. An unverified update is a finding on the changed line: "what this update changes could not be established", with what was tried. It is not safe to merge without a person, whatever else the review found.
+- An update is unverified when what it changes cannot be established from evidence: a digest move without a cause, a version without readable release notes or a source diff, or a wrapper whose upstream went unread. An unverified update is a finding on the changed line: "what this update changes could not be established", with what was tried. It is not safe to merge without a person, whatever else the review found. For an inference engine, the scoped read in *Inference engines* is the full check: a diff too large to read whole does not make it unverified.
 
 ## The summary
 
@@ -82,6 +92,7 @@ A Renovate review answers one question: what changed upstream, and does it hit t
   - `#### Features` — what the new version adds. Name it only when this repository could use it, with the setting and file.
   - `#### Fixes` — bugs fixed, grouped; a long list is summarised in one or two bullets.
   - `#### Rebuild` — for a digest-only move: why the digest changed, with the evidence that established it. When the cause is not established, the first bullet says so.
+  - For an inference engine, `#### <model>` for each model that runs the image, in place of Features and Fixes: what changes for that model, such as speed, a fix to its architecture or quantization, a new option it could use with the flag and file, or a regression. Leave out a model that nothing touches.
 - Every bullet is upstream substance. Never restate the diff (the tag, the digest, the file it sits in), never describe how Flux, Helm or the pod rolls it out, and never list what stayed the same.
 - A summary of an unverified update says so in its first bullet: it cannot carry a safe-to-merge score.
 - A breaking change that touches nothing here is still one bullet under Breaking, saying why it does not apply: the confidence scorer has no tools and credits only what the summary states.
