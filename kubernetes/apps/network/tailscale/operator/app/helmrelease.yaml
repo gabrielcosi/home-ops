@@ -9,8 +9,8 @@ spec:
     spec:
       url: oci://registry.xcd.dev/x/pkgs.tailscale.com/helmcharts/tailscale-operator
       ref:
-        tag: 1.104.7
-        digest: sha256:ac1273fe1a83d944bd55bdeb1ede082db90c54754a1feeb7c2a1f773490575f3
+        tag: 1.106.3
+        digest: sha256:ba389dc01d821f5ffbff76fad694937894eb682a2e8749a6b6a5e84d0b9eb757
   interval: 1h
   values:
     oauthSecretVolume:
