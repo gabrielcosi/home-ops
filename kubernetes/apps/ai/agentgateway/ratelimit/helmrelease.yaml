@@ -55,7 +55,7 @@ spec:
               USE_STATSD: 'false'
               USE_PROMETHEUS: 'true'
               HEALTHY_WITH_AT_LEAST_ONE_CONFIG_LOADED: 'true'
-              LOG_LEVEL: info
+              LOG_LEVEL: error
               LOG_FORMAT: json
             probes:
               liveness:
