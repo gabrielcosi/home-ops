@@ -1,0 +1,53 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-ratelimit
+  labels:
+    app.kubernetes.io/instance: agentgateway-ratelimit
+    app.kubernetes.io/name: agentgateway-ratelimit
+spec:
+  description: Restrict the agentgateway rate limiter to agentgateway and vmagent ingress, and egress to the shared Dragonfly.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: agentgateway-ratelimit
+      app.kubernetes.io/name: agentgateway-ratelimit
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: agentgateway
+            k8s:app.kubernetes.io/name: agentgateway
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            k8s:app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            k8s:app: dragonfly
+            k8s:app.kubernetes.io/name: dragonfly
+    - fromCIDR:
+        - 10.43.0.0/16
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            k8s:app: dragonfly
+            k8s:app.kubernetes.io/name: dragonfly
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP

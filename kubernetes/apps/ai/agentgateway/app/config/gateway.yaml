@@ -1,0 +1,44 @@
+---
+agentgateway:
+  config:
+    database:
+      url: $DATABASE_URL
+    storage:
+      mode: readOnly
+    logging:
+      format: json
+    metrics:
+      fields:
+        add:
+          client: apiKey.name
+    standardAttributes:
+      user: apiKey.name
+    modelCatalog:
+      - file: /catalog/catalog.json
+  frontendPolicies:
+    accessLog:
+      database:
+        llm: full
+  gateways:
+    default:
+      port: 4000
+  llm:
+    gateways: default
+    policies:
+      timeout:
+        requestTimeout: 600s
+      remoteRateLimit:
+        host: agentgateway-ratelimit.ai.svc.cluster.local:8081
+        domain: agentgateway
+        failureMode: failClosed
+        descriptors:
+          - entries:
+              - key: requests
+                value: apiKey.name
+            type: requests
+            limitOverride: '{"unit": "minute", "requestsPerUnit": int(apiKey.limits.requests_minute)}'
+          - entries:
+              - key: tokens
+                value: apiKey.name
+            type: tokens
+            limitOverride: '{"unit": "day", "requestsPerUnit": int(apiKey.limits.tokens_day)}'

@@ -1,0 +1,69 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: agentgateway
+spec:
+  groups:
+    - name: agentgateway.rules
+      rules:
+        - alert: AgentgatewayKeyRateLimited
+          expr: |-
+            sum by (client) (rate(agentgateway_requests_total{reason="RateLimit", client!="cbas"}[5m])) > 0
+          for: 5m
+          annotations:
+            summary: >-
+              Key {{ $labels.client }} is rate-limited
+          labels:
+            severity: warning
+
+        - alert: AgentgatewayUpstreamErrors
+          expr: |-
+            sum by (backend) (increase(agentgateway_requests_total{reason=~"Upstream|UpstreamFailure", status=~"5.."}[15m])) >= 3
+          for: 5m
+          annotations:
+            summary: >-
+              Backend {{ $labels.backend }} is returning server errors
+          labels:
+            severity: warning
+
+        - alert: AgentgatewayForbiddenModelSpike
+          expr: |-
+            sum by (client) (increase(agentgateway_requests_total{reason="Authorization"}[15m])) >= 5
+          for: 5m
+          annotations:
+            summary: >-
+              Key {{ $labels.client }} is hitting model allowlist denials
+          labels:
+            severity: warning
+
+        - alert: AgentgatewayPromptCacheDegraded
+          expr: |-
+            sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input_cache_read"}[6h]))
+              / clamp_min(sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input"}[6h])), 1) < 0.20
+            and sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input"}[6h])) > 1000000
+          for: 1h
+          annotations:
+            summary: >-
+              Prompt cache is serving under 20% of input tokens
+          labels:
+            severity: warning
+
+        - alert: AgentgatewayUnauthorizedFlood
+          expr: |-
+            sum(rate(agentgateway_requests_total{reason="APIKeyAuth"}[5m])) > 1
+          for: 10m
+          annotations:
+            summary: >-
+              Agentgateway is receiving requests with invalid API keys
+          labels:
+            severity: warning
+
+        - alert: AgentgatewayUnpricedModel
+          expr: |-
+            sum by (gen_ai_system, gen_ai_request_model) (increase(agentgateway_cost_catalog_lookups_total{status="Missing"}[1h])) > 0
+          annotations:
+            summary: >-
+              Model {{ $labels.gen_ai_system }}/{{ $labels.gen_ai_request_model }} has no catalog price
+          labels:
+            severity: warning

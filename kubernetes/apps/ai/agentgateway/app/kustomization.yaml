@@ -1,0 +1,22 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./externalsecret.yaml
+  - ./helmrelease.yaml
+  - ./netpol.yaml
+  - ./prometheusrule.yaml
+  - ./vmrule.yaml
+configMapGenerator:
+  - name: agentgateway-values
+    files:
+      - gateway.yaml=config/gateway.yaml
+      - models.yaml=config/models.yaml
+      - clients.yaml=config/clients.yaml
+  - name: agentgateway-catalog
+    files:
+      - catalog.json=config/catalog.json
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled

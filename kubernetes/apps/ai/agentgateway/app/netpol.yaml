@@ -1,0 +1,102 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: agentgateway-policy
+  labels:
+    app.kubernetes.io/instance: agentgateway
+    app.kubernetes.io/name: agentgateway
+spec:
+  description: Restrict agentgateway to the LLM API, probe, and metrics ingress, and egress to the model router, cliproxyapi, its rate limiter, shared-pg, opencode.ai, and api.anthropic.com.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: agentgateway
+      app.kubernetes.io/name: agentgateway
+  ingress:
+    - fromEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
+          rules:
+            http:
+              - path: "^/v1(/.*)?$"
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            k8s:app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: "15020"
+              protocol: TCP
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "15021"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            k8s:cnpg.io/cluster: shared-pg
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: cliproxyapi
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:inference.llmkube.dev/model-router: models
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: agentgateway-ratelimit
+            k8s:app.kubernetes.io/name: agentgateway-ratelimit
+    - fromCIDR:
+        - 10.43.0.0/16
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:inference.llmkube.dev/model-router: models
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: cliproxyapi
+      toPorts:
+        - ports:
+            - port: "8317"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: agentgateway-ratelimit
+            k8s:app.kubernetes.io/name: agentgateway-ratelimit
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: database
+            k8s:cnpg.io/cluster: shared-pg
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: opencode.ai
+        - matchPattern: "*.opencode.ai"
+        - matchName: api.anthropic.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

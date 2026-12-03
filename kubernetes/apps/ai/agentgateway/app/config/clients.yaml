@@ -1,0 +1,109 @@
+---
+agentgateway:
+  llm:
+    policies:
+      apiKey:
+        mode: strict
+        keys:
+          - key: $agentgateway_key_macbook
+            metadata:
+              name: macbook
+              limits:
+                requests_minute: 1500
+                tokens_day: 200000000
+          - key: $agentgateway_key_kritika
+            metadata:
+              name: kritika
+              limits:
+                requests_minute: 250
+                tokens_day: 200000000
+            allowedModels:
+              - llmkube/embeddinggemma-2
+              - llmkube/qwen3.8-flash-next
+              - opencode/deepseek-v4.1-flash
+              - opencode/glm-5.3-flash
+              - anthropic/claude-opus-5-5
+              - anthropic/claude-sonnet-5-5
+              - proxyapi/claude-opus-5-5
+              - proxyapi/claude-sonnet-5-5
+          - key: $agentgateway_key_home_ops_ci
+            metadata:
+              name: home-ops-ci
+              limits:
+                requests_minute: 75
+                tokens_day: 40000000
+            allowedModels:
+              - llmkube/qwen3.8-flash-next
+              - opencode/deepseek-v4.1-flash
+          - key: $agentgateway_key_hermes
+            metadata:
+              name: hermes
+              limits:
+                requests_minute: 30
+                tokens_day: 25000000
+            allowedModels:
+              - llmkube/qwen3.8-flash-next
+              - opencode/mimo-v2.6-flash
+          - key: $agentgateway_key_n8n
+            metadata:
+              name: n8n
+              limits:
+                requests_minute: 450
+                tokens_day: 2000000
+            allowedModels:
+              - llmkube/*
+              - typesafe/clairic-flash
+              - typesafe/d3-flash
+          - key: $agentgateway_key_openwebui
+            metadata:
+              name: open-webui
+              limits:
+                requests_minute: 20
+                tokens_day: 2000000
+            allowedModels:
+              - llmkube/*
+          - key: $agentgateway_key_memini
+            metadata:
+              name: memini
+              limits:
+                requests_minute: 40
+                tokens_day: 1000000
+            allowedModels:
+              - llmkube/embeddinggemma-2
+          - key: $agentgateway_key_toolhive
+            metadata:
+              name: toolhive
+              limits:
+                requests_minute: 30
+                tokens_day: 3000000
+            allowedModels:
+              - llmkube/embeddinggemma-2
+          - key: $agentgateway_key_cbas
+            metadata:
+              name: cbas
+              limits:
+                requests_minute: 20
+            allowedModels:
+              - llmkube/qwen3.8-flash-next
+            budgets:
+              - name: hour
+                limit:
+                  unit: USD
+                  amount: 0.15
+                window:
+                  rolling: 1h
+                onBudgetExceeded: Block
+              - name: day
+                limit:
+                  unit: USD
+                  amount: 1.3
+                window:
+                  rolling: 24h
+                onBudgetExceeded: Block
+              - name: week
+                limit:
+                  unit: USD
+                  amount: 5.5
+                window:
+                  rolling: 168h
+                onBudgetExceeded: Block

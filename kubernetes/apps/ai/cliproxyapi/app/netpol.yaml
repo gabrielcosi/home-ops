@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/instance: cliproxyapi
     app.kubernetes.io/name: cliproxyapi
 spec:
-  description: Restrict cliproxyapi to Bifrost ingress and configured provider egress only.
+  description: Restrict cliproxyapi to Bifrost and agentgateway ingress and configured provider egress only.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: cliproxyapi
@@ -18,6 +18,10 @@ spec:
             k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/instance: bifrost
             k8s:app.kubernetes.io/name: bifrost
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: agentgateway
+            k8s:app.kubernetes.io/name: agentgateway
       toPorts:
         - ports:
             - port: "8317"

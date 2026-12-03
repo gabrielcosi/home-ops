@@ -1,0 +1,53 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway
+spec:
+  dependsOn:
+    - name: cloudnative-pg
+      namespace: cnpg-system
+    - name: shared-pg
+      namespace: database
+    - name: agentgateway-ratelimit
+      namespace: ai
+  components:
+    - ../../../../components/postgres/pass
+  interval: 1h
+  path: ./kubernetes/apps/ai/agentgateway/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: agentgateway
+  targetNamespace: ai
+  postBuild:
+    substitute:
+      APP: agentgateway
+      DATABASE_HOST: shared-pg-rw.database.svc.cluster.local
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway-ratelimit
+spec:
+  components:
+    - ../../../../components/dragonfly/shared
+  dependsOn:
+    - name: dragonfly
+      namespace: database
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: agentgateway-ratelimit
+      namespace: ai
+  interval: 1h
+  path: ./kubernetes/apps/ai/agentgateway/ratelimit
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: agentgateway
+  targetNamespace: ai
+  postBuild:
+    substitute:
+      APP: agentgateway-ratelimit
+      DRAGONFLY_DB: '4'

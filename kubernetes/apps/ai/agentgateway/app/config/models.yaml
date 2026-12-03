@@ -1,0 +1,200 @@
+---
+agentgateway:
+  llm:
+    providers:
+      - name: anthropic
+        provider: anthropic
+        params:
+          apiKey: $agentgateway_anthropic_api_key
+        defaults:
+          transformation:
+            model: llmRequest.model.stripPrefix("anthropic/")
+      - name: llmkube
+        provider:
+          custom:
+            providerOverride: llmkube
+            formats:
+              - type: completions
+              - type: responses
+              - type: embeddings
+        params:
+          baseUrl: http://models-router-proxy.ai.svc.cluster.local:8080/v1
+          apiKey: llmkube-local
+        defaults:
+          transformation:
+            model: llmRequest.model.stripPrefix("llmkube/")
+      - name: llmkube-typesafe
+        provider: typesafe
+        params:
+          baseUrl: http://models-router-proxy.ai.svc.cluster.local:8080/v1
+          apiKey: llmkube-local
+        defaults:
+          transformation:
+            model: llmRequest.model.stripPrefix("typesafe/")
+      - name: opencode
+        provider:
+          custom:
+            providerOverride: opencode
+            formats:
+              - type: completions
+              - type: responses
+        params:
+          baseUrl: https://opencode.ai/zen/go/v1
+          apiKey: $agentgateway_opencode_api_key
+        defaults:
+          transformation:
+            model: llmRequest.model.stripPrefix("opencode/")
+      - name: opencode-anthropic
+        provider:
+          custom:
+            providerOverride: opencode
+            formats:
+              - type: messages
+              - type: anthropicTokenCount
+        params:
+          baseUrl: https://opencode.ai/zen/go/v1
+        defaults:
+          auth:
+            credentials:
+              - key: $agentgateway_opencode_api_key
+                location:
+                  header:
+                    name: x-api-key
+          transformation:
+            model: llmRequest.model.stripPrefix("opencode-anthropic/")
+      - name: opencode-systemone
+        provider: typesafe
+        params:
+          baseUrl: https://opencode.ai/inference/go/systemone/v1
+          apiKey: $agentgateway_opencode_api_key
+        defaults:
+          transformation:
+            model: llmRequest.model.stripPrefix("opencode-systemone/")
+      - name: proxyapi-claude
+        provider:
+          custom:
+            providerOverride: proxyapi
+            formats:
+              - type: messages
+              - type: anthropicTokenCount
+              - type: completions
+              - type: responses
+        params:
+          baseUrl: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+          apiKey: cliproxyapi-local
+        defaults:
+          transformation:
+            model: llmRequest.model.stripPrefix("proxyapi/")
+      - name: proxyapi-gpt
+        provider:
+          custom:
+            providerOverride: proxyapi
+            formats:
+              - type: completions
+              - type: responses
+        params:
+          baseUrl: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+          apiKey: cliproxyapi-local
+        defaults:
+          transformation:
+            model: llmRequest.model.stripPrefix("proxyapi/")
+    models:
+      - name: anthropic/claude-fable-5-2
+        provider:
+          reference: anthropic
+      - name: anthropic/claude-haiku-5-5
+        provider:
+          reference: anthropic
+      - name: anthropic/claude-opus-5-5
+        provider:
+          reference: anthropic
+      - name: anthropic/claude-sonnet-5-5
+        provider:
+          reference: anthropic
+      - name: llmkube/embeddinggemma-2
+        provider:
+          reference: llmkube
+      - name: llmkube/qwen3.8-flash-next
+        provider:
+          reference: llmkube
+      - name: typesafe/clairic-flash
+        provider:
+          reference: llmkube-typesafe
+      - name: typesafe/d3-flash
+        provider:
+          reference: llmkube-typesafe
+      - name: opencode/deepseek-v4.1-flash
+        provider:
+          reference: opencode
+      - name: opencode/deepseek-v4-pro
+        provider:
+          reference: opencode
+      - name: opencode/glm-5.3
+        provider:
+          reference: opencode
+      - name: opencode/glm-5.3-flash
+        provider:
+          reference: opencode
+      - name: opencode/hy3
+        provider:
+          reference: opencode
+      - name: opencode/hy4
+        provider:
+          reference: opencode
+      - name: opencode/hy4-flash
+        provider:
+          reference: opencode
+      - name: opencode/kimi-k3
+        provider:
+          reference: opencode
+      - name: opencode/kimi-k3.1-pro
+        provider:
+          reference: opencode
+      - name: opencode/longcat-2.5
+        provider:
+          reference: opencode
+      - name: opencode/mimo-v2.6-flash
+        provider:
+          reference: opencode
+      - name: opencode/mimo-v2.6-pro
+        provider:
+          reference: opencode
+      - name: opencode/minimax-m3.1-flash
+        provider:
+          reference: opencode
+      - name: opencode/step-5
+        provider:
+          reference: opencode
+      - name: opencode-anthropic/minimax-m3
+        provider:
+          reference: opencode-anthropic
+      - name: opencode-anthropic/qwen3.7-plus
+        provider:
+          reference: opencode-anthropic
+      - name: opencode-anthropic/qwen3.8-flash
+        provider:
+          reference: opencode-anthropic
+      - name: opencode-anthropic/qwen3.8-max
+        provider:
+          reference: opencode-anthropic
+      - name: opencode-anthropic/qwen4-max
+        provider:
+          reference: opencode-anthropic
+      - name: opencode-systemone/jev-1.14
+        provider:
+          reference: opencode-systemone
+      - name: proxyapi/claude-fable-5-2
+        provider:
+          reference: proxyapi-claude
+      - name: proxyapi/claude-haiku-5-5
+        provider:
+          reference: proxyapi-claude
+      - name: proxyapi/claude-opus-5-5
+        provider:
+          reference: proxyapi-claude
+      - name: proxyapi/claude-sonnet-5-5
+        provider:
+          reference: proxyapi-claude
+      - name: proxyapi/gpt-6-luna
+        provider:
+          reference: proxyapi-gpt

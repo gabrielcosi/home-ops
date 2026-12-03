@@ -1,0 +1,22 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: agentgateway-request-log
+spec:
+  groups:
+    - name: agentgateway
+      type: vlogs
+      interval: 1m
+      rules:
+        - alert: AgentgatewayRequestLogLost
+          expr: |
+            _time:15m {kubernetes.pod_namespace="ai", kubernetes.pod_name=~"agentgateway-.*"}
+            "failed to persist request log batch"
+            | stats count() as hits
+            | filter hits:>0
+          annotations:
+            summary: >-
+              Agentgateway dropped request log batches because it could not write to Postgres
+          labels:
+            severity: warning

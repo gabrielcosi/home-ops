@@ -1,0 +1,125 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway-ratelimit
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+        digest: sha256:0e13b145656490310ada364d8eb708e5f4f6384c7deb60d3f5f0fa56950ff63a
+  interval: 1h
+  values:
+    controllers:
+      agentgateway-ratelimit:
+        replicas: 2
+        strategy: RollingUpdate
+        annotations:
+          reloader.stakater.com/auto: 'true'
+        podDisruptionBudget:
+          minAvailable: 1
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: agentgateway-ratelimit
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          app:
+            image:
+              repository: mirror.gcr.io/envoyproxy/ratelimit
+              tag: a7a61514@sha256:0277b070ac7c1856d7bf430cecc413d84d7cb2023443e8560aaa12d30aba6e55
+            command:
+              - /bin/ratelimit
+            env:
+              REDIS_SOCKET_TYPE: tcp
+              REDIS_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: agentgateway-ratelimit-dragonfly
+                    key: url
+              RUNTIME_ROOT: /data
+              RUNTIME_SUBDIRECTORY: ratelimit
+              RUNTIME_WATCH_ROOT: 'false'
+              USE_STATSD: 'false'
+              USE_PROMETHEUS: 'true'
+              HEALTHY_WITH_AT_LEAST_ONE_CONFIG_LOADED: 'true'
+              LOG_LEVEL: info
+              LOG_FORMAT: json
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthcheck
+                    port: 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthcheck
+                    port: 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ['ALL']
+            resources:
+              requests:
+                cpu: 5m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+    service:
+      app:
+        ports:
+          http:
+            port: 8080
+          grpc:
+            port: 8081
+          metrics:
+            port: 9090
+
+    serviceMonitor:
+      app:
+        enabled: true
+        endpoints:
+          - port: metrics
+            scheme: http
+            path: /metrics
+            interval: 1m
+
+    configMaps:
+      config:
+        data:
+          config.yaml: |-
+            domain: agentgateway
+
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /data/ratelimit/config/config.yaml
+            subPath: config.yaml
+            readOnly: true
