@@ -108,7 +108,7 @@ spec:
       type: cilium
       egressPorts:
         - 443
-        - 8080
+        - 4000
         - 10443
       postgres:
         podSelector:
