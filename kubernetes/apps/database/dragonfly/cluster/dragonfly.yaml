@@ -13,7 +13,7 @@ spec:
 
   podMetadata:
     annotations:
-      dragonfly.home-ops/acl-revision: '2'
+      dragonfly.home-ops/acl-revision: '3'
 
   env:
     - name: MAX_MEMORY
