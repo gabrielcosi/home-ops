@@ -39,8 +39,8 @@ jobs:
           export-env: false
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          AI_AUTH_TOKEN: op://k8s/bifrost/bifrost_vk_home_ops_ci
-          OPENCODE_API_KEY: op://k8s/bifrost/bifrost_opencode_api_key
+          AI_AUTH_TOKEN: op://k8s/agentgateway/agentgateway_key_home_ops_ci
+          OPENCODE_API_KEY: op://k8s/agentgateway/agentgateway_opencode_api_key
           BOT_TOKEN: op://k8s/bot-angel/forgejo_token
 
       - name: Plan
@@ -52,11 +52,11 @@ jobs:
       - name: Judge candidates
         if: ${{ steps.plan.outputs.candidates != '0' }}
         env:
-          ANTHROPIC_BASE_URL: https://ai.xcd.dev/anthropic
+          ANTHROPIC_BASE_URL: https://ai.xcd.dev
           ANTHROPIC_AUTH_TOKEN: ${{ steps.secrets.outputs.AI_AUTH_TOKEN }}
           ANTHROPIC_MODEL: opencode/deepseek-v4.1-flash
           ANTHROPIC_SMALL_FAST_MODEL: opencode/deepseek-v4.1-flash
-          ANTHROPIC_CUSTOM_HEADERS: 'x-bf-eh-x-opencode-session: ${{ forgejo.repository }}-model-sync-${{ forgejo.run_id }}'
+          ANTHROPIC_CUSTOM_HEADERS: 'x-opencode-session: ${{ forgejo.repository }}-model-sync-${{ forgejo.run_id }}'
         run: |-
           set -euo pipefail
 

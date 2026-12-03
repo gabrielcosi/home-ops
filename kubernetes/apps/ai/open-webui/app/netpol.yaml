@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/name: open-webui
 spec:
-  description: Restrict open-webui egress to bifrost, searxng, n8n, and envoy-external for OIDC.
+  description: Restrict open-webui egress to agentgateway, searxng, n8n, and envoy-external for OIDC.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: open-webui
@@ -16,11 +16,11 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
-            k8s:app.kubernetes.io/instance: bifrost
-            k8s:app.kubernetes.io/name: bifrost
+            k8s:app.kubernetes.io/instance: agentgateway
+            k8s:app.kubernetes.io/name: agentgateway
       toPorts:
         - ports:
-            - port: "8080"
+            - port: "4000"
               protocol: TCP
     - toEndpoints:
         - matchLabels:

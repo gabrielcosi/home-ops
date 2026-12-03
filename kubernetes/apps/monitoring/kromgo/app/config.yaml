@@ -76,9 +76,7 @@ badges:
   - id: llms_tokens_total
     query: |
       round(
-        sum(increase(bifrost_input_tokens_total[7d]))
-        +
-        sum(increase(bifrost_output_tokens_total[7d]))
+        sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type=~"input|output"}[7d]))
       )
     valueExpr: humanize(result) + " tokens"
     title: LLM Tokens (7d)
@@ -87,13 +85,11 @@ badges:
     query: |
       topk(
         1,
-        sum by (model) (
-          increase(bifrost_input_tokens_total[7d])
-          +
-          increase(bifrost_output_tokens_total[7d])
+        sum by (gen_ai_request_model) (
+          increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type=~"input|output"}[7d])
         )
       )
-    valueExpr: labels["model"]
+    valueExpr: labels["gen_ai_request_model"]
     title: Top LLM Model (7d)
 
 graphs:
@@ -129,9 +125,7 @@ graphs:
   - id: llms_tokens_total
     query: |
       round(
-        sum(increase(bifrost_input_tokens_total[7d]))
-        +
-        sum(increase(bifrost_output_tokens_total[7d]))
+        sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type=~"input|output"}[7d]))
       )
     title: LLM Tokens (7d)
     maxDuration: 7d

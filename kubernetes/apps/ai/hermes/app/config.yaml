@@ -1,21 +1,21 @@
 custom_providers:
-  - name: bifrost
-    base_url: http://bifrost.ai.svc.cluster.local:8080/v1
+  - name: agentgateway
+    base_url: http://agentgateway.ai.svc.cluster.local:4000/v1
     key_env: OPENAI_API_KEY
     extra_headers:
-      x-bf-eh-x-opencode-session: 'hermes'
+      x-opencode-session: 'hermes'
 
 model:
   default: opencode/mimo-v2.6-flash
-  provider: custom:bifrost
+  provider: custom:agentgateway
 
 model_aliases:
   mimo:
     model: opencode/mimo-v2.6-flash
-    provider: custom:bifrost
+    provider: custom:agentgateway
 
 fallback_providers:
-  - provider: custom:bifrost
+  - provider: custom:agentgateway
     model: llmkube/qwen3.8-flash-next
 
 memory:
@@ -39,42 +39,42 @@ compression:
 
 auxiliary:
   approval:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
     timeout: 60
   compression:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   vision:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   goal_judge:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   title_generation:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   curator:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
     timeout: 600
   review:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   background_review:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   monitor:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   mcp:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   skills_hub:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
   memory_query_rewrite:
-    provider: custom:bifrost
+    provider: custom:agentgateway
     model: opencode/mimo-v2.6-flash
 
 curator:
@@ -113,7 +113,7 @@ agent:
     - browser
 
 delegation:
-  provider: custom:bifrost
+  provider: custom:agentgateway
   model: opencode/mimo-v2.6-flash
   max_concurrent_children: 8
   max_spawn_depth: 2

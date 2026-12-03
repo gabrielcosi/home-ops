@@ -34,7 +34,7 @@ spec:
               MEMINI_BACKEND: sqlite
               MEMINI_SQLITE_PATH: /data/memini-eg2.db
               MEMINI_LOG_FORMAT: json
-              MEMINI_EMBED_BASE_URL: http://bifrost.ai.svc.cluster.local:8080/v1
+              MEMINI_EMBED_BASE_URL: http://agentgateway.ai.svc.cluster.local:4000/v1
               MEMINI_EMBED_MODEL: llmkube/embeddinggemma-2
               MEMINI_EMBED_DIMS: '768'
               MEMINI_EMBED_QUERY_PREFIX: "task: search result | query: "
@@ -52,7 +52,7 @@ spec:
                 valueFrom:
                   secretKeyRef:
                     name: memini-secrets
-                    key: BIFROST_VK_MEMINI
+                    key: MEMINI_EMBED_API_KEY
             resources:
               requests:
                 cpu: 5m

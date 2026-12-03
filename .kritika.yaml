@@ -6,17 +6,17 @@ trigger:
       expr: >-
         pr.bot && ["registry.xcd.dev/gabrielcosi/", "registry.xcd.dev/shirleyrossell/"].exists(p, pr.title.contains(p) || pr.body.contains(p))
 review:
-  model: bifrost/anthropic/claude-sonnet-5-5
-  fallback: bifrost/proxyapi/claude-sonnet-5-5
+  model: agentgateway/anthropic/claude-sonnet-5-5
+  fallback: agentgateway/proxyapi/claude-sonnet-5-5
   effort: high
   agents:
     - name: deps
-      model: bifrost/opencode/deepseek-v4.1-flash
+      model: agentgateway/opencode/deepseek-v4.1-flash
       when:
         - { name: renovate, expr: pr.bot }
 confidence:
-  model: bifrost/opencode/glm-5.3-flash
-  fallback: bifrost/opencode/deepseek-v4.1-flash
+  model: agentgateway/opencode/glm-5.3-flash
+  fallback: agentgateway/opencode/deepseek-v4.1-flash
   threshold: 4
   when:
     - name: renovate

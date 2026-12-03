@@ -118,6 +118,27 @@ spec:
             path: /metrics
             interval: 1m
 
+    route:
+      api:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            url: https://ai.xcd.dev/v1/models
+            conditions:
+              - '[STATUS] == 401'
+        hostnames:
+          - 'ai.xcd.dev'
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /v1
+            backendRefs:
+              - identifier: app
+                port: 4000
+
     configMaps:
       config:
         data:

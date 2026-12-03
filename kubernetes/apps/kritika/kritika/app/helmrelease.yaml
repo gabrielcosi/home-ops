@@ -48,20 +48,20 @@ spec:
           webhookSecret:
             env: KRITIKA_FORGEJO_WEBHOOK_SECRET
       providers:
-        bifrost:
+        agentgateway:
           type: openai
           concurrency: 4
-          baseUrl: http://bifrost.ai.svc.cluster.local:8080/v1
+          baseUrl: http://agentgateway.ai.svc.cluster.local:4000/v1
           apiKey:
-            env: KRITIKA_BIFROST_VK
+            env: KRITIKA_AGENTGATEWAY_KEY
           headers:
-            x-bf-eh-x-opencode-session: '{session}'
+            x-opencode-session: '{session}'
       agent:
         timeout: 1h
       review:
-        model: bifrost/opencode/deepseek-v4.1-flash
+        model: agentgateway/opencode/deepseek-v4.1-flash
       embedding:
-        model: bifrost/llmkube/embeddinggemma-2
+        model: agentgateway/llmkube/embeddinggemma-2
         dims: 768
         queryPrompt: 'task: sentence similarity | query: '
         documentPrompt: 'task: sentence similarity | query: '
