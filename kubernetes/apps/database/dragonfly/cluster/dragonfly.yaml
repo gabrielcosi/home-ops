@@ -30,6 +30,18 @@ spec:
     - --default_lua_flags=allow-undeclared-keys
     - --version_check=false
     - --dbnum=20
+    - --dbfilename=dump
+
+  snapshot:
+    cron: '0 * * * *'
+    enableOnMasterOnly: true
+    persistentVolumeClaimSpec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+      storageClassName: miroir-replicated
 
   resources:
     requests:
@@ -42,6 +54,7 @@ spec:
     runAsNonRoot: true
     runAsUser: 1000
     runAsGroup: 1000
+    fsGroup: 1000
     seccompProfile:
       type: RuntimeDefault
 
