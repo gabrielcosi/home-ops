@@ -86,24 +86,17 @@ agentgateway:
             allowedModels:
               - llmkube/qwen3.8-flash-next
             budgets:
-              - name: hour
+              - name: session
                 limit:
                   unit: USD
-                  amount: 0.15
+                  amount: 0.5
                 window:
-                  rolling: 1h
-                onBudgetExceeded: Block
-              - name: day
-                limit:
-                  unit: USD
-                  amount: 1.3
-                window:
-                  rolling: 24h
+                  rolling: 5h
                 onBudgetExceeded: Block
               - name: week
                 limit:
                   unit: USD
-                  amount: 5.5
+                  amount: 6
                 window:
                   rolling: 168h
                 onBudgetExceeded: Block
