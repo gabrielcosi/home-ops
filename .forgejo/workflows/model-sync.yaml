@@ -77,11 +77,11 @@ jobs:
         run: ./.forgejo/scripts/model_sync.sh apply
 
       - name: Validate
-        run: ./.forgejo/scripts/validate_datasheet.sh
+        run: ./.forgejo/scripts/validate_catalog.sh
 
       - name: Open pull request
         env:
           BOT_TOKEN: ${{ steps.secrets.outputs.BOT_TOKEN }}
-          COMMIT_MESSAGE: 'feat(bifrost): sync the opencode model datasheet'
-          COMMIT_PATHS: kubernetes/apps/ai/bifrost/app/config
+          COMMIT_MESSAGE: 'feat(agentgateway): sync the opencode model catalog'
+          COMMIT_PATHS: kubernetes/apps/ai/agentgateway/app/config
         run: ./.forgejo/scripts/open_pr.sh

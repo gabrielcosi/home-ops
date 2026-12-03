@@ -7,7 +7,6 @@ components:
 resources:
   - ./namespace.yaml
   - ./agentgateway/ks.yaml
-  - ./bifrost/ks.yaml
   - ./cliproxyapi/ks.yaml
   - ./crawl4ai/ks.yaml
   - ./gpu/ks.yaml

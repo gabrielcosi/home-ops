@@ -41,16 +41,12 @@ metadata:
   name: llmkube-router
   namespace: ai
 spec:
-  description: Restrict the model router to bifrost, agentgateway, and vmagent ingress, and egress to the inference pods and kube-apiserver.
+  description: Restrict the model router to agentgateway and vmagent ingress, and egress to the inference pods and kube-apiserver.
   endpointSelector:
     matchLabels:
       inference.llmkube.dev/model-router: models
   ingress:
     - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
-            k8s:app.kubernetes.io/instance: bifrost
-            k8s:app.kubernetes.io/name: bifrost
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/instance: agentgateway

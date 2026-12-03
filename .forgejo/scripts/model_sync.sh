@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# model_sync.sh plan: probe opencode zen go and decide the datasheet sync.
+# model_sync.sh plan: probe opencode zen go and decide the catalog sync.
 # model_sync.sh apply: apply the plan and the judge's decisions, write the PR body.
 set -euo pipefail
 
-config=kubernetes/apps/ai/bifrost/app/config
+config=kubernetes/apps/ai/agentgateway/app/config
 base=https://opencode.ai/zen/go/v1
 plan=/tmp/model-sync-plan.json
 decisions=/tmp/model-sync-decisions.json
@@ -13,9 +13,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 
 read -r -d '' PLAN_JQ <<'JQ' || true
-$catalog[0] as $catalog | $dev[0] as $dev | $sheet[0] as $sheet | $pinned[0] as $pinned |
-
-def per_token: if . == null then null else "\(.)e-6" | tonumber end;
+$catalog[0] as $catalog | $go[0] as $go | $dev[0] as $dev | $sheet[0] as $sheet | $pinned[0] as $pinned |
 
 def probe($id): first($probes[] | select(.id == $id)) // {chat: 0, messages: 0, chat_error: "", messages_error: ""};
 
@@ -41,31 +39,35 @@ def provider_of($id; $was):
 
 def row($provider; $id):
   $dev[$id] as $m
-  | {provider: $provider, base_model: $id, mode: "chat",
-     max_input_tokens: $m.limit.context, max_output_tokens: $m.limit.output,
-     architecture: {
-       input_modalities: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
-       output_modalities: ["text"]},
-     supports_function_calling: ($m.tool_call == true),
-     supports_tool_choice: ($m.tool_call == true),
-     supports_reasoning: ($m.reasoning == true),
-     input_cost_per_token: ($m.cost.input | per_token),
-     output_cost_per_token: ($m.cost.output | per_token)}
-  + if $m.cost.cache_read == null then {} else {cache_read_input_token_cost: ($m.cost.cache_read | per_token)} end
-  + if $m.cost.cache_write == null then {} else {cache_creation_input_token_cost: ($m.cost.cache_write | per_token)} end;
+  | {provider: $provider, base_model: $id,
+     rates: ({input: ($m.cost.input | tostring), output: ($m.cost.output | tostring)}
+       + if $m.cost.cache_read == null then {} else {cacheRead: ($m.cost.cache_read | tostring)} end
+       + if $m.cost.cache_write == null then {} else {cacheWrite: ($m.cost.cache_write | tostring)} end),
+     limits: {context: $m.limit.context, output: $m.limit.output},
+     modalities: {
+       input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
+       output: ["text"]},
+     capabilities: {toolCall: ($m.tool_call == true), reasoning: ($m.reasoning == true)}};
 
 def complete:
-  (.max_input_tokens // 0) > 0 and (.max_output_tokens // 0) > 0
-  and (.input_cost_per_token // 0) > 0 and (.output_cost_per_token // 0) > 0
-  and ([to_entries[] | select(.key | startswith("cache_")) | .value <= 0] | any | not);
+  (.limits.context // 0) > 0 and (.limits.output // 0) > 0
+  and ([.rates.input, .rates.output] | all(. != null and (tonumber? // 0) > 0))
+  and ([.rates | to_entries[] | select(.key | startswith("cache")) | .value | tonumber? // 0] | all(. > 0));
 
 def suffix_rule($id):
   if $id | test("(^|-)(preview|exp|experimental|alpha|beta)(-|$)") then "unreleased"
   elif $id | test("(^|-)(free|contributor)(-|$)") then "free"
   else null end;
 
+# Go publishes its data terms per model; only ZDR models that are not trained on are carried.
+def data_rule($id):
+  if $go[$id].training != false then "trains on data"
+  elif $go[$id].zdr != true then "not zero data retention"
+  else null end;
+
 def gone($id; $was):
   if ($catalog | index($id)) == null then "gone"
+  elif data_rule($id) then data_rule($id)
   elif status(probe($id); $was) == 410 then "410"
   elif $dev[$id].status == "deprecated" then "deprecated"
   else null end;
@@ -79,8 +81,8 @@ def gone($id; $was):
       | ($pinned | index($key)) as $pin
       | (if $dev[$id] == null then null else row($to; $id) end) as $row
       | if $gone and $pin == null then {key: $key, action: "remove", reason: $gone}
-        elif $gone then {key: $key, action: "keep", needs_you: "`\($key)` is \($gone) but governance.yaml names it"}
-        elif $to != $was and $pin != null then {key: $key, action: "keep", needs_you: "`\($key)` answers as \($to) but governance.yaml names it"}
+        elif $gone then {key: $key, action: "keep", needs_you: "`\($key)` is \($gone) but clients.yaml names it"}
+        elif $to != $was and $pin != null then {key: $key, action: "keep", needs_you: "`\($key)` answers as \($to) but clients.yaml names it"}
         elif status($p; $was) != 200 and status($p; other($was)) != 200 then
           {key: $key, action: "keep", needs_you: "`\($key)` answers on neither API (chat \($p.chat), messages \($p.messages))"}
         elif $row == null then {key: $key, action: "keep", needs_you: "`\($key)` is served but missing from models.dev"}
@@ -90,7 +92,7 @@ def gone($id; $was):
   }
 | reduce ($catalog[] | . as $c | select(($carried_ids | index($c)) == null)) as $id (.;
     $dev[$id] as $m | provider_of($id; null) as $to
-    | (suffix_rule($id)
+    | (suffix_rule($id) // data_rule($id)
        // if $m == null then "no rate card"
           elif $m.status == "deprecated" then "deprecated"
           elif ($m.family // "") == "" then "anonymous"
@@ -129,14 +131,12 @@ $old[0] as $old | $new[0] as $new | $plan[0] as $plan | $decisions[0] as $decisi
 
 def ours: to_entries | map(select(.value.provider | IN("opencode", "opencode-anthropic")) | {key: .value.base_model, value})
   | from_entries;
-def per_m: if . == null then "–" else (. * 1e12 | round) / 1e6 | tostring end;
-def price: [.input_cost_per_token, .output_cost_per_token, .cache_read_input_token_cost, .cache_creation_input_token_cost]
-  | map(per_m) | join(" / ");
-def limits: "\(.max_input_tokens) / \(.max_output_tokens)";
+def price: [.rates.input, .rates.output, .rates.cacheRead, .rates.cacheWrite] | map(. // "–") | join(" / ");
+def limits: "\(.limits.context) / \(.limits.output)";
 def name($id): "\(.provider)/\($id)";
 def cell($a; $b): if $a == $b then $b else "\($a) → \($b)" end;
-def costs: with_entries(select(.key | test("cost")));
-def rest: with_entries(select(.key != "provider" and (.key | test("cost") | not)));
+def costs: .rates;
+def rest: del(.provider, .rates);
 
 ($old | ours) as $o | ($new | ours) as $n
 | ($plan.carried | map(select(.action == "remove") | {key: (.key | sub("^[^/]+/"; "")), value: .reason}) | from_entries) as $why
@@ -175,9 +175,22 @@ probe() {
 
 error() { jq -r '.error.message // .error // ""' "${work}/body.json" 2>/dev/null | head -c 200 || true; }
 
+# The opencode models that models.yaml serves, as "<provider>/<id>" lines.
+served() { grep -oE '^ +- name: opencode(-anthropic)?/[^ ]+$' "${config}/models.yaml" | sed -E 's/^ +- name: //'; }
+
+# The served opencode models with their catalog rows, keyed by "<provider>/<id>".
+sheet() {
+  served | jq -Rn --slurpfile cat "${config}/catalog.json" '
+    [inputs | capture("^(?<provider>[^/]+)/(?<id>.+)$")
+      | {key: "\(.provider)/\(.id)", value: ({provider, base_model: .id} + ($cat[0].providers.opencode.models[.id] // {}))}]
+    | from_entries'
+}
+
 plan() {
   : "${OPENCODE_API_KEY:?OPENCODE_API_KEY is required}"
-  curl -fsS -H "Authorization: Bearer ${OPENCODE_API_KEY}" "${base}/models" | jq '[.data[].id] | sort' > "${work}/catalog.json"
+  curl -fsS -H "Authorization: Bearer ${OPENCODE_API_KEY}" "${base}/models" > "${work}/models.json"
+  jq '[.data[].id] | sort' "${work}/models.json" > "${work}/catalog.json"
+  jq '[.data[] | {key: .id, value: {training: .go.training, zdr: .go.zdr}}] | from_entries' "${work}/models.json" > "${work}/go.json"
   [ "$(jq length "${work}/catalog.json")" -gt 0 ] || { echo "The zen go catalog is empty" >&2; exit 1; }
   curl -fsS https://models.dev/api.json | jq '."opencode-go".models // {}' > "${work}/dev.json"
   [ "$(jq length "${work}/dev.json")" -gt 0 ] || { echo "models.dev lists no opencode-go models" >&2; exit 1; }
@@ -193,15 +206,16 @@ plan() {
   done > "${work}/probes.jsonl"
 
   awk '
-    /^ +- provider: /     { prov = $3; inlist = 0 }
-    /^ +allowed_models:$/ { inlist = 1; next }
-    inlist && /^ +- /     { sub(/^ +- /, ""); gsub(/["'"'"']/, ""); if ($0 != "*") print prov "/" $0; next }
-    inlist                { inlist = 0 }
-  ' "${config}/governance.yaml" | jq -Rn '[inputs] | unique' > "${work}/pinned.json"
+    /^ +allowedModels:$/ { inlist = 1; next }
+    inlist && /^ +- /    { sub(/^ +- /, ""); gsub(/["'"'"']/, ""); if ($0 !~ /\*/) print; next }
+    inlist               { inlist = 0 }
+  ' "${config}/clients.yaml" | jq -Rn '[inputs] | unique' > "${work}/pinned.json"
+
+  sheet > "${work}/sheet.json"
 
   jq -n \
-    --slurpfile catalog "${work}/catalog.json" --slurpfile dev "${work}/dev.json" \
-    --slurpfile probes "${work}/probes.jsonl" --slurpfile sheet "${config}/datasheet.json" \
+    --slurpfile catalog "${work}/catalog.json" --slurpfile go "${work}/go.json" --slurpfile dev "${work}/dev.json" \
+    --slurpfile probes "${work}/probes.jsonl" --slurpfile sheet "${work}/sheet.json" \
     --slurpfile pinned "${work}/pinned.json" \
     "${PLAN_JQ}" > "${plan}"
 
@@ -216,29 +230,31 @@ apply() {
   jq -e 'type == "object" and all(.[]; type == "string")' "${decisions}" >/dev/null \
     || { echo "Refusing: ${decisions} is not an object of strings" >&2; exit 1; }
 
-  cp "${config}/datasheet.json" "${work}/old.json"
+  sheet > "${work}/old.json"
+  cp "${config}/catalog.json" "${work}/catalog.json"
 
   jq -n --slurpfile plan "${plan}" --slurpfile decisions "${decisions}" --slurpfile sheet "${work}/old.json" \
-    "${APPLY_JQ}" > "${config}/datasheet.json"
+    "${APPLY_JQ}" > "${work}/new.json"
 
-  for provider in opencode opencode-anthropic; do
-    models="$(jq -r --arg p "${provider}" '[.[] | select(.provider == $p) | .base_model] | sort | join(",")' "${config}/datasheet.json")"
-    awk -v p="    ${provider}:" -v models="${models}" '
-      /^    [a-z0-9-]+:$/            { inprov = ($0 == p) }
-      inprov && /^ +models:$/        { print; match($0, /^ +/); pad = substr($0, 1, RLENGTH) "  "
-                                       n = split(models, ids, ","); for (i = 1; i <= n; i++) print pad "- " ids[i]
-                                       skip = 1; next }
-      skip && /^ +- /                { next }
-                                     { skip = 0; print }
-    ' "${config}/providers.yaml" > "${work}/providers.yaml"
-    cp "${work}/providers.yaml" "${config}/providers.yaml"
-  done
+  jq --slurpfile new "${work}/new.json" \
+    '.providers.opencode.models = ($new[0] | [to_entries[] | {key: .value.base_model, value: (.value | del(.provider, .base_model))}]
+      | sort_by(.key) | from_entries)' "${work}/catalog.json" > "${config}/catalog.json"
 
-  others='with_entries(select(.value.provider | IN("opencode", "opencode-anthropic") | not))'
-  diff -q <(jq -S "${others}" "${work}/old.json") <(jq -S "${others}" "${config}/datasheet.json") >/dev/null \
-    || { echo "Refusing: apply changed rows outside the opencode providers" >&2; exit 1; }
+  jq -r 'keys[]' "${work}/new.json" | LC_ALL=C sort -t/ -k1,1 -k2,2 | awk '{ printf "      - name: %s\n        provider:\n          reference: %s\n", $0, substr($0, 1, index($0, "/") - 1) }' \
+    > "${work}/entries.yaml"
+  awk -v entries="${work}/entries.yaml" '
+    /^      - name: opencode(-anthropic)?\// { if (!done) { while ((getline l < entries) > 0) print l; done = 1 }
+                                              skip = 1; next }
+    skip && /^        /                       { next }
+                                              { skip = 0; print }
+  ' "${config}/models.yaml" > "${work}/models.yaml"
+  cp "${work}/models.yaml" "${config}/models.yaml"
 
-  jq -rn --slurpfile old "${work}/old.json" --slurpfile new "${config}/datasheet.json" \
+  others='del(.providers.opencode)'
+  diff -q <(jq -S "${others}" "${work}/catalog.json") <(jq -S "${others}" "${config}/catalog.json") >/dev/null \
+    || { echo "Refusing: apply changed the catalog outside the opencode provider" >&2; exit 1; }
+
+  jq -rn --slurpfile old "${work}/old.json" --slurpfile new "${work}/new.json" \
     --slurpfile plan "${plan}" --slurpfile decisions "${decisions}" \
     "${BODY_JQ}" > "${summary}"
   cat "${summary}"

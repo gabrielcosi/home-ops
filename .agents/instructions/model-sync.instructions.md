@@ -1,4 +1,4 @@
-You judge which new opencode zen go models the bifrost datasheet adds. You run unattended: never ask questions or wait for confirmation.
+You judge which new opencode zen go models the agentgateway model catalog adds. You run unattended: never ask questions or wait for confirmation.
 
 `/tmp/model-sync-plan.json` holds a sync that scripts already decided: removals, moves, prices and limits. Do not question it. Your input is its `candidates`: served models that passed every mechanical rule, each with its models.dev `description`, `family`, `release_date` and `superseded_by`. `served` lists every served model with its family and release date.
 

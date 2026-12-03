@@ -123,10 +123,10 @@ agentgateway:
       - name: typesafe/d3-flash
         provider:
           reference: llmkube-typesafe
-      - name: opencode/deepseek-v4.1-flash
+      - name: opencode/deepseek-v4-pro
         provider:
           reference: opencode
-      - name: opencode/deepseek-v4-pro
+      - name: opencode/deepseek-v4.1-flash
         provider:
           reference: opencode
       - name: opencode/glm-5.3
