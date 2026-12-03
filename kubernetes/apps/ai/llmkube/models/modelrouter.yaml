@@ -42,7 +42,7 @@ spec:
           - embeddinggemma-2-wrk
           - embeddinggemma-2-ctrl
   proxy:
-    replicas: 2
+    replicas: 1 # pooled routers are single-replica until https://github.com/defilantech/llmkube/issues/1477
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
