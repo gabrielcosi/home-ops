@@ -6,6 +6,7 @@ resources:
   - ./d3flash.yaml
   - ./embeddinggemma.yaml
   - ./externalsecret.yaml
+  - ./grafanadashboard.yaml
   - ./modelrouter.yaml
   - ./netpol.yaml
   - ./pool.yaml
