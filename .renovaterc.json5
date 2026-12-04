@@ -117,6 +117,8 @@
         "ghcr.io/sirkirby/unifi-network-mcp",
         "ghcr.io/jdx/mise",
         "ghcr.io/emberstack/helm-charts/reflector",
+        "ghcr.io/stacklok/toolhive/toolhive-operator",
+        "ghcr.io/stacklok/toolhive/toolhive-operator-crds",
         "@anthropic-ai/claude-code",
       ],
       schedule: ["before 4am on Saturday"],
