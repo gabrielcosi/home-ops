@@ -23,7 +23,7 @@ spec:
       "editable": true,
       "graphTooltip": 1,
       "time": {
-        "from": "now-7d",
+        "from": "now-24h",
         "to": "now"
       },
       "timepicker": {},
