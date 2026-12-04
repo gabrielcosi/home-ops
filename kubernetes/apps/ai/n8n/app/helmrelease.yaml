@@ -31,7 +31,7 @@ spec:
             nameOverride: n8n
             image:
               repository: ghcr.io/n8n-io/n8n
-              tag: 3.4.1@sha256:95f4fabd308669b35761ccf5b0d0a63526da06135e7e44d19d14694dbfd340be
+              tag: 3.5.3@sha256:73d85edc6dac487862229d38374895863f83256059500002ecda47114e498636
             env:
               N8N_LOG_LEVEL: info
               TZ: Europe/Berlin
@@ -104,7 +104,7 @@ spec:
           task-runner:
             image:
               repository: registry.xcd.dev/gabrielcosi/n8n-runners
-              tag: 3.4.1@sha256:b5f45656a04f296f3fdf362194ba368494dd280a780ee05bbef53083dd2c1b28
+              tag: 3.5.3@sha256:f206616c9cc490a7603fa5ade3d48b4bdc94ed564f64c7423b7feee4cdb21d0e
             env:
               GENERIC_TIMEZONE: Europe/Berlin
               N8N_RUNNERS_AUTH_TOKEN:
