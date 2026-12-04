@@ -18,6 +18,9 @@ spec:
       disable_update_check: true
       disable_startup_analytics: true
 
+      web:
+        base_url: https://auth.xcd.dev
+
       postgresql:
         host: authentik-pooler.authentik.svc.cluster.local
         password: file:///authentik-secrets/pg_password
