@@ -135,6 +135,9 @@ agentgateway:
       - name: opencode/glm-5.3-flash
         provider:
           reference: opencode
+      - name: opencode/glm-5.4
+        provider:
+          reference: opencode
       - name: opencode/hy3
         provider:
           reference: opencode
@@ -160,6 +163,9 @@ agentgateway:
         provider:
           reference: opencode
       - name: opencode/minimax-m3.1-flash
+        provider:
+          reference: opencode
+      - name: opencode/minimax-m4
         provider:
           reference: opencode
       - name: opencode/step-5

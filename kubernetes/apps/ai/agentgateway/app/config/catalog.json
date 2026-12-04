@@ -252,6 +252,30 @@
             "reasoning": true
           }
         },
+        "glm-5.4": {
+          "rates": {
+            "input": "1.4",
+            "output": "4.4",
+            "cacheRead": "0.26"
+          },
+          "limits": {
+            "context": 1000000,
+            "output": 131072
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "toolCall": true,
+            "reasoning": true
+          }
+        },
         "hy3": {
           "rates": {
             "input": "0.14",
@@ -477,7 +501,31 @@
           },
           "limits": {
             "context": 1000000,
-            "output": 512000
+            "output": 524288
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "toolCall": true,
+            "reasoning": true
+          }
+        },
+        "minimax-m4": {
+          "rates": {
+            "input": "0.8",
+            "output": "3.1",
+            "cacheRead": "0.05"
+          },
+          "limits": {
+            "context": 1000000,
+            "output": 262144
           },
           "modalities": {
             "input": [
