@@ -27,7 +27,7 @@ spec:
         "to": "now"
       },
       "timepicker": {},
-      "refresh": "1m",
+      "refresh": "30s",
       "templating": {
         "list": [
           {
