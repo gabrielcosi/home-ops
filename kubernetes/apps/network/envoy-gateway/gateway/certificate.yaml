@@ -11,10 +11,12 @@ spec:
   issuerRef:
     kind: ClusterIssuer
     name: letsencrypt-production
+  privateKey:
+    algorithm: ECDSA
+    size: 384
   secretName: cert-gabrielcosi
   usages:
     - digital signature
-    - key encipherment
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -27,10 +29,12 @@ spec:
   issuerRef:
     kind: ClusterIssuer
     name: letsencrypt-production
+  privateKey:
+    algorithm: ECDSA
+    size: 384
   secretName: cert-shirleyrossell
   usages:
     - digital signature
-    - key encipherment
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -44,7 +48,9 @@ spec:
   issuerRef:
     kind: ClusterIssuer
     name: letsencrypt-production
+  privateKey:
+    algorithm: ECDSA
+    size: 384
   secretName: cert-xcd
   usages:
     - digital signature
-    - key encipherment
