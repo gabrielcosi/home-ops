@@ -1,7 +1,6 @@
 {
 	email {$CADDY_ACME_EMAIL}
 	key_type p384
-	renewal_window_ratio 0.7
 	http_port 8080
 	https_port 8443
 
