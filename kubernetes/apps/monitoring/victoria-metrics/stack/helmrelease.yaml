@@ -28,6 +28,8 @@ spec:
               dashboards: grafana
           allowCrossNamespaceImport: true
       dashboards:
+        etcd:
+          enabled: false
         k8s-resources-windows-cluster:
           enabled: false
         k8s-resources-windows-namespace:
