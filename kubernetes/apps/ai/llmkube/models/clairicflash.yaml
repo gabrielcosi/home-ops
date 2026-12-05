@@ -53,7 +53,7 @@ spec:
   modelRef: clairic-flash
   runtime: generic
   stageModel: true
-  image: ghcr.io/gabrielcosi/containers/sglang:nightly-dev-cu13-20261205-bba82113@sha256:80d578daa34001d8018b8f3cbb9555a8b6b53e4e19a2f69789183c88f99dfa1b # renovate: docker=ghcr.io/gabrielcosi/containers/sglang versioning=regex:^nightly-dev-cu13-(?<patch>\d{8})-[0-9a-f]+$
+  image: ${SGLANG_IMAGE}
   command:
     - python3
     - -m
