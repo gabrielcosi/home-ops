@@ -17,6 +17,8 @@ spec:
       secret:
         secretName: tailscale-secrets
     operatorConfig:
+      image:
+        repository: ghcr.io/tailscale/k8s-operator
       podSecurityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -38,3 +40,6 @@ spec:
           memory: 256Mi
       podAnnotations:
         secret.reloader.stakater.com/reload: tailscale-secrets
+    proxyConfig:
+      image:
+        repository: ghcr.io/tailscale/tailscale

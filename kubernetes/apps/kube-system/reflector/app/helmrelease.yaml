@@ -13,6 +13,8 @@ spec:
         digest: sha256:f6b8ea4ab9454d15232141c47167dfbad81de976563eaf4a611a8360c96741d6
   interval: 1h
   values:
+    image:
+      repository: ghcr.io/emberstack/kubernetes-reflector
     extraEnv:
       - name: DOTNET_gcServer
         value: "0"

@@ -15,7 +15,7 @@ initContainers:
       - name: docker-storage
         devicePath: /dev/docker-disk
   - name: dind
-    image: docker:29-dind
+    image: mirror.gcr.io/library/docker:29-dind
     command:
       - sh
       - -c

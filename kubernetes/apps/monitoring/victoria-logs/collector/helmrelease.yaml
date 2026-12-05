@@ -15,6 +15,9 @@ spec:
   values:
     fullnameOverride: victoria-logs-collector
 
+    image:
+      registry: quay.io
+
     podSecurityContext:
       seccompProfile:
         type: RuntimeDefault
