@@ -9,8 +9,8 @@ spec:
     spec:
       url: oci://ghcr.io/defilantech/charts/llmkube
       ref:
-        tag: 0.10.19
-        digest: sha256:13380f7e22f5132249261eecab5dc71f899080966c220ea5122f2cee045cd2ee
+        tag: 0.11.0
+        digest: sha256:cee625e847e5b69a8dda76f0e8cd5d11d3814ba4656f391628951399192054dc
   interval: 1h
   values:
     controllerManager:
