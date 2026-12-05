@@ -30,7 +30,7 @@ agentgateway:
           apiKey: llmkube-local
         defaults:
           transformation:
-            model: llmRequest.model.stripPrefix("typesafe/")
+            model: llmRequest.model.stripPrefix("llmkube/")
       - name: opencode
         provider:
           custom:
@@ -111,18 +111,18 @@ agentgateway:
       - name: anthropic/claude-sonnet-5-5
         provider:
           reference: anthropic
+      - name: llmkube/clairic-flash
+        provider:
+          reference: llmkube-typesafe
+      - name: llmkube/d3-flash
+        provider:
+          reference: llmkube-typesafe
       - name: llmkube/embeddinggemma-2
         provider:
           reference: llmkube
       - name: llmkube/qwen3.8-flash-next
         provider:
           reference: llmkube
-      - name: typesafe/clairic-flash
-        provider:
-          reference: llmkube-typesafe
-      - name: typesafe/d3-flash
-        provider:
-          reference: llmkube-typesafe
       - name: opencode/deepseek-v4-pro
         provider:
           reference: opencode

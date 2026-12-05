@@ -52,8 +52,6 @@ agentgateway:
                 tokens_day: 2000000
             allowedModels:
               - llmkube/*
-              - typesafe/clairic-flash
-              - typesafe/d3-flash
           - key: $agentgateway_key_openwebui
             metadata:
               name: open-webui
@@ -61,7 +59,8 @@ agentgateway:
                 requests_minute: 20
                 tokens_day: 2000000
             allowedModels:
-              - llmkube/*
+              - llmkube/embeddinggemma-2
+              - llmkube/qwen3.8-flash-next
           - key: $agentgateway_key_memini
             metadata:
               name: memini
