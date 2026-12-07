@@ -62,7 +62,7 @@ spec:
     - --conversation-cache-mib
     - "0"
     - --conversation-cache-disk-mib
-    - "44032"
+    - "38912"
     - --temperature
     - "1.0"
     - --top-p
