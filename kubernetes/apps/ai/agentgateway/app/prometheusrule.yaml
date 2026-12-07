@@ -39,9 +39,9 @@ spec:
 
         - alert: AgentgatewayPromptCacheDegraded
           expr: |-
-            sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input_cache_read"}[6h]))
-              / clamp_min(sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input"}[6h])), 1) < 0.20
-            and sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input"}[6h])) > 1000000
+            sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input_cache_read", gen_ai_system!="typesafe"}[6h]))
+              / clamp_min(sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input", gen_ai_system!="typesafe"}[6h])), 1) < 0.20
+            and sum(increase(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input", gen_ai_system!="typesafe"}[6h])) > 1000000
           for: 1h
           annotations:
             summary: >-
