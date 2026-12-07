@@ -931,6 +931,204 @@ spec:
               "sort": "desc"
             }
           }
+        },
+        {
+          "type": "row",
+          "title": "Experts and Drafts",
+          "id": 120,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 32
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Expert Lookups by Tier",
+          "id": 21,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service, tier) (increase_pure(basalt_expert_lookups_total{service=~\"$service\"}[$__interval])) / ignoring(tier) group_left sum by (service) (increase_pure(basalt_expert_lookups_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} {{tier}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 60,
+                "showPoints": "never",
+                "spanNulls": true,
+                "stacking": {
+                  "mode": "normal",
+                  "group": "A"
+                }
+              },
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Share of routed expert lookups served from VRAM, the peer card, RAM, or the SSD."
+        },
+        {
+          "type": "bargauge",
+          "title": "Draft Acceptance by Position",
+          "id": 22,
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "instant": true,
+              "format": "time_series",
+              "expr": "sum by (service, position) (increase_pure(basalt_draft_position_accepted_total{service=~\"$service\"}[$__range])) / sum by (service, position) (increase_pure(basalt_draft_position_offered_total{service=~\"$service\"}[$__range]))",
+              "legendFormat": "{{service}} #{{position}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "min": 0,
+              "max": 1,
+              "color": {
+                "mode": "continuous-BlYlRd"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "displayMode": "gradient",
+            "showUnfilled": true,
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            }
+          },
+          "description": "Acceptance of each draft position over the selected range."
+        },
+        {
+          "type": "row",
+          "title": "Conversation Cache",
+          "id": 123,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 41
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Conversation Restores",
+          "id": 27,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restores_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} restores"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restored_tokens_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} restored tokens"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*tokens"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Requests that resumed a cached conversation, and the prompt tokens they skipped."
         }
       ]
     }
