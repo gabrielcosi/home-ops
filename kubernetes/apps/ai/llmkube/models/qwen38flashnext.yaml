@@ -108,7 +108,7 @@ spec:
       type: RuntimeDefault
   resources:
     cpu: "1"
-    memory: 12Gi
+    memory: 18Gi
     memoryLimit: 60Gi
 ---
 apiVersion: v1
