@@ -38,7 +38,7 @@ spec:
           app:
             image:
               repository: registry.xcd.dev/gabrielcosi/gabrielcosi.dev
-              tag: latest@sha256:782041113e2678361d5ff1e11541d1041119583f72ea1f9e8c38d6efda29152c
+              tag: latest@sha256:857c46122f7716f06affefb168075ea59672ee764c3fbd51412fb5b5d9376349
             envFrom:
               - secretRef:
                   name: gabrielcosi-secrets
