@@ -540,7 +540,12 @@ spec:
             {
               "refId": "A",
               "expr": "sum by (service) (increase_pure(basalt_generation_tokens_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_decode_seconds_total{service=~\"$service\"}[$__interval]))",
-              "legendFormat": "{{service}}"
+              "legendFormat": "{{service}} per request"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_engine_decode_tokens_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_engine_decode_busy_seconds_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} engine total"
             }
           ],
           "fieldConfig": {
@@ -568,7 +573,8 @@ spec:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "description": "Per request: drops when requests run in parallel. Engine total: all requests, decode calls only."
         },
         {
           "type": "timeseries",
@@ -1001,9 +1007,10 @@ spec:
           "description": "Share of routed expert lookups served from VRAM, the peer card, RAM, or the SSD."
         },
         {
-          "type": "bargauge",
+          "type": "timeseries",
           "title": "Draft Acceptance by Position",
           "id": 22,
+          "interval": "10s",
           "gridPos": {
             "h": 8,
             "w": 12,
@@ -1017,9 +1024,7 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "instant": true,
-              "format": "time_series",
-              "expr": "sum by (service, position) (increase_pure(basalt_draft_position_accepted_total{service=~\"$service\"}[$__range])) / sum by (service, position) (increase_pure(basalt_draft_position_offered_total{service=~\"$service\"}[$__range]))",
+              "expr": "sum by (service, position) (increase_pure(basalt_draft_position_accepted_total{service=~\"$service\"}[$__interval])) / sum by (service, position) (increase_pure(basalt_draft_position_offered_total{service=~\"$service\"}[$__interval]))",
               "legendFormat": "{{service}} #{{position}}"
             }
           ],
@@ -1028,26 +1033,28 @@ spec:
               "unit": "percentunit",
               "decimals": 1,
               "min": 0,
-              "max": 1,
-              "color": {
-                "mode": "continuous-BlYlRd"
-              }
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              },
+              "max": 1
             },
             "overrides": []
           },
           "options": {
-            "orientation": "horizontal",
-            "displayMode": "gradient",
-            "showUnfilled": true,
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
-          },
-          "description": "Acceptance of each draft position over the selected range."
+          }
         },
         {
           "type": "row",
@@ -1064,12 +1071,12 @@ spec:
         },
         {
           "type": "timeseries",
-          "title": "Conversation Restores",
+          "title": "Restores",
           "id": 27,
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 24,
+            "w": 6,
             "x": 0,
             "y": 42
           },
@@ -1127,8 +1134,251 @@ spec:
               "mode": "multi",
               "sort": "desc"
             }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Mean Restore Time",
+          "id": 28,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 6,
+            "y": 42
           },
-          "description": "Requests that resumed a cached conversation, and the prompt tokens they skipped."
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restore_seconds_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_conversation_cache_restores_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 2,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Leaves out the disk read itself."
+        },
+        {
+          "type": "timeseries",
+          "title": "Held in RAM",
+          "id": 29,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 12,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (service) (basalt_conversation_cache_parked{service=~\"$service\"})",
+              "legendFormat": "{{service}} conversations"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (service) (basalt_conversation_cache_bytes{service=~\"$service\"})",
+              "legendFormat": "{{service}} size"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*size"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "bytes"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Idle slots' conversations moved out of VRAM, plus the RAM tier when it is on."
+        },
+        {
+          "type": "timeseries",
+          "title": "Evictions and Refusals",
+          "id": 30,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 18,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_evictions_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} evicted"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_parking_refused_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} refused"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Evicted: left RAM (to disk when that tier is on). Refused: not kept for lack of RAM."
+        },
+        {
+          "type": "row",
+          "title": "Decode Stalls",
+          "id": 131,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 50
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Stalls by Cause",
+          "id": 32,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 51
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "label_map(sum by (service, cause) (increase_pure(basalt_decode_gaps_over_bar_total{service=~\"$service\"}[$__interval])), \"cause\", \"window_gpu\", \"GPU compute\", \"cpu_offload\", \"experts on CPU\", \"kv\", \"making KV room\", \"emit\", \"sending output\", \"idle\", \"idle\", \"command\", \"other requests' work\", \"other\", \"other\")",
+              "legendFormat": "{{service}} {{cause}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Gaps over 50 ms between a request's tokens, by the largest part of the gap."
         }
       ]
     }
