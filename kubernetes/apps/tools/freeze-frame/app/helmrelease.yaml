@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: registry.xcd.dev/gabrielcosi/freeze-frame
-              tag: latest@sha256:b3f03b0af95d648b8fecf0daa4fff8a09ac0f24781a4c0883c97a9613b4d0eff
+              tag: latest@sha256:dcb43bc5f0a537985a3d9959c12190f6fad213d0d1556698047fa9aec9d7e5cd
             resources:
               requests:
                 cpu: 1m
