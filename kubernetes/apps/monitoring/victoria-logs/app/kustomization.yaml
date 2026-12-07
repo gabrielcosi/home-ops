@@ -6,3 +6,4 @@ resources:
   - ./netpol.yaml
   - ./prometheusrule.yaml
   - ./service.yaml
+  - ./vmrule.yaml

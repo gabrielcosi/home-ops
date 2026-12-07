@@ -1,0 +1,24 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: victoria-logs-syslog
+  namespace: monitoring
+spec:
+  groups:
+    - name: victoria-logs.syslog
+      type: vlogs
+      interval: 5m
+      rules:
+        - alert: SyslogNotShipping
+          expr: |
+            _time:8d {hostname=~".+"} remote_ip:*
+            | stats by (hostname, _time:1h) count() if (_time:1h) recent
+            | stats by (hostname) count() if (_time:7d offset 1d) active, sum(recent) recent
+            | filter active:>=150 recent:=0
+          for: 30m
+          annotations:
+            summary: >-
+              {{ $labels.hostname }} stopped sending syslog to VictoriaLogs
+          labels:
+            severity: critical
