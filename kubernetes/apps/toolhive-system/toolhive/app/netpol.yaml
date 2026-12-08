@@ -111,3 +111,25 @@ spec:
         - ports:
             - port: "6443"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: toolhive-operator
+  namespace: toolhive-system
+spec:
+  description: Restrict the ToolHive operator to API server ingress and egress.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: toolhive-operator
+      app.kubernetes.io/name: toolhive-operator
+  ingress:
+    - fromEntities:
+        - kube-apiserver
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

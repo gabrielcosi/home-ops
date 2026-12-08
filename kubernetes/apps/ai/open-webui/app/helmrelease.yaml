@@ -36,6 +36,8 @@ spec:
               WEBUI_URL: 'https://chat.xcd.dev'
               ENABLE_PERSISTENT_CONFIG: false
               BYPASS_ADMIN_ACCESS_CONTROL: false
+              ENABLE_ADMIN_CHAT_ACCESS: false
+              ENABLE_ADMIN_EXPORT: false
               ENABLE_PUBLIC_ACTIVE_USERS_COUNT: false
               ENABLE_AUDIT_STDOUT: true
               ENABLE_OLLAMA_API: false
@@ -47,10 +49,14 @@ spec:
               ENABLE_FOLLOW_UP_GENERATION: false
               ENABLE_AUTOCOMPLETE_GENERATION: false
               ENABLE_CALENDAR: false
+              ENABLE_CALENDAR_PUBLISHING: false
               ENABLE_CODE_INTERPRETER: false
               ENABLE_AUTOMATIONS: false
+              ENABLE_AUTOMATION_WEBHOOKS: false
+              ENABLE_SUBAGENTS: true
               ENABLE_COMMUNITY_SHARING: false
               ENABLE_TAGS_GENERATION: false
+              ENABLE_MESSAGE_RATING: false
               OFFLINE_MODE: true
               HF_HUB_OFFLINE: 1
               ENABLE_VERSION_UPDATE_CHECK: false
@@ -78,6 +84,7 @@ spec:
               AUDIO_STT_ENGINE: ''
               AUDIO_TTS_ENGINE: ''
               # Auth
+              WEBUI_SESSION_COOKIE_SECURE: true
               ENABLE_OAUTH_PERSISTENT_CONFIG: false
               ENABLE_LOGIN_FORM: false
               ENABLE_SIGNUP: false
