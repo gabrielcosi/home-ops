@@ -38,7 +38,7 @@ spec:
           app:
             image:
               repository: ghcr.io/gabrielcosi/containers/scrypted
-              tag: v0.149.0-noble-full@sha256:9a4aec8d03729f6781a55b339c8991b3b208423f5ad2dc92b51e806d54457339
+              tag: v0.151.0-noble-full@sha256:e9041289bf57624946b47e1c5738685ccf30faa4dbbdd77bdfee1fdc69de4e5e
             resources:
               requests:
                 cpu: 75m
