@@ -764,7 +764,7 @@ spec:
               "legendFormat": "{{status}} {{reason}}"
             }
           ],
-          "description": "Rejected by agentgateway itself. 401 APIKeyAuth includes the Gatus probe.",
+          "description": "Rejected by agentgateway itself.",
           "fieldConfig": {
             "defaults": {
               "unit": "short",

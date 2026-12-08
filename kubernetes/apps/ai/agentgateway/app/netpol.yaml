@@ -22,6 +22,8 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
+            - port: "15021"
+              protocol: TCP
     - fromEndpoints:
         - matchExpressions:
             - key: k8s:io.kubernetes.pod.namespace

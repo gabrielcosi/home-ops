@@ -108,6 +108,8 @@ spec:
             port: 4000
           metrics:
             port: 15020
+          health:
+            port: 15021
 
     serviceMonitor:
       app:
@@ -122,9 +124,9 @@ spec:
       api:
         annotations:
           gatus.home-operations.com/endpoint: |-
-            url: https://ai.xcd.dev/v1/models
+            url: https://ai.xcd.dev/healthz/ready
             conditions:
-              - '[STATUS] == 401'
+              - '[STATUS] == 200'
         hostnames:
           - 'ai.xcd.dev'
         parentRefs:
@@ -138,6 +140,13 @@ spec:
             backendRefs:
               - identifier: app
                 port: 4000
+          - matches:
+              - path:
+                  type: Exact
+                  value: /healthz/ready
+            backendRefs:
+              - identifier: app
+                port: 15021
 
     configMaps:
       config:
