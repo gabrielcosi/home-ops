@@ -1,0 +1,15 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: ModelPool
+metadata:
+  name: pro2000
+spec:
+  default: d3-flash
+  swapPolicy: reclaim
+  swapBudget: "360s"
+  reclaimAfter: "1h"
+  members:
+    - inferenceServiceRef:
+        name: d3-flash
+    - inferenceServiceRef:
+        name: clairic-flash

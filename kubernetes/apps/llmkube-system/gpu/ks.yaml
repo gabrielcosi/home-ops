@@ -1,0 +1,16 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gpu
+spec:
+  dependsOn:
+    - name: nvidia-dra-driver
+      namespace: kube-system
+  interval: 1h
+  path: ./kubernetes/apps/llmkube-system/gpu/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: gpu
+  targetNamespace: llmkube-system

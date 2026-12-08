@@ -1,0 +1,1384 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: basalt
+  namespace: llmkube-system
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  json: |
+    {
+      "uid": "basalt",
+      "title": "Basalt",
+      "tags": [
+        "basalt",
+        "llmkube",
+        "ai"
+      ],
+      "schemaVersion": 39,
+      "version": 1,
+      "editable": true,
+      "graphTooltip": 1,
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "timepicker": {},
+      "refresh": "30s",
+      "templating": {
+        "list": [
+          {
+            "name": "service",
+            "label": "Model",
+            "type": "query",
+            "datasource": {
+              "type": "prometheus",
+              "uid": "victoriametrics"
+            },
+            "query": {
+              "qryType": 1,
+              "query": "label_values(basalt_requests_finished_total, service)",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "includeAll": true,
+            "multi": true,
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "refresh": 2,
+            "sort": 1
+          }
+        ]
+      },
+      "panels": [
+        {
+          "type": "row",
+          "title": "Overview",
+          "id": 101,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "panels": []
+        },
+        {
+          "type": "stat",
+          "title": "Requests",
+          "id": 2,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 0,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_requests_finished_total{service=~\"$service\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Generated Tokens",
+          "id": 3,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 3,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_generation_tokens_total{service=~\"$service\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 1,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Decode (t/s)",
+          "id": 4,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 6,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_generation_tokens_total{service=~\"$service\"}[$__range])) / sum by (service) (increase_pure(basalt_decode_seconds_total{service=~\"$service\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "decimals": 1,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          },
+          "description": "Generated tokens / decode time; includes accepted drafts."
+        },
+        {
+          "type": "stat",
+          "title": "Prefill (t/s)",
+          "id": 5,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 9,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(sum by (service) (increase_pure(basalt_prompt_tokens_total{service=~\"$service\"}[$__range])) - sum by (service) (increase_pure(basalt_prefix_cache_hit_tokens_total{service=~\"$service\"}[$__range]))) / sum by (service) (increase_pure(basalt_prompt_seconds_total{service=~\"$service\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "decimals": 0,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          },
+          "description": "Prompt tokens not served from the prefix cache / prompt time."
+        },
+        {
+          "type": "stat",
+          "title": "Mean TTFT",
+          "id": 6,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 12,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_time_to_first_token_seconds_sum{service=~\"$service\"}[$__range])) / sum by (service) (increase_pure(basalt_time_to_first_token_seconds_count{service=~\"$service\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 2,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Prefix Cache Hits",
+          "id": 7,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 15,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_prefix_cache_hit_tokens_total{service=~\"$service\"}[$__range])) / sum by (service) (increase_pure(basalt_prefix_cache_query_tokens_total{service=~\"$service\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Draft Acceptance",
+          "id": 8,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 18,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_draft_tokens_accepted_total{service=~\"$service\"}[$__range])) / sum by (service) (increase_pure(basalt_draft_tokens_total{service=~\"$service\"}[$__range]))",
+              "instant": true,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          }
+        },
+        {
+          "type": "stat",
+          "title": "Experts Off GPU",
+          "id": 9,
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 21,
+            "y": 1
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (service) (basalt_experts_spilled{service=~\"$service\"}) / max by (service) (basalt_experts{service=~\"$service\"})",
+              "instant": false,
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          },
+          "description": "Share of experts served from RAM/SSD instead of VRAM."
+        },
+        {
+          "type": "row",
+          "title": "Speed",
+          "id": 110,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Decode (t/s)",
+          "id": 11,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 6
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_generation_tokens_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_decode_seconds_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} per request"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_engine_decode_tokens_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_engine_decode_busy_seconds_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} engine total"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Per request: drops when requests run in parallel. Engine total: all requests, decode calls only."
+        },
+        {
+          "type": "timeseries",
+          "title": "Prefill, Uncached (t/s)",
+          "id": 12,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 6
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(sum by (service) (increase_pure(basalt_prompt_tokens_total{service=~\"$service\"}[$__interval])) - sum by (service) (increase_pure(basalt_prefix_cache_hit_tokens_total{service=~\"$service\"}[$__interval]))) / sum by (service) (increase_pure(basalt_prompt_seconds_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "row",
+          "title": "Latency",
+          "id": 113,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Time to First Token",
+          "id": 14,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 15
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_time_to_first_token_seconds_sum{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_time_to_first_token_seconds_count{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} mean"
+            },
+            {
+              "refId": "B",
+              "expr": "histogram_quantile(0.95, sum by (service, le) (increase_pure(basalt_time_to_first_token_seconds_bucket{service=~\"$service\"}[$__interval])))",
+              "legendFormat": "{{service}} p95"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 2,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "p95 is interpolated; buckets jump 1s, 2.5s, 5s, 10s, 30s."
+        },
+        {
+          "type": "timeseries",
+          "title": "Request Duration",
+          "id": 15,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 15
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_request_duration_seconds_sum{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_request_duration_seconds_count{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} mean"
+            },
+            {
+              "refId": "B",
+              "expr": "histogram_quantile(0.95, sum by (service, le) (increase_pure(basalt_request_duration_seconds_bucket{service=~\"$service\"}[$__interval])))",
+              "legendFormat": "{{service}} p95"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 2,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "p95 is interpolated; buckets jump 10s, 30s, 60s, 120s."
+        },
+        {
+          "type": "row",
+          "title": "Load",
+          "id": 116,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 23
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Requests by Finish Reason",
+          "id": 17,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 24
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service, finished_reason) (increase_pure(basalt_requests_finished_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} {{finished_reason}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "length = hit max_tokens."
+        },
+        {
+          "type": "timeseries",
+          "title": "Tokens",
+          "id": 18,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 24
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_prompt_tokens_total{service=~\"$service\"}[$__interval])) - sum by (service) (increase_pure(basalt_prefix_cache_hit_tokens_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} prompt uncached"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_prefix_cache_hit_tokens_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} prompt cached"
+            },
+            {
+              "refId": "C",
+              "expr": "sum by (service) (increase_pure(basalt_generation_tokens_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} generated"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*generated"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Cache and Draft Hit Rates",
+          "id": 19,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 24
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_prefix_cache_hit_tokens_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_prefix_cache_query_tokens_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} prefix cache"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_draft_tokens_accepted_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_draft_tokens_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} draft acceptance"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              },
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "row",
+          "title": "Experts and Drafts",
+          "id": 120,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 32
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Expert Lookups by Tier",
+          "id": 21,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service, tier) (increase_pure(basalt_expert_lookups_total{service=~\"$service\"}[$__interval])) / ignoring(tier) group_left sum by (service) (increase_pure(basalt_expert_lookups_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} {{tier}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 60,
+                "showPoints": "never",
+                "spanNulls": true,
+                "stacking": {
+                  "mode": "normal",
+                  "group": "A"
+                }
+              },
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Share of routed expert lookups served from VRAM, the peer card, RAM, or the SSD."
+        },
+        {
+          "type": "timeseries",
+          "title": "Draft Acceptance by Position",
+          "id": 22,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service, position) (increase_pure(basalt_draft_position_accepted_total{service=~\"$service\"}[$__interval])) / sum by (service, position) (increase_pure(basalt_draft_position_offered_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} #{{position}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              },
+              "max": 1
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "row",
+          "title": "Conversation Cache",
+          "id": 123,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 41
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Restores",
+          "id": 27,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restores_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} restores"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restored_tokens_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} restored tokens"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*tokens"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Mean Restore Time",
+          "id": 28,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 6,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restore_seconds_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_conversation_cache_restores_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 2,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Leaves out the disk read itself."
+        },
+        {
+          "type": "timeseries",
+          "title": "Held in RAM",
+          "id": 29,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 12,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (service) (basalt_conversation_cache_parked{service=~\"$service\"})",
+              "legendFormat": "{{service}} conversations"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (service) (basalt_conversation_cache_bytes{service=~\"$service\"})",
+              "legendFormat": "{{service}} size"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*size"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "bytes"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Idle slots' conversations moved out of VRAM, plus the RAM tier when it is on."
+        },
+        {
+          "type": "timeseries",
+          "title": "Evictions and Refusals",
+          "id": 30,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 18,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_evictions_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} evicted"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_parking_refused_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} refused"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Evicted: left RAM (to disk when that tier is on). Refused: not kept for lack of RAM."
+        },
+        {
+          "type": "row",
+          "title": "Decode Stalls",
+          "id": 131,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 50
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Stalls by Cause",
+          "id": 32,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 51
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "label_map(sum by (service, cause) (increase_pure(basalt_decode_gaps_over_bar_total{service=~\"$service\"}[$__interval])), \"cause\", \"window_gpu\", \"GPU compute\", \"cpu_offload\", \"experts on CPU\", \"kv\", \"making KV room\", \"emit\", \"sending output\", \"idle\", \"idle\", \"command\", \"other requests' work\", \"other\", \"other\")",
+              "legendFormat": "{{service}} {{cause}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": true
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Gaps over 50 ms between a request's tokens, by the largest part of the gap."
+        }
+      ]
+    }

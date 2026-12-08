@@ -55,7 +55,7 @@ spec:
             k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/instance: cliproxyapi
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
+            k8s:io.kubernetes.pod.namespace: llmkube-system
             k8s:inference.llmkube.dev/model-router: models
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai
@@ -70,7 +70,7 @@ spec:
   egress:
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
+            k8s:io.kubernetes.pod.namespace: llmkube-system
             k8s:inference.llmkube.dev/model-router: models
       toPorts:
         - ports:

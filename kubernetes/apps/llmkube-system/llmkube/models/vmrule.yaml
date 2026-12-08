@@ -1,0 +1,78 @@
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: llmkube-models
+  namespace: llmkube-system
+spec:
+  groups:
+    - name: llmkube-models
+      type: vlogs
+      interval: 1m
+      rules:
+        - alert: InferenceOutOfMemory
+          expr: |
+            _time:5m {kubernetes.pod_namespace="llmkube-system"} kubernetes.pod_labels.inference.llmkube.dev/service:*
+            (
+              (kubernetes.container_name:="llama-server" ("out of memory" OR "failed to allocate"))
+              OR (kubernetes.container_name:in("vllm", "inference-server") ("CUDA out of memory" OR "CUDA error: out of memory" OR "CUDA Error: out of memory" OR "out of memory (code 2)" OR "DeviceArena out of memory"))
+            )
+            | stats by (kubernetes.pod_labels.app) count() as hits
+            | rename kubernetes.pod_labels.app as model
+            | filter hits:>0
+          annotations:
+            summary: >-
+              Model {{ $labels.model }} ran out of GPU memory
+          labels:
+            severity: warning
+        - alert: InferenceCrashed
+          expr: |
+            _time:5m {kubernetes.pod_namespace="llmkube-system"} kubernetes.pod_labels.inference.llmkube.dev/service:*
+            (
+              (kubernetes.container_name:="llama-server" ("GGML_ASSERT" OR "CUDA error" OR "error loading model"))
+              OR (kubernetes.container_name:in("vllm", "inference-server") ("EngineCore encountered a fatal error" OR "died unexpectedly" OR "Scheduler hit an exception" OR "TokenizerManager hit an exception" OR "DetokenizerManager hit an exception" OR "SIGQUIT received"))
+            )
+            | stats by (kubernetes.pod_labels.app) count() as hits
+            | rename kubernetes.pod_labels.app as model
+            | filter hits:>0
+          annotations:
+            summary: >-
+              Model {{ $labels.model }} crashed or failed to load
+          labels:
+            severity: warning
+        - alert: InferencePromptCacheDropped
+          expr: |
+            _time:5m {kubernetes.pod_namespace="llmkube-system", kubernetes.container_name="llama-server"}
+            ("does not fit the prompt cache disk limit" OR "not enough free space in")
+            | stats by (kubernetes.pod_labels.app) count() as hits
+            | rename kubernetes.pod_labels.app as model
+            | filter hits:>0
+          annotations:
+            summary: >-
+              Model {{ $labels.model }} dropped a prompt state too large for its cache
+          labels:
+            severity: warning
+        - alert: InferencePromptCacheFailed
+          expr: |
+            _time:5m {kubernetes.pod_namespace="llmkube-system", kubernetes.container_name="llama-server"}
+            ("failed to write prompt cache file" OR "cannot open prompt cache file" OR "cannot rename prompt cache file" OR "cannot read the prompt cache directory" OR "cannot serialize tokens for the prompt cache file" OR "is truncated" OR "failed to read the spilled prompt state" OR "failed to restore state" OR "failed to save complete prompt state")
+            | stats by (kubernetes.pod_labels.app) count() as hits
+            | rename kubernetes.pod_labels.app as model
+            | filter hits:>0
+          annotations:
+            summary: >-
+              Model {{ $labels.model }} failed to save or restore a prompt state
+          labels:
+            severity: warning
+        - alert: InferencePromptCacheMispredicted
+          expr: |
+            _time:5m {kubernetes.pod_namespace="llmkube-system", kubernetes.container_name="llama-server"}
+            "restored state has pos_min"
+            | stats by (kubernetes.pod_labels.app) count() as hits
+            | rename kubernetes.pod_labels.app as model
+            | filter hits:>0
+          annotations:
+            summary: >-
+              Model {{ $labels.model }} restored a prompt state it scored wrongly
+          labels:
+            severity: warning

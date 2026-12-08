@@ -1,0 +1,75 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: llmkube
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/defilantech/charts/llmkube
+      ref:
+        tag: 0.11.1
+        digest: sha256:90fc3a42b08534adc6be17d8b1ab6206ec32caf28a2004e05a9b11f6d68f679c
+  interval: 1h
+  values:
+    controllerManager:
+      initContainer:
+        repository: quay.io/curl/curl
+      resources:
+        requests:
+          cpu: 10m
+          memory: 128Mi
+        limits:
+          cpu: null
+          memory: 500Mi
+    metrics:
+      secure: false
+    prometheus:
+      serviceMonitor:
+        enabled: true
+        additionalLabels: {}
+      inferencePodMonitor:
+        enabled: true
+        interval: 10s
+        additionalLabels: {}
+        metricRelabelings:
+          - action: drop
+            sourceLabels: [__name__]
+            regex: vllm:cache_config_info
+      routerPodMonitor:
+        enabled: true
+        additionalLabels: {}
+      prometheusRule:
+        enabled: true
+        additionalLabels: {}
+        namespace: llmkube-system
+        rules:
+          gpu:
+            enabled: false
+          gpuHealth:
+            enabled: false
+    grafana:
+      dashboards:
+        enabled: true
+        additionalLabels: {}
+        only:
+          - llamacpp-dashboard
+          - llmkube-inference
+          - model-router-dashboard
+          - vllm-dashboard
+        operator:
+          enabled: true
+          datasources:
+            - inputName: DS_PROMETHEUS
+              datasourceName: victoriametrics
+          instanceSelector:
+            matchLabels:
+              dashboards: grafana
+    modelCache:
+      mode: perService
+      prep: never
+      storageClass: miroir-local
+    modelSource:
+      allowedRemoteHosts:
+        - s3.xcd.dev
