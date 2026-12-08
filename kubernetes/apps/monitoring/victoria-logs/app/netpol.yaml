@@ -26,7 +26,7 @@ spec:
         - matchLabels:
             app: grafana
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
+            k8s:io.kubernetes.pod.namespace: toolhive-system
             k8s:app: vlogs-mcp
       toPorts:
         - ports:

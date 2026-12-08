@@ -1,0 +1,100 @@
+---
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: VirtualMCPServer
+metadata:
+  name: mcp-gateway
+spec:
+  authServerConfig:
+    issuer: https://mcp.xcd.dev
+    signingKeySecretRefs:
+      - name: toolhive-secrets
+        key: AUTH_SIGNING_KEY
+    hmacSecretRefs:
+      - name: toolhive-secrets
+        key: AUTH_HMAC_KEY
+    baselineClientScopes:
+      - openid
+      - offline_access
+    storage:
+      type: redis
+      redis:
+        addr: toolhive-dragonfly.toolhive-system.svc.cluster.local:6379
+        aclUserConfig:
+          passwordSecretRef:
+            name: toolhive-secrets
+            key: DRAGONFLY_PASSWORD
+    tokenLifespans:
+      accessTokenLifespan: 1h
+      refreshTokenLifespan: 720h
+    upstreamProviders:
+      - name: authentik
+        type: oidc
+        oidcConfig:
+          issuerUrl: https://auth.xcd.dev/application/o/toolhive/
+          clientId: toolhive
+          clientSecretRef:
+            name: toolhive-secrets
+            key: OIDC_CLIENT_SECRET
+          redirectUri: https://mcp.xcd.dev/oauth/callback
+          allowPrivateIPs: true
+          scopes:
+            - openid
+            - profile
+            - email
+            - offline_access
+  incomingAuth:
+    type: oidc
+    oidcConfigRef:
+      name: mcp-gateway
+      audience: https://mcp.xcd.dev/
+      resourceUrl: https://mcp.xcd.dev/
+      scopes:
+        - openid
+        - profile
+        - email
+        - offline_access
+  outgoingAuth:
+    source: inline
+  serviceType: ClusterIP
+  podTemplateSpec:
+    spec:
+      containers:
+        - name: vmcp
+          resources:
+            requests:
+              cpu: 5m
+              memory: 128Mi
+            limits:
+              cpu: null
+              memory: 750Mi
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: toolhive-secrets
+                  key: OPENAI_API_KEY
+  sessionStorage:
+    provider: redis
+    address: toolhive-dragonfly.toolhive-system.svc.cluster.local:6379
+    passwordRef:
+      name: toolhive-secrets
+      key: DRAGONFLY_PASSWORD
+  groupRef:
+    name: mcp-tools
+  telemetryConfigRef:
+    name: prometheus
+    serviceName: mcp-gateway
+  config:
+    aggregation:
+      conflictResolution: prefix
+      conflictResolutionConfig:
+        prefixFormat: '{workload}_'
+    optimizer:
+      embeddingProvider: openai
+      embeddingService: http://agentgateway.ai.svc.cluster.local:4000/v1
+      embeddingModel: llmkube/embeddinggemma-2
+      embeddingServiceTimeout: 60s
+    operational:
+      failureHandling:
+        healthCheckInterval: 5m
+        statusReportingInterval: 5m

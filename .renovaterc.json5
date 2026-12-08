@@ -201,7 +201,7 @@
     {
       description: "Group ToolHive operator chart updates",
       groupName: "ToolHive",
-      matchFileNames: ["kubernetes/apps/ai/toolhive/**"],
+      matchFileNames: ["kubernetes/apps/toolhive-system/toolhive/**"],
       matchPackageNames: [
         "ghcr.io/stacklok/toolhive/toolhive-operator",
         "ghcr.io/stacklok/toolhive/toolhive-operator-crds",

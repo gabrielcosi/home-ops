@@ -192,7 +192,7 @@ spec:
         - matchLabels:
             app: keda-operator
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
+            k8s:io.kubernetes.pod.namespace: toolhive-system
             k8s:app: vmetrics-mcp
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: rook-ceph
