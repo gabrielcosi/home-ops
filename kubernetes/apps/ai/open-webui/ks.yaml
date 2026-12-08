@@ -7,10 +7,7 @@ spec:
   components:
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup
-    - ../../../../components/keda/http
   dependsOn:
-    - name: keda-http
-      namespace: monitoring
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h
@@ -23,6 +20,4 @@ spec:
   postBuild:
     substitute:
       APP: open-webui
-      HTTP_SCALER_PORT: "8080"
-      SUBDOMAIN: chat
       KOPIUR_CAPACITY: "1Gi"
