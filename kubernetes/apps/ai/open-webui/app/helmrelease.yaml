@@ -30,7 +30,7 @@ spec:
           app:
             image:
               repository: ghcr.io/open-webui/open-webui
-              tag: v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
+              tag: v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10
             env:
               # Open-webui settings
               WEBUI_URL: 'https://chat.xcd.dev'
@@ -41,7 +41,7 @@ spec:
               ENABLE_OLLAMA_API: false
               ENABLE_OPENAI_API: true
               OPENAI_API_BASE_URL: 'http://agentgateway.ai.svc.cluster.local:4000/v1'
-              TASK_MODEL_EXTERNAL: llmkube/qwen3.8-flash-next
+              SYSTEM_MODEL_EXTERNAL: llmkube/qwen3.8-flash-next
               DEFAULT_MODEL_METADATA: '{"capabilities": {"web_search": true}, "defaultFeatureIds": ["web_search"]}'
               DEFAULT_PROMPT_SUGGESTIONS: 'null'
               ENABLE_FOLLOW_UP_GENERATION: false
@@ -55,14 +55,14 @@ spec:
               HF_HUB_OFFLINE: 1
               ENABLE_VERSION_UPDATE_CHECK: false
               ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS: false
-              RAG_EMBEDDING_MODEL_AUTO_UPDATE: false
-              RAG_RERANKING_MODEL_AUTO_UPDATE: false
+              EMBEDDING_MODEL_AUTO_UPDATE: false
+              RERANKING_MODEL_AUTO_UPDATE: false
               WHISPER_MODEL_AUTO_UPDATE: false
               CORS_ALLOW_ORIGIN: https://chat.xcd.dev
               # RAG
-              RAG_EMBEDDING_ENGINE: openai
-              RAG_EMBEDDING_MODEL: llmkube/embeddinggemma-2
-              RAG_OPENAI_API_BASE_URL: 'http://agentgateway.ai.svc.cluster.local:4000/v1'
+              EMBEDDING_ENGINE: openai
+              EMBEDDING_MODEL: llmkube/embeddinggemma-2
+              EMBEDDING_OPENAI_API_BASE_URL: 'http://agentgateway.ai.svc.cluster.local:4000/v1'
               # Images
               ENABLE_IMAGE_GENERATION: false
               ENABLE_IMAGE_EDIT: false
