@@ -12,7 +12,6 @@ resources:
   - ./gpu/ks.yaml
   - ./hermes/ks.yaml
   - ./llmkube/ks.yaml
-  - ./mcp
   - ./memini/ks.yaml
   - ./n8n/ks.yaml
   - ./open-webui/ks.yaml

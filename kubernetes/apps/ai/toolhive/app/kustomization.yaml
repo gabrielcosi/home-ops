@@ -4,11 +4,6 @@ kind: Kustomization
 resources:
   - ./helmrelease.yaml
   - ./externalsecret.yaml
-  - ./mcpgroup.yaml
-  - ./telemetry.yaml
-  - ./mcpoidcconfig.yaml
-  - ./vmcpserver.yaml
-  - ./httproute.yaml
   - ./servicemonitor.yaml
   - ./prometheusrule.yaml
   - ./grafanadashboard.yaml
