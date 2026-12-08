@@ -9,6 +9,7 @@ resources:
   - ./mcpoidcconfig.yaml
   - ./vmcpserver.yaml
   - ./httproute.yaml
+  - ./netpol.yaml
   - ./servicemonitor.yaml
   - ./prometheusrule.yaml
   - ./grafanadashboard.yaml

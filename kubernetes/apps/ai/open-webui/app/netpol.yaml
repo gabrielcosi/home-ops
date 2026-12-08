@@ -7,11 +7,43 @@ metadata:
     app.kubernetes.io/instance: open-webui
     app.kubernetes.io/name: open-webui
 spec:
-  description: Restrict open-webui egress to agentgateway, searxng, n8n, envoy-external for OIDC, and the internet.
+  description: Restrict open-webui to internal gateway ingress, and egress to agentgateway, searxng, n8n, envoy-external for OIDC, and the internet.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: open-webui
       app.kubernetes.io/name: open-webui
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: agentgateway
+            k8s:app.kubernetes.io/name: agentgateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tools
+            k8s:app.kubernetes.io/instance: searxng
+            k8s:app.kubernetes.io/name: searxng
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/name: n8n
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-external
+    - fromCIDR:
+        - 10.43.0.0/16
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
   egress:
     - toEndpoints:
         - matchLabels:

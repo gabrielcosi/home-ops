@@ -1,0 +1,113 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mcp-gateway
+  namespace: toolhive-system
+spec:
+  description: Restrict the mcp-gateway vMCP to internal gateway and vmagent ingress, and egress to the MCP proxies, its Dragonfly, agentgateway, the gateway proxies, and the API server.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: mcp-gateway
+      app.kubernetes.io/name: virtualmcpserver
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            k8s:app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: "4483"
+              protocol: TCP
+    - fromEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - toolhive-system
+            - key: k8s:app.kubernetes.io/name
+              operator: In
+              values:
+                - mcpserver
+                - mcpremoteproxy
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: toolhive-system
+            k8s:app: toolhive-dragonfly
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: agentgateway
+            k8s:app.kubernetes.io/name: agentgateway
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-external
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+    - fromEntities:
+        - kube-apiserver
+    - fromCIDR:
+        - 10.43.0.0/16
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
+  egress:
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - toolhive-system
+            - key: k8s:app.kubernetes.io/name
+              operator: In
+              values:
+                - mcpserver
+                - mcpremoteproxy
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: toolhive-system
+            k8s:app: toolhive-dragonfly
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: agentgateway
+            k8s:app.kubernetes.io/name: agentgateway
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values:
+                - network
+            - key: k8s:app.kubernetes.io/managed-by
+              operator: In
+              values:
+                - envoy-gateway
+            - key: k8s:gateway.envoyproxy.io/owning-gateway-name
+              operator: In
+              values:
+                - envoy-external
+                - envoy-internal
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP

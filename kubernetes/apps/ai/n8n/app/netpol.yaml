@@ -4,10 +4,37 @@ kind: CiliumNetworkPolicy
 metadata:
   name: n8n
 spec:
-  description: Restrict n8n egress to crawl4ai, the external gateway proxies, the NAS, and the internet.
+  description: Restrict n8n to internal gateway and open-webui ingress, and egress to crawl4ai, the external gateway proxies, the NAS, and the internet.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: n8n
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:app.kubernetes.io/managed-by: envoy-gateway
+            k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/instance: open-webui
+            k8s:app.kubernetes.io/name: open-webui
+      toPorts:
+        - ports:
+            - port: "5678"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: ai
+            k8s:app.kubernetes.io/name: crawl4ai
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            k8s:gateway.envoyproxy.io/owning-gateway-name: envoy-external
+    - fromCIDR:
+        - 10.43.0.0/16
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
   egress:
     - toEndpoints:
         - matchLabels:

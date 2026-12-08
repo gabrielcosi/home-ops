@@ -18,6 +18,9 @@ fallback_providers:
   - provider: custom:agentgateway
     model: llmkube/qwen3.8-flash-next
 
+model_catalog:
+  enabled: false
+
 memory:
   provider: memini
 
