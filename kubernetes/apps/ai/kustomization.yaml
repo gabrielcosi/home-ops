@@ -9,9 +9,7 @@ resources:
   - ./agentgateway/ks.yaml
   - ./cliproxyapi/ks.yaml
   - ./crawl4ai/ks.yaml
-  - ./gpu/ks.yaml
   - ./hermes/ks.yaml
-  - ./llmkube/ks.yaml
   - ./memini/ks.yaml
   - ./n8n/ks.yaml
   - ./open-webui/ks.yaml
