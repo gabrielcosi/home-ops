@@ -70,6 +70,42 @@ services:
           cpus: "0.25"
     logging: *default-logging
 
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
+    container_name: cadvisor
+    restart: unless-stopped
+    group_add:
+      - "999" # host docker group, for /var/run/docker.sock
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --enable_metrics=cpu,memory,oom_event
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.project
+    labels:
+      - prometheus.scrape=true
+      - prometheus.port=8080
+      - prometheus.job=cadvisor
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYSLOG
+    security_opt:
+      - no-new-privileges:true
+    devices:
+      - /dev/kmsg:/dev/kmsg:r
+    volumes:
+      - /sys:/sys:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /mnt/.ix-apps/docker/image/overlay2/layerdb:/mnt/.ix-apps/docker/image/overlay2/layerdb:ro
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+          cpus: "0.25"
+    logging: *default-logging
+
   smartctl-exporter:
     image: quay.io/prometheuscommunity/smartctl-exporter:v0.15.0@sha256:a76e08dbf5db4781fefd1ed81c65ad46ae8d2849dae6b6d3acebcde2fc4e59d6
     container_name: smartctl-exporter

@@ -8,4 +8,5 @@ resources:
   - ./netpol.yaml
   - ./grafanadashboard.yaml
   - ./prometheusrule.yaml
+  - ./hosts.yaml
   - ./helmrelease.yaml

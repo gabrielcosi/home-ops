@@ -1,0 +1,115 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hosts
+spec:
+  groups:
+    - name: hosts
+      rules:
+        - alert: HostMetricsMissing
+          expr: |
+            absent_over_time(up{cluster="truenas",job="node-exporter"}[15m])
+            or absent_over_time(up{cluster="truenas",job="cadvisor"}[15m])
+            or absent_over_time(up{cluster="truenas",job="doco-cd"}[15m])
+            or absent_over_time(up{cluster="edge-vps",job="node-exporter"}[15m])
+            or absent_over_time(up{cluster="edge-vps",job="cadvisor"}[15m])
+            or absent_over_time(up{cluster="edge-vps",job="doco-cd"}[15m])
+          annotations:
+            summary: Metrics for {{ $labels.job }} on {{ $labels.cluster }} are missing
+          labels:
+            severity: critical
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: docker
+spec:
+  groups:
+    - name: docker
+      rules:
+        - alert: ContainerRestartLoop
+          expr: changes(container_start_time_seconds{job="cadvisor",name!=""}[15m]) >= 3
+          annotations:
+            summary: Container {{ $labels.name }} on {{ $labels.instance }} is restarting in a loop
+          labels:
+            severity: warning
+        - alert: ContainerDisappeared
+          expr: |
+            sum by (cluster, name) (count_over_time(container_last_seen{job="cadvisor",name!="",name!="offsite-rclone"}[1h] offset 10m)) >= 100
+            unless sum by (cluster, name) (count_over_time(container_last_seen{job="cadvisor",name!=""}[10m])) >= 5
+            and on (cluster) sum_over_time(up{job="cadvisor"}[10m]) >= 18
+          annotations:
+            summary: Container {{ $labels.name }} on {{ $labels.cluster }} has stopped running
+          labels:
+            severity: warning
+        - alert: ContainerOomKilled
+          expr: container_oom_events_total{job="cadvisor",name!=""} - container_oom_events_total{job="cadvisor",name!=""} offset 10m >= 1
+          annotations:
+            summary: Container {{ $labels.name }} on {{ $labels.instance }} has been OOMKilled {{ $value }} times in the last 10 minutes
+          labels:
+            severity: critical
+        - alert: ContainerUnhealthy
+          expr: container_health_state{job="cadvisor",name!=""} == 0
+          for: 15m
+          annotations:
+            summary: Container {{ $labels.name }} on {{ $labels.instance }} is unhealthy
+          labels:
+            severity: warning
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: doco-cd
+spec:
+  groups:
+    - name: doco-cd
+      rules:
+        - alert: DocoCdDeploymentFailed
+          expr: increase_pure(doco_cd_deployment_errors_total[1h]) > 0
+          annotations:
+            summary: doco-cd failed to deploy {{ $labels.deployment }} on {{ $labels.cluster }}
+          labels:
+            severity: warning
+        - alert: DocoCdPollFailed
+          expr: increase_pure(doco_cd_poll_errors_total[1h]) > 0
+          annotations:
+            summary: doco-cd on {{ $labels.cluster }} failed to poll Git
+          labels:
+            severity: warning
+        - alert: DocoCdPollStalled
+          expr: (sum by (cluster) (increase(doco_cd_polls_total[3h])) or sum by (cluster) (up{job="doco-cd"}) * 0) == 0
+          for: 15m
+          annotations:
+            summary: doco-cd on {{ $labels.cluster }} has not polled Git for 3 hours
+          labels:
+            severity: warning
+        - alert: DocoCdScheduledRunFailed
+          expr: increase_pure(doco_cd_scheduled_run_errors_total[1h]) > 0
+          annotations:
+            summary: doco-cd job {{ $labels.exported_job }} on {{ $labels.cluster }} failed
+          labels:
+            severity: warning
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: truenas
+spec:
+  groups:
+    - name: truenas
+      rules:
+        - alert: ZfsUnexpectedPoolState
+          expr: node_zfs_zpool_state{state!="online"} > 0
+          for: 15m
+          annotations:
+            summary: ZFS pool {{ $labels.zpool }} on {{ $labels.instance }} is {{ $labels.state }}
+          labels:
+            severity: critical
+        - alert: OffsiteSyncFailed
+          expr: last_over_time(offsite_sync_success[7d]) == 0 or absent_over_time(offsite_sync_success[7d])
+          for: 15m
+          annotations:
+            summary: The last off-site sync failed
+          labels:
+            severity: warning
