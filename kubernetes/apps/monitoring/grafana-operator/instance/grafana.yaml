@@ -29,6 +29,8 @@ spec:
       token_url: https://auth.xcd.dev/application/o/token/
       api_url: https://auth.xcd.dev/application/o/userinfo/
       role_attribute_path: contains(groups[*], 'Grafana Admins') && 'Admin' || 'Viewer'
+    cloud_migration:
+      enabled: "false"
     date_formats:
       default_timezone: Europe/Berlin
       use_browser_locale: "true"
@@ -41,10 +43,15 @@ spec:
     news:
       news_feed_enabled: "false"
     plugins:
+      disable_plugins: grafana-advisor-app,grafana-assistantonboarding-app,grafana-exploretraces-app,grafana-lokiexplore-app,grafana-pyroscope-app
       plugin_admin_enabled: "false"
       preinstall_auto_update: "false"
+      public_key_retrieval_disabled: "true"
     security:
       angular_support_enabled: "true"
+      disable_gravatar: "true"
+    snapshots:
+      external_enabled: "false"
     server:
       root_url: https://grafana.xcd.dev
       enable_gzip: "true"
