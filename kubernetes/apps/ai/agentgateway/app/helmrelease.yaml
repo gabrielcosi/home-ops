@@ -96,8 +96,8 @@ spec:
                 drop: ['ALL']
             resources:
               requests:
-                cpu: 10m
-                memory: 64Mi
+                cpu: 5m
+                memory: 75Mi
               limits:
                 memory: 256Mi
 
