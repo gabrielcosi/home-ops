@@ -48,6 +48,16 @@ spec:
 
     server:
       replicas: 2
+      volumes:
+        - name: branding
+          configMap:
+            name: authentik-branding
+
+      volumeMounts:
+        - name: branding
+          mountPath: /web/dist/assets/branding
+          readOnly: true
+
       livenessProbe:
         timeoutSeconds: 10
         failureThreshold: 5

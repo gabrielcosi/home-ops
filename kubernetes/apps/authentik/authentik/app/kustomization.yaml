@@ -12,3 +12,11 @@ resources:
   - ./netpol.yaml
   - ./referencegrant.yaml
   - ./grafanadashboard.yaml
+configMapGenerator:
+  - name: authentik-branding
+    files:
+      - branding/background.webp
+      - branding/logo.svg
+      - branding/favicon.svg
+generatorOptions:
+  disableNameSuffixHash: true
