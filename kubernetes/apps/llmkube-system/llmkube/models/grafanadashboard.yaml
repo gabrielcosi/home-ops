@@ -1071,7 +1071,7 @@ spec:
         },
         {
           "type": "timeseries",
-          "title": "Restores",
+          "title": "Writes and Restores",
           "id": 27,
           "interval": "10s",
           "gridPos": {
@@ -1094,6 +1094,16 @@ spec:
               "refId": "B",
               "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restored_tokens_total{service=~\"$service\"}[$__interval]))",
               "legendFormat": "{{service}} restored tokens"
+            },
+            {
+              "refId": "C",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_disk_restores_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} restores from disk"
+            },
+            {
+              "refId": "D",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_disk_writes_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} written to disk"
             }
           ],
           "fieldConfig": {
@@ -1183,12 +1193,11 @@ spec:
               "mode": "multi",
               "sort": "desc"
             }
-          },
-          "description": "Leaves out the disk read itself."
+          }
         },
         {
           "type": "timeseries",
-          "title": "Held in RAM",
+          "title": "Held",
           "id": 29,
           "interval": "10s",
           "gridPos": {
@@ -1205,12 +1214,27 @@ spec:
             {
               "refId": "A",
               "expr": "max by (service) (basalt_conversation_cache_parked{service=~\"$service\"})",
-              "legendFormat": "{{service}} conversations"
+              "legendFormat": "{{service}} RAM conversations"
             },
             {
               "refId": "B",
               "expr": "max by (service) (basalt_conversation_cache_bytes{service=~\"$service\"})",
-              "legendFormat": "{{service}} size"
+              "legendFormat": "{{service}} RAM size"
+            },
+            {
+              "refId": "C",
+              "expr": "max by (service) (basalt_conversation_disk_conversations{service=~\"$service\"})",
+              "legendFormat": "{{service}} disk conversations"
+            },
+            {
+              "refId": "D",
+              "expr": "max by (service) (basalt_conversation_disk_counted_bytes{service=~\"$service\"})",
+              "legendFormat": "{{service}} disk size"
+            },
+            {
+              "refId": "E",
+              "expr": "max by (service) (basalt_conversation_disk_budget_bytes{service=~\"$service\"})",
+              "legendFormat": "{{service}} disk budget"
             }
           ],
           "fieldConfig": {
@@ -1230,7 +1254,7 @@ spec:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": ".*size"
+                  "options": ".*(size|budget)"
                 },
                 "properties": [
                   {
@@ -1260,7 +1284,7 @@ spec:
               "sort": "desc"
             }
           },
-          "description": "Idle slots' conversations moved out of VRAM, plus the RAM tier when it is on."
+          "description": "RAM: idle slots' conversations, plus the RAM tier when on. Disk size: what the budget counts."
         },
         {
           "type": "timeseries",
@@ -1281,12 +1305,22 @@ spec:
             {
               "refId": "A",
               "expr": "sum by (service) (increase_pure(basalt_conversation_cache_evictions_total{service=~\"$service\"}[$__interval]))",
-              "legendFormat": "{{service}} evicted"
+              "legendFormat": "{{service}} RAM evicted"
             },
             {
               "refId": "B",
               "expr": "sum by (service) (increase_pure(basalt_conversation_parking_refused_total{service=~\"$service\"}[$__interval]))",
-              "legendFormat": "{{service}} refused"
+              "legendFormat": "{{service}} RAM refused"
+            },
+            {
+              "refId": "C",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_disk_evictions_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} disk evicted"
+            },
+            {
+              "refId": "D",
+              "expr": "sum by (service, gate) (increase_pure(basalt_conversation_disk_refusals_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} disk refused: {{gate}}"
             }
           ],
           "fieldConfig": {
@@ -1315,7 +1349,7 @@ spec:
               "sort": "desc"
             }
           },
-          "description": "Evicted: left RAM (to disk when that tier is on). Refused: not kept for lack of RAM."
+          "description": "RAM evicted: left RAM, to disk when that tier is on. Disk refused: a write turned away, by cause."
         },
         {
           "type": "row",
