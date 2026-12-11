@@ -11,8 +11,8 @@ spec:
     spec:
       url: oci://code.forgejo.org/forgejo-helm/forgejo
       ref:
-        tag: 17.3.3
-        digest: sha256:420f4ece79befff4c7b58afff86eda5632eede333a583571f274ddad409c6eb8
+        tag: 17.3.4
+        digest: sha256:2a8488a2a887708cc84ba5fa93a22ffc28d348710db3761ac0df515a366c22e6
   interval: 1h
   values:
     replicaCount: 1
