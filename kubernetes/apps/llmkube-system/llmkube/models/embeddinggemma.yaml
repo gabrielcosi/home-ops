@@ -27,7 +27,7 @@ metadata:
   name: embeddinggemma-2
 spec:
   modelRef: embeddinggemma-2
-  image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b13004@sha256:8ecbe719ef08bfbc33b5588b3af8a024c60b00dd2657c19af3625f0cd1afd069 # renovate: docker=ghcr.io/ggml-org/llama.cpp versioning=regex:^server-cuda13-b(?<patch>\d+)$
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b13186@sha256:bb35e42ee004c2a292877b6a514b0dc682d0b8f49f0142438ab08c2300ba6d84 # renovate: docker=ghcr.io/ggml-org/llama.cpp versioning=regex:^server-cuda13-b(?<patch>\d+)$
   replicas: 1
   mode: embedding
   contextSize: 32768
@@ -81,7 +81,7 @@ metadata:
   name: embeddinggemma-2-wrk
 spec:
   modelRef: embeddinggemma-2-cpu
-  image: ghcr.io/ggml-org/llama.cpp:server-b13004@sha256:6b0fd6310fcc703a1a28159848a4c34f4342b739c0bbe3d6ad681ed9b561faca # renovate: docker=ghcr.io/ggml-org/llama.cpp versioning=regex:^server-b(?<patch>\d+)$
+  image: ghcr.io/ggml-org/llama.cpp:server-b13186@sha256:9abaead7ab047ce5b15d20277e42436f0b6298323c2cd1bedf8732c7dda8226c # renovate: docker=ghcr.io/ggml-org/llama.cpp versioning=regex:^server-b(?<patch>\d+)$
   replicas: 1
   mode: embedding
   contextSize: 32768
@@ -133,7 +133,7 @@ metadata:
   name: embeddinggemma-2-ctrl
 spec:
   modelRef: embeddinggemma-2-cpu
-  image: ghcr.io/ggml-org/llama.cpp:server-b13004@sha256:6b0fd6310fcc703a1a28159848a4c34f4342b739c0bbe3d6ad681ed9b561faca # renovate: docker=ghcr.io/ggml-org/llama.cpp versioning=regex:^server-b(?<patch>\d+)$
+  image: ghcr.io/ggml-org/llama.cpp:server-b13186@sha256:9abaead7ab047ce5b15d20277e42436f0b6298323c2cd1bedf8732c7dda8226c # renovate: docker=ghcr.io/ggml-org/llama.cpp versioning=regex:^server-b(?<patch>\d+)$
   mode: embedding
   contextSize: 16384
   batchSize: 8192
