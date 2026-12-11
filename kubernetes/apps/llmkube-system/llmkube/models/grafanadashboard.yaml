@@ -1076,7 +1076,7 @@ spec:
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 6,
+            "w": 5,
             "x": 0,
             "y": 42
           },
@@ -1147,14 +1147,13 @@ spec:
           }
         },
         {
-          "type": "timeseries",
+          "type": "stat",
           "title": "Mean Restore Time",
           "id": 28,
-          "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 6,
-            "x": 6,
+            "w": 4,
+            "x": 5,
             "y": 42
           },
           "datasource": {
@@ -1164,7 +1163,8 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restore_seconds_total{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_conversation_cache_restores_total{service=~\"$service\"}[$__interval]))",
+              "expr": "sum by (service) (increase_pure(basalt_conversation_cache_restore_seconds_total{service=~\"$service\"}[$__range])) / sum by (service) (increase_pure(basalt_conversation_cache_restores_total{service=~\"$service\"}[$__range]))",
+              "instant": true,
               "legendFormat": "{{service}}"
             }
           ],
@@ -1172,6 +1172,65 @@ spec:
             "defaults": {
               "unit": "s",
               "decimals": 2,
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "colorMode": "background",
+            "graphMode": "none"
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Conversations Held",
+          "id": 29,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 5,
+            "x": 9,
+            "y": 42
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (service) (basalt_conversation_cache_parked{service=~\"$service\"})",
+              "legendFormat": "{{service}} RAM conversations"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (service) (basalt_conversation_disk_conversations{service=~\"$service\"})",
+              "legendFormat": "{{service}} disk conversations"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
               "min": 0,
               "custom": {
                 "drawStyle": "line",
@@ -1193,17 +1252,18 @@ spec:
               "mode": "multi",
               "sort": "desc"
             }
-          }
+          },
+          "description": "RAM: idle slots' conversations, plus the RAM tier when it is on."
         },
         {
           "type": "timeseries",
-          "title": "Held",
-          "id": 29,
+          "title": "Bytes Held",
+          "id": 132,
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 6,
-            "x": 12,
+            "w": 5,
+            "x": 14,
             "y": 42
           },
           "datasource": {
@@ -1213,34 +1273,24 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "max by (service) (basalt_conversation_cache_parked{service=~\"$service\"})",
-              "legendFormat": "{{service}} RAM conversations"
-            },
-            {
-              "refId": "B",
               "expr": "max by (service) (basalt_conversation_cache_bytes{service=~\"$service\"})",
               "legendFormat": "{{service}} RAM size"
             },
             {
-              "refId": "C",
-              "expr": "max by (service) (basalt_conversation_disk_conversations{service=~\"$service\"})",
-              "legendFormat": "{{service}} disk conversations"
-            },
-            {
-              "refId": "D",
+              "refId": "B",
               "expr": "max by (service) (basalt_conversation_disk_counted_bytes{service=~\"$service\"})",
               "legendFormat": "{{service}} disk size"
             },
             {
-              "refId": "E",
+              "refId": "C",
               "expr": "max by (service) (basalt_conversation_disk_budget_bytes{service=~\"$service\"})",
               "legendFormat": "{{service}} disk budget"
             }
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "short",
-              "decimals": 0,
+              "unit": "bytes",
+              "decimals": 1,
               "min": 0,
               "custom": {
                 "drawStyle": "line",
@@ -1254,20 +1304,12 @@ spec:
               {
                 "matcher": {
                   "id": "byRegexp",
-                  "options": ".*(size|budget)"
+                  "options": ".*budget"
                 },
                 "properties": [
                   {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  },
-                  {
-                    "id": "unit",
-                    "value": "bytes"
-                  },
-                  {
-                    "id": "decimals",
-                    "value": 1
+                    "id": "custom.fillOpacity",
+                    "value": 0
                   }
                 ]
               }
@@ -1284,7 +1326,7 @@ spec:
               "sort": "desc"
             }
           },
-          "description": "RAM: idle slots' conversations, plus the RAM tier when on. Disk size: what the budget counts."
+          "description": "Disk size: what the disk budget counts, other settings' files included."
         },
         {
           "type": "timeseries",
@@ -1293,8 +1335,8 @@ spec:
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 6,
-            "x": 18,
+            "w": 5,
+            "x": 19,
             "y": 42
           },
           "datasource": {
