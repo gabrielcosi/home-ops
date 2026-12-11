@@ -276,29 +276,6 @@
             "reasoning": true
           }
         },
-        "hy3": {
-          "rates": {
-            "input": "0.14",
-            "output": "0.58",
-            "cacheRead": "0.035"
-          },
-          "limits": {
-            "context": 256000,
-            "output": 128000
-          },
-          "modalities": {
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": true,
-            "reasoning": true
-          }
-        },
         "hy4": {
           "rates": {
             "input": "0.834",
