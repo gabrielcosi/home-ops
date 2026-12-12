@@ -8,6 +8,7 @@ spec:
   swapPolicy: reclaim
   swapBudget: "360s"
   reclaimAfter: "1h"
+  keepImagesPulled: true
   members:
     - inferenceServiceRef:
         name: d3-flash

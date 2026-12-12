@@ -5,7 +5,6 @@ resources:
   - ./clairicflash.yaml
   - ./d3flash.yaml
   - ./embeddinggemma.yaml
-  - ./engineimages.yaml
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
   - ./modelrouter.yaml

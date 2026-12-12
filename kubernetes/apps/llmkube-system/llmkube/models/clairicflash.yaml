@@ -125,6 +125,14 @@ spec:
   modelCache:
     storageClassName: miroir-local
     size: 12Gi
+  # Remove once LLMKube places DRA image pullers by ResourceSlice.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: extensions.talos.dev/nvidia-open-gpu-kernel-modules-production
+                operator: Exists
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 1000
