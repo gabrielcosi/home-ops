@@ -16,19 +16,21 @@ spec:
       oauth_auto_login: "true"
       oauth_allow_insecure_email_lookup: "false"
       disable_login_form: "true"
-      signout_redirect_url: https://auth.xcd.dev/application/o/grafana/end-session/
+      signout_redirect_url: https://id.xcd.dev/api/oidc/end-session
     auth.anonymous:
       enabled: "false"
     auth.generic_oauth:
-      name: authentik
+      name: Pocket ID
       enabled: "true"
       client_id: $__file{/etc/secrets/auth_generic_oauth/client_id}
       client_secret: $__file{/etc/secrets/auth_generic_oauth/client_secret}
-      scopes: openid profile email
-      auth_url: https://auth.xcd.dev/application/o/authorize/
-      token_url: https://auth.xcd.dev/application/o/token/
-      api_url: https://auth.xcd.dev/application/o/userinfo/
-      role_attribute_path: contains(groups[*], 'Grafana Admins') && 'Admin' || 'Viewer'
+      scopes: openid profile email groups
+      auth_url: https://id.xcd.dev/authorize
+      token_url: https://id.xcd.dev/api/oidc/token
+      api_url: https://id.xcd.dev/api/oidc/userinfo
+      role_attribute_path: contains(groups[*], 'grafana-admins') && 'Admin'
+      role_attribute_strict: "true"
+      use_pkce: "true"
     cloud_migration:
       enabled: "false"
     date_formats:
@@ -85,7 +87,7 @@ spec:
           volumes:
             - name: oauth-secret
               secret:
-                secretName: oauth-secret
+                secretName: grafana-oidc-credentials
                 defaultMode: 0440
   httpRoute:
     spec:

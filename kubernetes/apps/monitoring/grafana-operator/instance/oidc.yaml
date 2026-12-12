@@ -1,0 +1,22 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: grafana
+spec:
+  name: Grafana
+  launchUrl: https://grafana.xcd.dev
+  callbackUrls:
+    - https://grafana.xcd.dev/login/generic_oauth
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: grafana-admins
+spec:
+  friendlyName: Grafana Admins
+  allowedOIDCClients:
+    - name: grafana

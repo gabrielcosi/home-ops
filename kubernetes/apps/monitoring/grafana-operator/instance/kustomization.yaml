@@ -5,4 +5,4 @@ resources:
   - ./grafana.yaml
   - ./grafanadatasource.yaml
   - ./servicemonitor.yaml
-  - ./externalsecret.yaml
+  - ./oidc.yaml
