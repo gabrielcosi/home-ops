@@ -36,7 +36,7 @@ spec:
             severity: warning
         - alert: ContainerDisappeared
           expr: |
-            sum by (cluster, name) (count_over_time(container_last_seen{job="cadvisor",name!="",name!="offsite-rclone"}[1h] offset 10m)) >= 100
+            sum by (cluster, name) (count_over_time(container_last_seen{job="cadvisor",name!="",name!~".+-run-[0-9a-f]{12}"}[1h] offset 10m)) >= 100
             unless sum by (cluster, name) (count_over_time(container_last_seen{job="cadvisor",name!=""}[10m])) >= 5
             and on (cluster) sum_over_time(up{job="cadvisor"}[10m]) >= 18
           annotations:
