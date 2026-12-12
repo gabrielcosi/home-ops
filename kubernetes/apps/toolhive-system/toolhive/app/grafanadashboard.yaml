@@ -518,7 +518,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 80,
                 "showPoints": "never",
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "mode": "normal",
                   "group": "A"
@@ -1090,7 +1090,7 @@ spec:
                 "lineWidth": 2,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
+                "spanNulls": false,
                 "stacking": {
                   "mode": "none",
                   "group": "A"

@@ -233,7 +233,7 @@ spec:
               "unit": "hertz",
               "decimals": 2,
               "min": 0,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
             },
             "overrides": [{"matcher": {"id": "byName", "options": "memory"}, "properties": [{"id": "custom.axisPlacement", "value": "right"}]}]
           },
@@ -269,7 +269,7 @@ spec:
               "decimals": 2,
               "min": 0,
               "max": 1,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 0, "showPoints": "never", "spanNulls": false}
             },
             "overrides": []
           },
@@ -309,7 +309,7 @@ spec:
               "decimals": 3,
               "min": 0,
               "max": 1,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
             },
             "overrides": []
           },
@@ -331,7 +331,7 @@ spec:
               "decimals": 0,
               "min": 0,
               "max": 1,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
             },
             "overrides": []
           },
@@ -354,7 +354,7 @@ spec:
               "unit": "bytes",
               "decimals": 1,
               "min": 0,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
             },
             "overrides": [
               {
@@ -399,7 +399,7 @@ spec:
               "unit": "celsius",
               "decimals": 0,
               "min": 0,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
             },
             "overrides": [
               {
@@ -433,7 +433,7 @@ spec:
               "unit": "watt",
               "decimals": 1,
               "min": 0,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
             },
             "overrides": [
               {
@@ -462,7 +462,7 @@ spec:
               "max": 1,
               "decimals": 0,
               "noValue": "not reported by this GPU",
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
             },
             "overrides": []
           },
@@ -497,7 +497,7 @@ spec:
               "min": 0,
               "max": 100,
               "decimals": 1,
-              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 20, "showPoints": "never", "spanNulls": true}
+              "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 20, "showPoints": "never", "spanNulls": false}
             },
             "overrides": [
               {"matcher": {"id": "byName", "options": "thermal"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]},
@@ -626,7 +626,7 @@ spec:
                   "unit": "Bps",
                   "decimals": 1,
                   "min": 0,
-                  "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+                  "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
                 },
                 "overrides": []
               },
@@ -653,7 +653,7 @@ spec:
                   "unit": "ops",
                   "decimals": 2,
                   "min": 0,
-                  "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": true}
+                  "custom": {"drawStyle": "line", "lineWidth": 1, "fillOpacity": 10, "showPoints": "never", "spanNulls": false}
                 },
                 "overrides": []
               },

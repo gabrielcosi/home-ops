@@ -558,7 +558,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -608,7 +608,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -675,7 +675,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -730,7 +730,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -793,7 +793,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -853,7 +853,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": [
@@ -920,7 +920,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               },
               "max": 1
             },
@@ -983,7 +983,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 60,
                 "showPoints": "never",
-                "spanNulls": 3600000,
+                "spanNulls": false,
                 "stacking": {
                   "mode": "normal",
                   "group": "A"
@@ -1038,7 +1038,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               },
               "max": 1
             },
@@ -1116,7 +1116,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": [
@@ -1237,7 +1237,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -1297,7 +1297,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": [
@@ -1375,7 +1375,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -1438,7 +1438,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": 3600000
+                "spanNulls": false
               }
             },
             "overrides": []

@@ -573,8 +573,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -623,8 +622,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -674,8 +672,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -724,8 +721,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -775,8 +771,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -825,8 +820,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -888,8 +882,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth",
+                "spanNulls": false,
                 "stacking": {
                   "mode": "normal",
                   "group": "A"
@@ -942,8 +935,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth",
+                "spanNulls": false,
                 "stacking": {
                   "mode": "normal",
                   "group": "A"
@@ -996,8 +988,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -1046,8 +1037,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -1097,8 +1087,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -1378,8 +1367,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -1427,8 +1415,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
@@ -1477,8 +1464,7 @@ spec:
                 "lineWidth": 1,
                 "fillOpacity": 10,
                 "showPoints": "never",
-                "spanNulls": true,
-                "lineInterpolation": "smooth"
+                "spanNulls": false
               }
             },
             "overrides": []
