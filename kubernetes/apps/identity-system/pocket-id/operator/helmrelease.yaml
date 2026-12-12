@@ -1,0 +1,24 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: pocket-id-operator
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/aclerici38/charts/pocket-id-operator
+      ref:
+        tag: 1.0.1
+        digest: sha256:331f8d76da1e51b9995e99fc27dd6c5c21c7e6854d27ee8accb76397542121a7
+  interval: 1h
+  values:
+    operator:
+      autoGenerateLogos: false
+      timezone: Europe/Berlin
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 128Mi

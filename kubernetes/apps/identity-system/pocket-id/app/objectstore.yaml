@@ -1,0 +1,29 @@
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: pocket-id-store
+spec:
+  configuration:
+    destinationPath: s3://pocket-id-backup
+    endpointURL: https://s3.xcd.dev
+    s3Credentials:
+      accessKeyId:
+        name: pocket-id-secrets
+        key: PG_BACKUP_ACCESS_KEY_ID
+      secretAccessKey:
+        name: pocket-id-secrets
+        key: PG_BACKUP_ACCESS_SECRET_KEY
+    wal:
+      compression: lz4
+      maxParallel: 4
+    data:
+      compression: gzip
+  retentionPolicy: '7d'
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 100Mi
+      limits:
+        memory: 512Mi

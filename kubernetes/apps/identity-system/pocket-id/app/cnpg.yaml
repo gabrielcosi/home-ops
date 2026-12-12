@@ -1,0 +1,78 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pocket-id-pg
+  annotations:
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
+spec:
+  instances: 3
+  primaryUpdateMethod: switchover
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: 19
+
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          cnpg.io/cluster: pocket-id-pg
+
+  bootstrap:
+    initdb:
+      database: pocketid
+      owner: pocketid
+      secret:
+        name: pocket-id-pg-credentials
+
+  externalClusters:
+    - name: source
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: pocket-id-store
+          serverName: pocket-id-pg-v19
+
+  storage:
+    pvcTemplate:
+      storageClassName: ceph-block
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 2Gi
+
+  resources:
+    requests:
+      memory: '256Mi'
+      cpu: '50m'
+    limits:
+      memory: '512Mi'
+
+  postgresql:
+    parameters:
+      timezone: Europe/Berlin
+      max_wal_size: '512MB'
+      min_wal_size: '128MB'
+      max_slot_wal_keep_size: '1GB'
+      wal_compression: 'on'
+      wal_keep_size: '0'
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: pocket-id-store
+        serverName: pocket-id-pg-v19
+
+  managed:
+    roles:
+      - name: pocketid
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pocket-id-pg-credentials

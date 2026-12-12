@@ -1,0 +1,80 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDInstance
+metadata:
+  name: pocket-id
+spec:
+  image: ghcr.io/pocket-id/pocket-id:v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
+  replicas: 2
+  annotations:
+    reloader.stakater.com/auto: 'true'
+  podDisruptionBudget:
+    enabled: true
+  appUrl: https://id.xcd.dev
+  encryptionKey:
+    valueFrom:
+      secretKeyRef:
+        name: pocket-id-secrets
+        key: ENCRYPTION_KEY
+  databaseUrl:
+    valueFrom:
+      secretKeyRef:
+        name: pocket-id-pg-credentials
+        key: uri
+  fileBackend: database
+  timezone: Europe/Berlin
+  uiConfigDisabled: true
+  analyticsDisabled: true
+  versionCheckDisabled: true
+  smtp:
+    host: smtp-relay.tools.svc.cluster.local
+    port: 25
+    from: id@xcd.dev
+    tls: none
+  emailNotifications:
+    verificationMode: required
+  ui:
+    appName: XCD ID
+    sessionDuration: 10080
+  userManagement:
+    allowUserSignups: withToken
+  outboundAllowedHosts:
+    scim:
+      - none
+    federatedJwks:
+      - none
+    ldapPicture:
+      - none
+  trustedProxies:
+    enabled: true
+    cidrs:
+      - 10.42.0.0/16
+  route:
+    enabled: true
+    annotations:
+      gatus.home-operations.com/endpoint: |
+        name: pocket-id
+        url: https://id.xcd.dev/healthz
+        conditions:
+          - '[STATUS] == 204'
+    parentRefs:
+      - name: envoy-internal
+        namespace: network
+    hostnames:
+      - id.xcd.dev
+  podTemplate:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: pocket-id
+              app.kubernetes.io/instance: pocket-id
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
