@@ -11,6 +11,8 @@ spec:
       namespace: cnpg-system
     - name: shared-pg
       namespace: database
+    - name: pocket-id
+      namespace: identity-system
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease

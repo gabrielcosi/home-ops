@@ -37,8 +37,8 @@ spec:
               RUN_MIGRATIONS: '1'
               FETCHER_ALLOW_PRIVATE_NETWORKS: '1'
               OAUTH2_PROVIDER: oidc
-              OAUTH2_OIDC_PROVIDER_NAME: Authentik
-              OAUTH2_OIDC_DISCOVERY_ENDPOINT: 'https://auth.xcd.dev/application/o/miniflux/'
+              OAUTH2_OIDC_PROVIDER_NAME: Pocket ID
+              OAUTH2_OIDC_DISCOVERY_ENDPOINT: 'https://id.xcd.dev'
               OAUTH2_REDIRECT_URL: 'https://rss.xcd.dev/oauth2/oidc/callback'
               OAUTH2_USER_CREATION: '1'
               DISABLE_LOCAL_AUTH: '1'
@@ -49,7 +49,7 @@ spec:
                     key: url
             envFrom:
               - secretRef:
-                  name: miniflux-secret
+                  name: miniflux-oidc-credentials
             probes:
               liveness:
                 enabled: true
