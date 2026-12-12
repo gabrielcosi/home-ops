@@ -9,6 +9,8 @@ spec:
       namespace: monitoring
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: pocket-id
+      namespace: identity-system
   components:
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup

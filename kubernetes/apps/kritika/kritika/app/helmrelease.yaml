@@ -20,8 +20,8 @@ spec:
       webUrl: https://kritika.xcd.dev
       auth:
         oidc:
-          name: Authentik
-          issuer: https://auth.xcd.dev/application/o/kritika/
+          name: Pocket ID
+          issuer: https://id.xcd.dev
           clientId:
             env: KRITIKA_OIDC_CLIENT_ID
           clientSecret:
@@ -30,8 +30,9 @@ spec:
             - openid
             - email
             - profile
+            - groups
           rolesClaim: groups
-          roleMappingExpr: '"Kritika Admins" in roles ? "admin" : ""'
+          roleMappingExpr: '"kritika-admins" in roles ? "admin" : ""'
       forgejo:
         forgejo:
           host: git.xcd.dev
@@ -79,6 +80,8 @@ spec:
     envFrom:
       - secretRef:
           name: kritika-secrets
+      - secretRef:
+          name: kritika-oidc-credentials
     database:
       owner:
         existingSecret: kritika-pg-credentials

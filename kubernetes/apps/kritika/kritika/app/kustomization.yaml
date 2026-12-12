@@ -7,4 +7,5 @@ resources:
   - ./database.yaml
   - ./objectstore.yaml
   - ./externalsecret.yaml
+  - ./oidc.yaml
   - ./backup.yaml

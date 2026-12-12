@@ -1,0 +1,23 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: renovate-operator
+spec:
+  name: Renovate
+  clientID: renovate-operator
+  launchUrl: https://renovate.xcd.dev
+  callbackUrls:
+    - https://renovate.xcd.dev/auth/callback
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: renovate-admins
+spec:
+  friendlyName: Renovate Admins
+  allowedOIDCClients:
+    - name: renovate-operator

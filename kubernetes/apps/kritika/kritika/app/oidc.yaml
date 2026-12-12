@@ -1,0 +1,26 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: kritika
+spec:
+  name: Kritika
+  launchUrl: https://kritika.xcd.dev
+  callbackUrls:
+    - https://kritika.xcd.dev/auth/callback/oidc
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+  secret:
+    keys:
+      clientID: KRITIKA_OIDC_CLIENT_ID
+      clientSecret: KRITIKA_OIDC_CLIENT_SECRET
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: kritika-admins
+spec:
+  friendlyName: Kritika Admins
+  allowedOIDCClients:
+    - name: kritika

@@ -4,6 +4,9 @@ kind: Kustomization
 metadata:
   name: renovate-operator
 spec:
+  dependsOn:
+    - name: pocket-id
+      namespace: identity-system
   interval: 1h
   path: ./kubernetes/apps/tools/renovate-operator/app
   prune: true

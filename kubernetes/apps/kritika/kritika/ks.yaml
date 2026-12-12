@@ -9,6 +9,8 @@ spec:
       namespace: cnpg-system
     - name: plugin-barman-cloud
       namespace: cnpg-system
+    - name: pocket-id
+      namespace: identity-system
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster

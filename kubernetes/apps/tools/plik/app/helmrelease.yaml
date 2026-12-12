@@ -36,7 +36,7 @@ spec:
               tag: 1.4.4@sha256:a6cf7129e96aa1aba7e759752d70c9752ab7d9a4593182456987cc26d0d540f1
             envFrom:
               - secretRef:
-                  name: plik-secrets
+                  name: plik-oidc-credentials
             env:
               TZ: Europe/Berlin
             probes:

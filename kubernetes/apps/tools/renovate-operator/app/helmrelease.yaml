@@ -33,19 +33,19 @@ spec:
     auth:
       oidc:
         enabled: true
-        issuerUrl: https://auth.xcd.dev/application/o/renovate/
-        clientId: lMZHiTSZOcdsbZNggDPpzsUVOY6pcIl0QC2duGlt
-        existingSecret: renovate-secrets
-        secretKey: client-secret
+        issuerUrl: https://id.xcd.dev
+        clientId: renovate-operator
+        existingSecret: renovate-operator-oidc-credentials
+        secretKey: client_secret
         redirectUrl: https://renovate.xcd.dev/auth/callback
         additionalScopes:
           - groups
-        allowedGroupPattern: '(?i)^renovate admins$'
+        allowedGroupPattern: ^renovate-admins$
 
     authorization:
       defaults:
         adminGroups:
-          - renovate admins
+          - renovate-admins
 
     policy:
       enabled: true
