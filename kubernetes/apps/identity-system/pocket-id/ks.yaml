@@ -43,8 +43,8 @@ spec:
   healthCheckExprs:
     - apiVersion: pocketid.internal/v1alpha1
       kind: PocketIDInstance
-      failed: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'False')
-      current: status.conditions.filter(e, e.type == 'Ready').all(e, e.status == 'True')
+      failed: status.conditions.exists(e, e.type == 'Ready' && e.status == 'False' && !(e.reason in ['Progressing', 'Draining']))
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True' && e.observedGeneration == metadata.generation)
   interval: 1h
   path: ./kubernetes/apps/identity-system/pocket-id/app
   prune: true

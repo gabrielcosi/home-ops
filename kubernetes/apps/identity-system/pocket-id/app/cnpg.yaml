@@ -23,14 +23,15 @@ spec:
           cnpg.io/cluster: pocket-id-pg
 
   bootstrap:
-    initdb:
+    recovery:
+      source: &src source
       database: pocketid
       owner: pocketid
       secret:
         name: pocket-id-pg-credentials
 
   externalClusters:
-    - name: source
+    - name: *src
       plugin:
         name: barman-cloud.cloudnative-pg.io
         parameters:
