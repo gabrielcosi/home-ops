@@ -5,7 +5,7 @@ metadata:
   name: victoria-logs
   namespace: monitoring
 spec:
-  description: Restrict victoria-logs ingress to its writers, readers, metrics scrapes, and UniFi syslog.
+  description: Restrict victoria-logs ingress to its writers, readers, metrics scrapes, and UniFi and NAS syslog.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: victoria-logs
@@ -45,6 +45,12 @@ spec:
         - ports:
             - port: '5514'
               protocol: UDP
+    - fromCIDRSet:
+        - cidr: 192.168.42.20/32
+      toPorts:
+        - ports:
+            - port: '5514'
+              protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

@@ -17,6 +17,10 @@ spec:
       port: 514
       targetPort: 5514
       protocol: UDP
+    - name: syslog-tcp
+      port: 514
+      targetPort: 5514
+      protocol: TCP
 ---
 apiVersion: v1
 kind: Service

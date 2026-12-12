@@ -51,6 +51,11 @@ spec:
             streamFields: '["hostname","app_name"]'
             useLocalTimestamp: true
             useRemoteIP: true
+        tcp:
+          - name: syslog-tcp
+            value: :5514
+            streamFields: '["hostname","app_name"]'
+            useRemoteIP: true
 
     vector:
       enabled: true
