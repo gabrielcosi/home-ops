@@ -15,6 +15,9 @@ spec:
   allowedUserGroups:
     - name: cluster-admins
       namespace: identity-system
+  claimMappingPolicyRef:
+    name: client-groups
+    namespace: identity-system
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUserGroup

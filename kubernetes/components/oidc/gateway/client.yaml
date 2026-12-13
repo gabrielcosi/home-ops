@@ -17,6 +17,9 @@ spec:
   allowedUserGroups:
     - name: cluster-admins
       namespace: identity-system
+  claimMappingPolicyRef:
+    name: client-groups
+    namespace: identity-system
   secret:
     name: ${APP}-oidc-credentials
     keys:

@@ -13,3 +13,25 @@ spec:
         - email
       idToken: true
       userInfo: true
+    - claimName: groups
+      sourceType: user_field
+      sourceValue: client_groups
+      scopes:
+        - groups
+      idToken: true
+      userInfo: true
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDClaimMappingPolicy
+metadata:
+  name: client-groups
+spec:
+  inheritBuiltIn: true
+  claimMappings:
+    - claimName: groups
+      sourceType: user_field
+      sourceValue: client_groups
+      scopes:
+        - groups
+      idToken: true
+      userInfo: true

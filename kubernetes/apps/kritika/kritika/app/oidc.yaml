@@ -14,6 +14,9 @@ spec:
   allowedUserGroups:
     - name: cluster-admins
       namespace: identity-system
+  claimMappingPolicyRef:
+    name: client-groups
+    namespace: identity-system
   secret:
     keys:
       clientID: KRITIKA_OIDC_CLIENT_ID
