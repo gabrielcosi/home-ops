@@ -1,0 +1,35 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: open-webui
+spec:
+  name: Open WebUI
+  launchUrl: https://chat.xcd.dev
+  callbackUrls:
+    - https://chat.xcd.dev/oauth/oidc/callback
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+  secret:
+    keys:
+      clientID: OAUTH_CLIENT_ID
+      clientSecret: OAUTH_CLIENT_SECRET
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: open-webui-admins
+spec:
+  friendlyName: Open WebUI Admins
+  allowedOIDCClients:
+    - name: open-webui
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: open-webui-users
+spec:
+  friendlyName: Open WebUI Users
+  allowedOIDCClients:
+    - name: open-webui

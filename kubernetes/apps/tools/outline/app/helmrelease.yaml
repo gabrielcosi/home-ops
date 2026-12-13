@@ -56,13 +56,11 @@ spec:
               FILE_STORAGE_LOCAL_ROOT_DIR: /var/lib/outline/data
               FILE_STORAGE_UPLOAD_MAX_SIZE: '10485760'
               # OIDC
-              OIDC_DISPLAY_NAME: Authentik
+              OIDC_DISPLAY_NAME: Pocket ID
+              OIDC_ISSUER_URL: 'https://id.xcd.dev'
               OIDC_SCOPES: 'openid profile email'
-              OIDC_AUTH_URI: 'https://auth.xcd.dev/application/o/authorize/'
-              OIDC_TOKEN_URI: 'https://auth.xcd.dev/application/o/token/'
-              OIDC_USERINFO_URI: 'https://auth.xcd.dev/application/o/userinfo/'
-              OIDC_LOGOUT_URI: 'https://auth.xcd.dev/application/o/outline/end-session/'
               OIDC_USERNAME_CLAIM: preferred_username
+              ALLOWED_PRIVATE_IP_ADDRESSES: '192.168.69.182'
               # SMTP
               SMTP_HOST: smtp-relay.tools.svc.cluster.local
               SMTP_PORT: 25
@@ -71,6 +69,8 @@ spec:
             envFrom:
               - secretRef:
                   name: outline-secrets
+              - secretRef:
+                  name: outline-oidc-credentials
             resources:
               requests:
                 cpu: 10m

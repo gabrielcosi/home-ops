@@ -1,0 +1,32 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: paperless
+spec:
+  name: Paperless
+  clientID: paperless
+  launchUrl: https://paperless.xcd.dev
+  callbackUrls:
+    - https://paperless.xcd.dev/accounts/oidc/pocket-id/login/callback/
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: paperless-admins
+spec:
+  friendlyName: Paperless Admins
+  allowedOIDCClients:
+    - name: paperless
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: paperless-users
+spec:
+  friendlyName: Paperless Users
+  allowedOIDCClients:
+    - name: paperless

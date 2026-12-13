@@ -44,13 +44,15 @@ spec:
               CACHETTE_DEFAULT_UPSTREAM_QUOTA_BYTES: '5368709120'
               CACHETTE_PASSWORD_AUTH: admins
               CACHETTE_OIDC_ENABLED: 'true'
-              CACHETTE_OIDC_NAME: Authentik
-              CACHETTE_OIDC_ISSUER: https://auth.xcd.dev/application/o/cachette/
+              CACHETTE_OIDC_NAME: Pocket ID
+              CACHETTE_OIDC_ISSUER: https://id.xcd.dev
               CACHETTE_OIDC_PROVISION: 'true'
-              CACHETTE_OIDC_ADMIN_GROUPS: Cachette Admins
+              CACHETTE_OIDC_ADMIN_GROUPS: cachette-admins
             envFrom:
               - secretRef:
                   name: cachette-secrets
+              - secretRef:
+                  name: cachette-oidc-credentials
 
     signingKey:
       existingSecret: cachette-keys

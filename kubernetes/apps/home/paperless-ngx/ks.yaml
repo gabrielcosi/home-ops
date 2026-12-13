@@ -13,6 +13,8 @@ spec:
       namespace: database
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: pocket-id
+      namespace: identity-system
   interval: 1h
   path: ./kubernetes/apps/home/paperless-ngx/app
   prune: true

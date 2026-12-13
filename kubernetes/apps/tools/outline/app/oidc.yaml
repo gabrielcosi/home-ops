@@ -1,0 +1,35 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: outline
+spec:
+  name: Outline
+  launchUrl: https://docs.xcd.dev
+  callbackUrls:
+    - https://docs.xcd.dev/auth/oidc.callback
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+  secret:
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: outline-admins
+spec:
+  friendlyName: Outline Admins
+  allowedOIDCClients:
+    - name: outline
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: outline-users
+spec:
+  friendlyName: Outline Users
+  allowedOIDCClients:
+    - name: outline

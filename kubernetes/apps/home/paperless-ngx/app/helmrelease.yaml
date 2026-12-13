@@ -52,6 +52,14 @@ spec:
               PAPERLESS_DISABLE_REGULAR_LOGIN: 'true'
               PAPERLESS_REDIRECT_LOGIN_TO_SSO: 'true'
               PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS: 'true'
+              PAPERLESS_SOCIALACCOUNT_PROVIDERS:
+                dependsOn: OIDC_CLIENT_SECRET
+                value: '{"openid_connect":{"SCOPE":["openid","profile","email","groups"],"OAUTH_PKCE_ENABLED":true,"APPS":[{"provider_id":"pocket-id","name":"Pocket ID","client_id":"paperless","secret":"$(OIDC_CLIENT_SECRET)","settings":{"server_url":"https://id.xcd.dev/.well-known/openid-configuration"}}]}}'
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: paperless-oidc-credentials
+                    key: client_secret
 
             envFrom:
               - secretRef:

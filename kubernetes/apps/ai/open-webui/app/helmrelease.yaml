@@ -91,19 +91,22 @@ spec:
               ENABLE_OAUTH_SIGNUP: true
               ENABLE_PASSWORD_AUTH: false
               DEFAULT_USER_ROLE: 'user'
-              OAUTH_PROVIDER_NAME: 'authentik'
-              OPENID_PROVIDER_URL: 'https://auth.xcd.dev/application/o/chat/.well-known/openid-configuration'
+              OAUTH_PROVIDER_NAME: 'Pocket ID'
+              OPENID_PROVIDER_URL: 'https://id.xcd.dev/.well-known/openid-configuration'
               OPENID_REDIRECT_URI: 'https://chat.xcd.dev/oauth/oidc/callback'
               OAUTH_SCOPES: 'openid email profile groups'
+              OAUTH_CODE_CHALLENGE_METHOD: 'S256'
               ENABLE_OAUTH_ROLE_MANAGEMENT: true
               ENABLE_OAUTH_GROUP_MANAGEMENT: true
               ENABLE_OAUTH_GROUP_CREATION: true
               OAUTH_ROLES_CLAIM: 'groups'
-              OAUTH_ALLOWED_ROLES: 'OWUI Users, OWUI Admins'
-              OAUTH_ADMIN_ROLES: 'OWUI Admins'
+              OAUTH_ALLOWED_ROLES: 'open-webui-users, open-webui-admins'
+              OAUTH_ADMIN_ROLES: 'open-webui-admins'
             envFrom:
               - secretRef:
                   name: open-webui-secrets
+              - secretRef:
+                  name: open-webui-oidc-credentials
             resources:
               requests:
                 cpu: 100m
