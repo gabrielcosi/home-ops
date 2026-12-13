@@ -27,6 +27,8 @@ spec:
       namespace: toolhive-system
     - name: dragonfly-operator
       namespace: dragonfly-system
+    - name: pocket-id
+      namespace: identity-system
   components:
     - ../../../../components/dragonfly/dedicated
   interval: 1h

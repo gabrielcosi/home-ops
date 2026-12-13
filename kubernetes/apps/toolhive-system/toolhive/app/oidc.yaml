@@ -1,0 +1,23 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: toolhive
+spec:
+  name: ToolHive
+  clientID: toolhive
+  launchUrl: https://mcp.xcd.dev
+  callbackUrls:
+    - https://mcp.xcd.dev/oauth/callback
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: toolhive-users
+spec:
+  friendlyName: ToolHive Users
+  allowedOIDCClients:
+    - name: toolhive
