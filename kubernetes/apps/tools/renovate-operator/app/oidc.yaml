@@ -12,12 +12,6 @@ spec:
   pkceEnabled: true
   skipConsent: true
   deviceCodeEnabled: false
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDUserGroup
-metadata:
-  name: renovate-admins
-spec:
-  friendlyName: Renovate Admins
-  allowedOIDCClients:
-    - name: renovate-operator
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system

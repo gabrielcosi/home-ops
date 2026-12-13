@@ -40,12 +40,12 @@ spec:
         redirectUrl: https://renovate.xcd.dev/auth/callback
         additionalScopes:
           - groups
-        allowedGroupPattern: ^renovate-admins$
+        allowedGroupPattern: ^cluster-admins$
 
     authorization:
       defaults:
         adminGroups:
-          - renovate-admins
+          - cluster-admins
 
     policy:
       enabled: true

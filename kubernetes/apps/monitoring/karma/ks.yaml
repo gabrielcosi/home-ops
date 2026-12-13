@@ -4,6 +4,11 @@ kind: Kustomization
 metadata:
   name: karma
 spec:
+  dependsOn:
+    - name: pocket-id
+      namespace: identity-system
+  components:
+    - ../../../../components/oidc/gateway
   interval: 1h
   path: ./kubernetes/apps/monitoring/karma/app
   prune: true
@@ -11,3 +16,7 @@ spec:
     kind: ExternalArtifact
     name: karma
   targetNamespace: monitoring
+  postBuild:
+    substitute:
+      APP: karma
+      OIDC_NAME: Karma

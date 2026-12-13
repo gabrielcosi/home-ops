@@ -1,0 +1,23 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: ${APP}
+spec:
+  name: ${OIDC_NAME}
+  clientID: ${APP}
+  launchUrl: https://${OIDC_HOST:=${APP}.xcd.dev}
+  callbackUrls:
+    - https://${OIDC_HOST:=${APP}.xcd.dev}/oauth2/callback
+  logoutCallbackUrls:
+    - https://${OIDC_HOST:=${APP}.xcd.dev}/
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system
+  secret:
+    name: ${APP}-oidc-credentials
+    keys:
+      clientSecret: client-secret

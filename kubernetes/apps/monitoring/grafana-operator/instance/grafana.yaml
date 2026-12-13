@@ -28,7 +28,7 @@ spec:
       auth_url: https://id.xcd.dev/authorize
       token_url: https://id.xcd.dev/api/oidc/token
       api_url: https://id.xcd.dev/api/oidc/userinfo
-      role_attribute_path: contains(groups[*], 'grafana-admins') && 'Admin'
+      role_attribute_path: contains(groups[*], 'cluster-admins') && 'Admin'
       role_attribute_strict: "true"
       use_pkce: "true"
     cloud_migration:

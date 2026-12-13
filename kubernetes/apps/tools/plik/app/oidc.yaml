@@ -10,16 +10,10 @@ spec:
     - https://share.xcd.dev/auth/oidc/callback
   skipConsent: true
   deviceCodeEnabled: false
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system
   secret:
     keys:
       clientID: PLIKD_OIDC_CLIENT_ID
       clientSecret: PLIKD_OIDC_CLIENT_SECRET
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDUserGroup
-metadata:
-  name: plik-admins
-spec:
-  friendlyName: Plik Admins
-  allowedOIDCClients:
-    - name: plik

@@ -6,9 +6,12 @@ metadata:
 spec:
   components:
     - ../../../../components/dragonfly/shared
+    - ../../../../components/oidc/gateway
   dependsOn:
     - name: dragonfly
       namespace: database
+    - name: pocket-id
+      namespace: identity-system
   interval: 1h
   path: ./kubernetes/apps/tools/searxng/app
   prune: true
@@ -21,3 +24,6 @@ spec:
       APP: searxng
       DRAGONFLY_DB: '2'
       DRAGONFLY_SCHEME: valkey
+      OIDC_NAME: SearXNG
+      OIDC_ROUTE: searxng-app
+      OIDC_HOST: search.xcd.dev

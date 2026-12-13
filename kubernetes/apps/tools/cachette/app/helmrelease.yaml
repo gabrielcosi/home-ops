@@ -47,7 +47,7 @@ spec:
               CACHETTE_OIDC_NAME: Pocket ID
               CACHETTE_OIDC_ISSUER: https://id.xcd.dev
               CACHETTE_OIDC_PROVISION: 'true'
-              CACHETTE_OIDC_ADMIN_GROUPS: cachette-admins
+              CACHETTE_OIDC_ADMIN_GROUPS: cluster-admins
             envFrom:
               - secretRef:
                   name: cachette-secrets

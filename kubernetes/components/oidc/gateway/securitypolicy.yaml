@@ -1,0 +1,26 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: ${APP}
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: ${OIDC_ROUTE:=${APP}}
+  oidc:
+    provider:
+      issuer: https://id.xcd.dev
+      authorizationEndpoint: https://id.xcd.dev/authorize
+      tokenEndpoint: https://id.xcd.dev/api/oidc/token
+      endSessionEndpoint: https://id.xcd.dev/api/oidc/end-session
+    clientID: ${APP}
+    clientSecret:
+      name: ${APP}-oidc-credentials
+    scopes:
+      - openid
+      - profile
+      - email
+      - groups
+    refreshToken: true
+    logoutPath: /oauth2/logout

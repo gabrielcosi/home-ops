@@ -11,12 +11,6 @@ spec:
   pkceEnabled: true
   skipConsent: true
   deviceCodeEnabled: false
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDUserGroup
-metadata:
-  name: grafana-admins
-spec:
-  friendlyName: Grafana Admins
-  allowedOIDCClients:
-    - name: grafana
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system

@@ -11,19 +11,13 @@ spec:
   pkceEnabled: true
   skipConsent: true
   deviceCodeEnabled: false
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system
   secret:
     keys:
       clientID: CACHETTE_OIDC_CLIENT_ID
       clientSecret: CACHETTE_OIDC_CLIENT_SECRET
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDUserGroup
-metadata:
-  name: cachette-admins
-spec:
-  friendlyName: Cachette Admins
-  allowedOIDCClients:
-    - name: cachette
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUserGroup

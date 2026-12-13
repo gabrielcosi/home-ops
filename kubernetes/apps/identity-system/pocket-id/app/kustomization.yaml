@@ -8,3 +8,5 @@ resources:
   - ./externalsecret.yaml
   - ./backup.yaml
   - ./netpol.yaml
+  - ./pocketidusergroup.yaml
+  - ./claimpolicy.yaml

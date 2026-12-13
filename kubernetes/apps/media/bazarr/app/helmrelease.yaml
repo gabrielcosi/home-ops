@@ -83,7 +83,7 @@ spec:
         hostnames:
           - 'bazarr.xcd.dev'
         parentRefs:
-          - name: envoy-internal-auth
+          - name: envoy-internal
             namespace: network
 
     persistence:

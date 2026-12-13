@@ -12,15 +12,9 @@ spec:
   pkceEnabled: true
   skipConsent: true
   deviceCodeEnabled: false
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDUserGroup
-metadata:
-  name: paperless-admins
-spec:
-  friendlyName: Paperless Admins
-  allowedOIDCClients:
-    - name: paperless
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUserGroup

@@ -11,19 +11,13 @@ spec:
   pkceEnabled: true
   skipConsent: true
   deviceCodeEnabled: false
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system
   secret:
     keys:
       clientID: OIDC_CLIENT_ID
       clientSecret: OIDC_CLIENT_SECRET
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDUserGroup
-metadata:
-  name: outline-admins
-spec:
-  friendlyName: Outline Admins
-  allowedOIDCClients:
-    - name: outline
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUserGroup

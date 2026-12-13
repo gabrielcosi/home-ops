@@ -12,12 +12,6 @@ spec:
   pkceEnabled: true
   skipConsent: true
   deviceCodeEnabled: false
----
-apiVersion: pocketid.internal/v1alpha1
-kind: PocketIDUserGroup
-metadata:
-  name: toolhive-users
-spec:
-  friendlyName: ToolHive Users
-  allowedOIDCClients:
-    - name: toolhive
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system

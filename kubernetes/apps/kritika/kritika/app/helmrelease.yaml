@@ -32,7 +32,7 @@ spec:
             - profile
             - groups
           rolesClaim: groups
-          roleMappingExpr: '"kritika-admins" in roles ? "admin" : ""'
+          roleMappingExpr: '"cluster-admins" in roles ? "admin" : ""'
       forgejo:
         forgejo:
           host: git.xcd.dev

@@ -7,9 +7,12 @@ spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: pocket-id
+      namespace: identity-system
   components:
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup
+    - ../../../../components/oidc/gateway
   interval: 1h
   path: ./kubernetes/apps/home/matter/app
   prune: true
@@ -23,3 +26,4 @@ spec:
       KOPIUR_CAPACITY: "64Mi"
       KOPIUR_PUID: "1000"
       KOPIUR_PGID: "1000"
+      OIDC_NAME: Matter

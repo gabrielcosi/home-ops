@@ -82,6 +82,24 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network
+      api:
+        hostnames:
+          - crawl.xcd.dev
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+                headers:
+                  - name: authorization
+                    type: RegularExpression
+                    value: '^Bearer .+'
+            backendRefs:
+              - identifier: app
+                port: 11235
 
     persistence:
       dshm:

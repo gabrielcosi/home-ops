@@ -1,0 +1,22 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: radarr
+spec:
+  name: Radarr
+  clientID: radarr
+  launchUrl: https://radarr.xcd.dev
+  callbackUrls:
+    - https://radarr.xcd.dev/signin-oidc
+  logoutCallbackUrls:
+    - https://radarr.xcd.dev/signout-callback-oidc
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system
+  claimMappingPolicyRef:
+    name: servarr
+    namespace: identity-system

@@ -4,6 +4,11 @@ kind: Kustomization
 metadata:
   name: crawl4ai
 spec:
+  dependsOn:
+    - name: pocket-id
+      namespace: identity-system
+  components:
+    - ../../../../components/oidc/gateway
   interval: 1h
   path: ./kubernetes/apps/ai/crawl4ai/app
   prune: true
@@ -11,3 +16,9 @@ spec:
     kind: ExternalArtifact
     name: crawl4ai
   targetNamespace: ai
+  postBuild:
+    substitute:
+      APP: crawl4ai
+      OIDC_HOST: crawl.xcd.dev
+      OIDC_NAME: Crawl4AI
+      OIDC_ROUTE: crawl4ai-app

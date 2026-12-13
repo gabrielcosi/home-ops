@@ -10,7 +10,6 @@ resources:
   - ./externalsecret.yaml
   - ./httproute.yaml
   - ./netpol.yaml
-  - ./referencegrant.yaml
   - ./grafanadashboard.yaml
 configMapGenerator:
   - name: authentik-branding

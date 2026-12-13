@@ -89,6 +89,24 @@ spec:
         parentRefs:
           - name: envoy-internal
             namespace: network
+      api:
+        hostnames:
+          - search.xcd.dev
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+                headers:
+                  - name: x-api-key
+                    type: RegularExpression
+                    value: '.+'
+            backendRefs:
+              - identifier: app
+                port: 8080
 
     persistence:
       config:

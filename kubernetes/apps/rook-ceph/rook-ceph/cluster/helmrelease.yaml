@@ -148,15 +148,6 @@ spec:
           memory: 64Mi
         limits:
           memory: 256Mi
-    route:
-      dashboard:
-        host:
-          name: rook.xcd.dev
-          path: /
-          pathType: PathPrefix
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
     cephBlockPools:
       - name: ceph-blockpool
         spec:

@@ -100,8 +100,8 @@ spec:
               ENABLE_OAUTH_GROUP_MANAGEMENT: true
               ENABLE_OAUTH_GROUP_CREATION: true
               OAUTH_ROLES_CLAIM: 'groups'
-              OAUTH_ALLOWED_ROLES: 'open-webui-users, open-webui-admins'
-              OAUTH_ADMIN_ROLES: 'open-webui-admins'
+              OAUTH_ALLOWED_ROLES: 'open-webui-users, cluster-admins'
+              OAUTH_ADMIN_ROLES: 'cluster-admins'
             envFrom:
               - secretRef:
                   name: open-webui-secrets

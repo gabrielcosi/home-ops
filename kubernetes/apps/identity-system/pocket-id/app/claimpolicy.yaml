@@ -1,0 +1,15 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDClaimMappingPolicy
+metadata:
+  name: servarr
+spec:
+  inheritBuiltIn: true
+  claimMappings:
+    - claimName: email
+      sourceType: custom_claim
+      sourceValue: servarr
+      scopes:
+        - email
+      idToken: true
+      userInfo: true

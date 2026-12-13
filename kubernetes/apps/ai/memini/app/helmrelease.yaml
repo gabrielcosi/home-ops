@@ -86,7 +86,7 @@ spec:
       ui:
         enabled: true
         parentRefs:
-          - name: envoy-internal-auth
+          - name: envoy-internal
             namespace: network
         hostnames:
           - memini.xcd.dev
