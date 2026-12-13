@@ -28,7 +28,7 @@ spec:
             k8s:app.kubernetes.io/instance: agentgateway
             k8s:app.kubernetes.io/name: agentgateway
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: tools
+            k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/instance: searxng
             k8s:app.kubernetes.io/name: searxng
         - matchLabels:
@@ -56,7 +56,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: tools
+            k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/instance: searxng
             k8s:app.kubernetes.io/name: searxng
       toPorts:

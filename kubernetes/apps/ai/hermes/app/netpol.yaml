@@ -24,7 +24,7 @@ spec:
             k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/name: crawl4ai
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: tools
+            k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/instance: searxng
             k8s:app.kubernetes.io/name: searxng
     - fromCIDR:
@@ -62,7 +62,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: tools
+            k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/instance: searxng
             k8s:app.kubernetes.io/name: searxng
       toPorts:

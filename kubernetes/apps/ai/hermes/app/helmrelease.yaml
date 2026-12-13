@@ -46,7 +46,7 @@ spec:
               HERMES_STREAM_STALE_TIMEOUT: '300'
               S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: '1'
               S6_READ_ONLY_ROOT: '1'
-              SEARXNG_URL: http://searxng.tools.svc.cluster.local:8080
+              SEARXNG_URL: http://searxng.ai.svc.cluster.local:8080
               MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
               MEMINI_NAMESPACE: hermes
               OPENAI_BASE_URL: http://agentgateway.ai.svc.cluster.local:4000/v1

@@ -13,12 +13,12 @@ spec:
     - name: pocket-id
       namespace: identity-system
   interval: 1h
-  path: ./kubernetes/apps/tools/searxng/app
+  path: ./kubernetes/apps/ai/searxng/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
     name: searxng
-  targetNamespace: tools
+  targetNamespace: ai
   postBuild:
     substitute:
       APP: searxng

@@ -19,7 +19,7 @@ spec:
             k8s:io.kubernetes.pod.namespace: tools
             k8s:app.kubernetes.io/name: outline
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: tools
+            k8s:io.kubernetes.pod.namespace: ai
             k8s:app.kubernetes.io/name: searxng
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: ai

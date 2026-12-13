@@ -15,5 +15,4 @@ resources:
   - ./outline/ks.yaml
   - ./plik/ks.yaml
   - ./renovate-operator/ks.yaml
-  - ./searxng/ks.yaml
   - ./smtp-relay/ks.yaml
