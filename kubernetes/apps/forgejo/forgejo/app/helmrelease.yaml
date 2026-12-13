@@ -118,9 +118,7 @@ spec:
           enabled: true
 
       admin:
-        username: 'gabrielcosi'
-        email: 'contact@gabrielcosi.dev'
-        passwordMode: 'initialOnlyRequireReset'
+        username: ''
 
       oauth:
         - name: 'pocket-id'
