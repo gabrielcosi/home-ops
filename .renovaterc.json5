@@ -83,15 +83,6 @@
       ignoreTests: false,
     },
     {
-      description: "Auto-merge auth patch updates",
-      addLabels: ["automerge"],
-      matchFileNames: ["kubernetes/apps/authentik/**"],
-      matchUpdateTypes: ["patch"],
-      automerge: true,
-      automergeType: "pr",
-      ignoreTests: false,
-    },
-    {
       description: "Auto-merge model-serving patch and digest updates",
       addLabels: ["automerge"],
       matchFileNames: ["kubernetes/apps/llmkube-system/llmkube/**"],
