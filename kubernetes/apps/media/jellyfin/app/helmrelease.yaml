@@ -39,6 +39,11 @@ spec:
             env:
               - name: TZ
                 value: Europe/Berlin
+              - name: OIDC_CLIENT_SECRET
+                valueFrom:
+                  secretKeyRef:
+                    name: jellyfin-oidc-credentials
+                    key: client_secret
             probes:
               liveness: &probes
                 enabled: true

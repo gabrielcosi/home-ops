@@ -1,0 +1,32 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: jellyfin
+spec:
+  name: Jellyfin
+  clientID: jellyfin
+  launchUrl: https://watch.xcd.dev
+  callbackUrls:
+    - https://watch.xcd.dev/sso/OID/redirect/pocket-id
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: jellyfin-admins
+spec:
+  friendlyName: Jellyfin Admins
+  allowedOIDCClients:
+    - name: jellyfin
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: jellyfin-users
+spec:
+  friendlyName: Jellyfin Users
+  allowedOIDCClients:
+    - name: jellyfin
