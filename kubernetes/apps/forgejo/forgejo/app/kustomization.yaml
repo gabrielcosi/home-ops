@@ -10,6 +10,7 @@ resources:
   - ./objectstore.yaml
   - ./pooler.yaml
   - ./externalsecret.yaml
+  - ./oidc.yaml
   - ./backup.yaml
 configMapGenerator:
   - name: forgejo-themes

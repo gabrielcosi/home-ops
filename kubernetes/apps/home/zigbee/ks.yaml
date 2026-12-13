@@ -24,4 +24,4 @@ spec:
     substitute:
       APP: zigbee
       KOPIUR_CAPACITY: "100Mi"
-      OIDC_NAME: Zigbee2MQTT
+      OIDC_NAME: Zigbee

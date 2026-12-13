@@ -123,15 +123,14 @@ spec:
         passwordMode: 'initialOnlyRequireReset'
 
       oauth:
-        - name: 'authentik'
+        - name: 'pocket-id'
           provider: 'openidConnect'
-          existingSecret: forgejo-authentik-secret
-          autoDiscoverUrl: 'https://auth.xcd.dev/application/o/git/.well-known/openid-configuration'
+          existingSecret: forgejo-oidc-credentials
+          autoDiscoverUrl: 'https://id.xcd.dev/.well-known/openid-configuration'
           scopes: 'email profile groups'
           requiredClaimName: 'groups'
           groupClaimName: 'groups'
-          adminGroup: 'gitadmin'
-          restrictedGroup: 'gitrestricted'
+          adminGroup: 'cluster-admins'
 
       config:
         APP_NAME: 'XCD Git'
@@ -230,7 +229,7 @@ spec:
           ENABLE_AUTO_REGISTRATION: true
           USERNAME: nickname
           ACCOUNT_LINKING: auto
-          OPENID_CONNECT_SCOPES: profile email
+          OPENID_CONNECT_SCOPES: profile email groups
 
         webhook:
           ALLOWED_HOST_LIST: '*'

@@ -18,6 +18,8 @@ spec:
       namespace: dragonfly-system
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: pocket-id
+      namespace: identity-system
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster

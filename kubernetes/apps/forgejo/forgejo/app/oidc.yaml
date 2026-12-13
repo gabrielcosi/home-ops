@@ -1,0 +1,30 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: forgejo
+spec:
+  name: Forgejo
+  clientID: forgejo
+  launchUrl: https://git.xcd.dev
+  callbackUrls:
+    - https://git.xcd.dev/user/oauth2/pocket-id/callback
+  pkceEnabled: true
+  skipConsent: true
+  deviceCodeEnabled: false
+  allowedUserGroups:
+    - name: cluster-admins
+      namespace: identity-system
+  secret:
+    keys:
+      clientID: key
+      clientSecret: secret
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: forgejo-users
+spec:
+  friendlyName: Forgejo Users
+  allowedOIDCClients:
+    - name: forgejo
