@@ -101,9 +101,9 @@ spec:
                   type: PathPrefix
                   value: /
                 headers:
-                  - name: x-api-key
+                  - name: authorization
                     type: RegularExpression
-                    value: '.+'
+                    value: '^Bearer .+'
             backendRefs:
               - identifier: app
                 port: 8080

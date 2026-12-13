@@ -13,5 +13,5 @@ spec:
       - name: searxng-api-keys
     extractFrom:
       - headers:
-          - x-api-key
+          - authorization
     sanitize: true
