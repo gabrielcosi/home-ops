@@ -9,8 +9,8 @@ spec:
     spec:
       url: oci://git.xcd.dev/gabrielcosi/charts/cachette
       ref:
-        tag: 0.10.3
-        digest: sha256:5a05a686c942384fbe8da25083c8bf6a444c4afb8e29799b693ccf8407fe06c4
+        tag: 0.11.0
+        digest: sha256:f5541ac49b7bad2a5ab576ab19b35cd352ef3879bbbee455b735be0590f683f5
   interval: 1h
   values:
     defaultPodOptions:
