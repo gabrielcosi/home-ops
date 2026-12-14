@@ -54,6 +54,7 @@ spec:
               RADARR__LOG__ANALYTICSENABLED: 'False'
               RADARR__LOG__DBENABLED: 'False'
               RADARR__LOG__LEVEL: info
+              RADARR__SERVER__ALLOWEDHOSTS: radarr.xcd.dev,radarr,radarr.media,radarr.media.svc,radarr.media.svc.cluster.local
               RADARR__SERVER__PORT: 7878
               RADARR__SERVER__TRUSTEDNETWORKS: 10.42.0.0/16
               TZ: Europe/Berlin
@@ -71,6 +72,9 @@ spec:
                   httpGet:
                     path: /ping
                     port: 7878
+                    httpHeaders:
+                      - name: Host
+                        value: radarr.media
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 5

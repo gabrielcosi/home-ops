@@ -45,6 +45,7 @@ spec:
               PROWLARR__LOG__ANALYTICSENABLED: 'False'
               PROWLARR__LOG__DBENABLED: 'False'
               PROWLARR__LOG__LEVEL: info
+              PROWLARR__SERVER__ALLOWEDHOSTS: prowlarr.xcd.dev,prowlarr,prowlarr.media,prowlarr.media.svc,prowlarr.media.svc.cluster.local
               PROWLARR__SERVER__PORT: 9696
               TZ: Europe/Berlin
             probes:
@@ -61,6 +62,9 @@ spec:
                   httpGet:
                     path: /ping
                     port: 9696
+                    httpHeaders:
+                      - name: Host
+                        value: prowlarr.media
                   periodSeconds: 10
                   timeoutSeconds: 5
                   failureThreshold: 5
