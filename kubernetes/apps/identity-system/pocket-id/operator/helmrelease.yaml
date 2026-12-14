@@ -14,7 +14,8 @@ spec:
   interval: 1h
   values:
     operator:
-      autoGenerateLogos: false
+      defaultLogoUrl: https://cdn.jsdelivr.net/gh/selfhst/icons/webp/{{name}}.webp
+      defaultDarkLogoUrl: ''
       timezone: Europe/Berlin
       resources:
         requests:

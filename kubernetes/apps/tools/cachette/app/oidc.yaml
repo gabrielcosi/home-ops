@@ -5,6 +5,8 @@ metadata:
   name: cachette
 spec:
   name: Cachette
+  logo:
+    autoGenerate: false
   launchUrl: https://registry.xcd.dev
   callbackUrls:
     - https://registry.xcd.dev/auth/oidc/callback

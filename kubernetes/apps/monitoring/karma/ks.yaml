@@ -20,3 +20,4 @@ spec:
     substitute:
       APP: karma
       OIDC_NAME: Karma
+      OIDC_LOGO: "false"

@@ -5,6 +5,8 @@ metadata:
   name: plik
 spec:
   name: Plik
+  logo:
+    autoGenerate: false
   launchUrl: https://share.xcd.dev
   callbackUrls:
     - https://share.xcd.dev/auth/oidc/callback

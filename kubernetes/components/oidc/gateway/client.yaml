@@ -5,6 +5,9 @@ metadata:
   name: ${APP}
 spec:
   name: ${OIDC_NAME}
+  logo:
+    autoGenerate: ${OIDC_LOGO:=true}
+    nameOverride: ${OIDC_LOGO_NAME:=${APP}}
   clientID: ${APP}
   launchUrl: https://${OIDC_HOST:=${APP}.xcd.dev}
   callbackUrls:

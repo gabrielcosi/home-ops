@@ -5,6 +5,8 @@ metadata:
   name: outline
 spec:
   name: Outline
+  logo:
+    nameOverride: outline-light
   launchUrl: https://docs.xcd.dev
   callbackUrls:
     - https://docs.xcd.dev/auth/oidc.callback

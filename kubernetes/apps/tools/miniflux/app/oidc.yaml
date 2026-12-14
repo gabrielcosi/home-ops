@@ -5,6 +5,8 @@ metadata:
   name: miniflux
 spec:
   name: Miniflux
+  logo:
+    nameOverride: miniflux-light
   launchUrl: https://rss.xcd.dev
   callbackUrls:
     - https://rss.xcd.dev/oauth2/oidc/callback

@@ -5,6 +5,8 @@ metadata:
   name: paperless
 spec:
   name: Paperless
+  logo:
+    nameOverride: paperless-ngx-light
   clientID: paperless
   launchUrl: https://paperless.xcd.dev
   callbackUrls:

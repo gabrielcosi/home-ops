@@ -5,6 +5,8 @@ metadata:
   name: toolhive
 spec:
   name: ToolHive
+  logo:
+    autoGenerate: false
   clientID: toolhive
   launchUrl: https://mcp.xcd.dev
   callbackUrls:

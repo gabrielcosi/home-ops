@@ -5,6 +5,8 @@ metadata:
   name: kritika
 spec:
   name: Kritika
+  logo:
+    autoGenerate: false
   launchUrl: https://kritika.xcd.dev
   callbackUrls:
     - https://kritika.xcd.dev/auth/callback/oidc

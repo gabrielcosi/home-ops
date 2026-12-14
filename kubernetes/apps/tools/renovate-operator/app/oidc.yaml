@@ -5,6 +5,8 @@ metadata:
   name: renovate-operator
 spec:
   name: Renovate
+  logo:
+    nameOverride: renovate-bot
   clientID: renovate-operator
   launchUrl: https://renovate.xcd.dev
   callbackUrls:

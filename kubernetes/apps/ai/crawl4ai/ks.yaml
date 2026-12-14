@@ -21,4 +21,5 @@ spec:
       APP: crawl4ai
       OIDC_HOST: crawl.xcd.dev
       OIDC_NAME: Crawl4AI
+      OIDC_LOGO: "false"
       OIDC_ROUTE: crawl4ai-app
