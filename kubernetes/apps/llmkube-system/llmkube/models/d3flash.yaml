@@ -55,18 +55,16 @@ spec:
     - 512M
   env:
     - name: HOME
-      value: /state
+      value: /runtime-cache
     - name: PYTORCH_CUDA_ALLOC_CONF
       value: expandable_segments:True
     - name: VLLM_NO_USAGE_STATS
       value: "1"
-  extraVolumes:
-    - name: state
-      persistentVolumeClaim:
-        claimName: d3-flash-state
-  extraVolumeMounts:
-    - name: state
-      mountPath: /state
+  runtimeCache:
+    enabled: true
+    storage:
+      size: 1Gi
+      storageClassName: miroir-local
   modelCache:
     storageClassName: miroir-local
     size: 10Gi
@@ -82,16 +80,3 @@ spec:
     cpu: 100m
     memory: 8Gi
     memoryLimit: 16Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: d3-flash-state
-  namespace: llmkube-system
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: miroir-local
-  resources:
-    requests:
-      storage: 1Gi
