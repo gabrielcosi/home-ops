@@ -65,6 +65,7 @@ spec:
     size: 10Gi
     runtimeCache:
       enabled: true
+      mountPath: /runtime-cache
       storage:
         size: 1Gi
         storageClassName: miroir-local
