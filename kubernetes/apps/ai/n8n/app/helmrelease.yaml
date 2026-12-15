@@ -43,7 +43,7 @@ spec:
               N8N_PROTOCOL: https
               N8N_HOST: n8n.xcd.dev
               N8N_EDITOR_BASE_URL: https://n8n.xcd.dev
-              WEBHOOK_URL: https://n8n.xcd.dev
+              N8N_WEBHOOK_URL: https://n8n.xcd.dev
               N8N_PROXY_HOPS: 1
               N8N_PERSONALIZATION_ENABLED: false
               N8N_VERSION_NOTIFICATIONS_ENABLED: false
