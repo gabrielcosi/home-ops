@@ -60,14 +60,14 @@ spec:
       value: expandable_segments:True
     - name: VLLM_NO_USAGE_STATS
       value: "1"
-  runtimeCache:
-    enabled: true
-    storage:
-      size: 1Gi
-      storageClassName: miroir-local
   modelCache:
     storageClassName: miroir-local
     size: 10Gi
+    runtimeCache:
+      enabled: true
+      storage:
+        size: 1Gi
+        storageClassName: miroir-local
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 1000
