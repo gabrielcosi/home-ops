@@ -645,7 +645,7 @@ spec:
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 12,
+            "w": 8,
             "x": 0,
             "y": 15
           },
@@ -674,7 +674,7 @@ spec:
                 "drawStyle": "line",
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false
               }
             },
@@ -700,8 +700,8 @@ spec:
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 12,
-            "x": 12,
+            "w": 8,
+            "x": 8,
             "y": 15
           },
           "datasource": {
@@ -729,7 +729,7 @@ spec:
                 "drawStyle": "line",
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false
               }
             },
@@ -747,6 +747,56 @@ spec:
             }
           },
           "description": "p95 is interpolated; buckets jump 10s, 30s, 60s, 120s."
+        },
+        {
+          "type": "timeseries",
+          "title": "Queue Wait",
+          "id": 133,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 15
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_request_queue_time_seconds_sum{service=~\"$service\"}[$__interval])) / sum by (service) (increase_pure(basalt_request_queue_time_seconds_count{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} mean"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 2,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "auto",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "From arrival to the start of the prompt read, including waits for a slot or KV room."
         },
         {
           "type": "row",
@@ -768,7 +818,7 @@ spec:
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 8,
+            "w": 6,
             "x": 0,
             "y": 24
           },
@@ -813,13 +863,13 @@ spec:
         },
         {
           "type": "timeseries",
-          "title": "Tokens",
+          "title": "Prompt Tokens",
           "id": 18,
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 8,
-            "x": 8,
+            "w": 6,
+            "x": 6,
             "y": 24
           },
           "datasource": {
@@ -836,9 +886,53 @@ spec:
               "refId": "B",
               "expr": "sum by (service) (increase_pure(basalt_prefix_cache_hit_tokens_total{service=~\"$service\"}[$__interval]))",
               "legendFormat": "{{service}} prompt cached"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false
+              }
             },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "title": "Generated Tokens",
+          "id": 139,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 12,
+            "y": 24
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
             {
-              "refId": "C",
+              "refId": "A",
               "expr": "sum by (service) (increase_pure(basalt_generation_tokens_total{service=~\"$service\"}[$__interval]))",
               "legendFormat": "{{service}} generated"
             }
@@ -856,20 +950,7 @@ spec:
                 "spanNulls": false
               }
             },
-            "overrides": [
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": ".*generated"
-                },
-                "properties": [
-                  {
-                    "id": "custom.axisPlacement",
-                    "value": "right"
-                  }
-                ]
-              }
-            ]
+            "overrides": []
           },
           "options": {
             "legend": {
@@ -890,8 +971,8 @@ spec:
           "interval": "10s",
           "gridPos": {
             "h": 8,
-            "w": 8,
-            "x": 16,
+            "w": 6,
+            "x": 18,
             "y": 24
           },
           "datasource": {
@@ -940,6 +1021,275 @@ spec:
         },
         {
           "type": "row",
+          "title": "Capacity",
+          "id": 134,
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 32
+          },
+          "panels": []
+        },
+        {
+          "type": "timeseries",
+          "title": "Peak Concurrency",
+          "id": 135,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (service) (basalt_requests_running_peak{service=~\"$service\"})",
+              "legendFormat": "{{service}} running peak"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (service) (basalt_requests_waiting_peak{service=~\"$service\"})",
+              "legendFormat": "{{service}} waiting peak"
+            },
+            {
+              "refId": "C",
+              "expr": "max by (service) (basalt_request_slots{service=~\"$service\"})",
+              "legendFormat": "{{service}} slots"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*slots"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Most requests running and waiting since the pod started, sampled each second."
+        },
+        {
+          "type": "timeseries",
+          "title": "KV Pool",
+          "id": 136,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 6,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (service) (max_over_time(basalt_kv_cache_used_tokens{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} used"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (service) (basalt_kv_cache_capacity_tokens{service=~\"$service\"})",
+              "legendFormat": "{{service}} capacity"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 2,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*capacity"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Context tokens the running requests hold on the card, against what they can hold together."
+        },
+        {
+          "type": "timeseries",
+          "title": "KV Pressure",
+          "id": 137,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 12,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service, reason) (increase_pure(basalt_kv_refused_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} refused: {{reason}}"
+            },
+            {
+              "refId": "B",
+              "expr": "sum by (service) (increase_pure(basalt_preemptions_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}} preempted"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "decimals": 0,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Refused: answered with an error, no KV room. Preempted: paused, its context moved to RAM."
+        },
+        {
+          "type": "timeseries",
+          "title": "Time Preempted",
+          "id": 138,
+          "interval": "10s",
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 18,
+            "y": 33
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (increase_pure(basalt_preemption_seconds_total{service=~\"$service\"}[$__interval]))",
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "decimals": 1,
+              "min": 0,
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "Time requests spent paused for KV room, summed over requests."
+        },
+        {
+          "type": "row",
           "title": "Experts and Drafts",
           "id": 120,
           "collapsed": false,
@@ -947,7 +1297,7 @@ spec:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 32
+            "y": 41
           },
           "panels": []
         },
@@ -960,7 +1310,7 @@ spec:
             "h": 8,
             "w": 12,
             "x": 0,
-            "y": 33
+            "y": 42
           },
           "datasource": {
             "type": "prometheus",
@@ -1015,7 +1365,7 @@ spec:
             "h": 8,
             "w": 12,
             "x": 12,
-            "y": 33
+            "y": 42
           },
           "datasource": {
             "type": "prometheus",
@@ -1065,7 +1415,7 @@ spec:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 41
+            "y": 50
           },
           "panels": []
         },
@@ -1075,10 +1425,10 @@ spec:
           "id": 27,
           "interval": "10s",
           "gridPos": {
-            "h": 8,
+            "h": 10,
             "w": 5,
             "x": 0,
-            "y": 42
+            "y": 51
           },
           "datasource": {
             "type": "prometheus",
@@ -1151,10 +1501,10 @@ spec:
           "title": "Mean Restore Time",
           "id": 28,
           "gridPos": {
-            "h": 8,
+            "h": 10,
             "w": 4,
             "x": 5,
-            "y": 42
+            "y": 51
           },
           "datasource": {
             "type": "prometheus",
@@ -1183,7 +1533,8 @@ spec:
                     "value": null
                   }
                 ]
-              }
+              },
+              "noValue": "No restores"
             },
             "overrides": []
           },
@@ -1206,10 +1557,10 @@ spec:
           "id": 29,
           "interval": "10s",
           "gridPos": {
-            "h": 8,
+            "h": 10,
             "w": 5,
             "x": 9,
-            "y": 42
+            "y": 51
           },
           "datasource": {
             "type": "prometheus",
@@ -1261,10 +1612,10 @@ spec:
           "id": 132,
           "interval": "10s",
           "gridPos": {
-            "h": 8,
+            "h": 10,
             "w": 5,
             "x": 14,
-            "y": 42
+            "y": 51
           },
           "datasource": {
             "type": "prometheus",
@@ -1334,10 +1685,10 @@ spec:
           "id": 30,
           "interval": "10s",
           "gridPos": {
-            "h": 8,
+            "h": 10,
             "w": 5,
             "x": 19,
-            "y": 42
+            "y": 51
           },
           "datasource": {
             "type": "prometheus",
@@ -1402,7 +1753,7 @@ spec:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 50
+            "y": 61
           },
           "panels": []
         },
@@ -1415,7 +1766,7 @@ spec:
             "h": 8,
             "w": 24,
             "x": 0,
-            "y": 51
+            "y": 62
           },
           "datasource": {
             "type": "prometheus",
