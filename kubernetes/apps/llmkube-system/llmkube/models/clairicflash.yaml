@@ -87,7 +87,7 @@ spec:
     - --sleep-on-idle
   env:
     - name: HOME
-      value: /state
+      value: /runtime-cache
     - name: SGLANG_HOST_EMBED_TOKENS
       value: "1"
     - name: PYTORCH_CUDA_ALLOC_CONF
@@ -110,21 +110,22 @@ spec:
       timeoutSeconds: 5
       failureThreshold: 3
   extraVolumes:
-    - name: state
-      persistentVolumeClaim:
-        claimName: clairic-flash-state
     - name: shm
       emptyDir:
         medium: Memory
         sizeLimit: 512Mi
   extraVolumeMounts:
-    - name: state
-      mountPath: /state
     - name: shm
       mountPath: /dev/shm
   modelCache:
     storageClassName: miroir-local
     size: 12Gi
+    runtimeCache:
+      enabled: true
+      mountPath: /runtime-cache
+      storage:
+        size: 1Gi
+        storageClassName: miroir-local
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 1000
@@ -137,16 +138,3 @@ spec:
     cpu: 100m
     memory: 8Gi
     memoryLimit: 16Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: clairic-flash-state
-  namespace: llmkube-system
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: miroir-local
-  resources:
-    requests:
-      storage: 1Gi
