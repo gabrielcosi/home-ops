@@ -57,7 +57,7 @@ agentgateway:
               name: open-webui
               limits:
                 requests_minute: 20
-                tokens_day: 2000000
+                tokens_day: 100000000
             allowedModels:
               - llmkube/embeddinggemma-2
               - llmkube/qwen3.8-flash-next
