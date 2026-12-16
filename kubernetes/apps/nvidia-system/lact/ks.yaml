@@ -4,10 +4,12 @@ kind: Kustomization
 metadata:
   name: lact
 spec:
+  dependsOn:
+    - name: gpu-operator
   interval: 1h
-  path: ./kubernetes/apps/kube-system/lact/app
+  path: ./kubernetes/apps/nvidia-system/lact/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
     name: lact
-  targetNamespace: kube-system
+  targetNamespace: nvidia-system

@@ -19,7 +19,8 @@ spec:
         annotations:
           reloader.stakater.com/auto: 'true'
         pod:
-          runtimeClassName: nvidia
+          annotations:
+            nvidia.cdi.k8s.io/pod: management.nvidia.com/gpu=all
           terminationGracePeriodSeconds: 30
           affinity:
             nodeAffinity:
@@ -28,25 +29,26 @@ spec:
                   - matchExpressions:
                       - key: extensions.talos.dev/nvidia-open-gpu-kernel-modules-production
                         operator: Exists
-        initContainers:
-          config:
-            image: &image
+        containers:
+          app:
+            image:
               repository: ghcr.io/ilya-zlobintsev/lact
               tag: v0.10.1@sha256:17914ebfff537b9600ffcc5a4a0059b334d6a1629ec3ac750508f6e22a6cef87
             command:
-              - cp
-              - /config/config.yaml
-              - /etc/lact/config.yaml
-        containers:
-          app:
-            image: *image
-            command:
               - lact
               - daemon
-            env:
-              NVIDIA_VISIBLE_DEVICES: all
-              NVIDIA_DRIVER_CAPABILITIES: utility
             probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - test
+                      - -e
+                      - /usr/local/lib/libnvidia-ml.so.1
+                  periodSeconds: 5
+                  failureThreshold: 1
               liveness:
                 enabled: true
                 custom: true
@@ -61,8 +63,13 @@ spec:
                   timeoutSeconds: 10
                   failureThreshold: 3
             securityContext:
-              privileged: true
+              allowPrivilegeEscalation: false
               runAsUser: 0
+              capabilities:
+                add:
+                  - SYS_ADMIN
+                drop:
+                  - ALL
             resources:
               requests:
                 cpu: 10m
@@ -74,13 +81,6 @@ spec:
       config:
         type: configMap
         name: lact-configmap
-        advancedMounts:
-          lact:
-            config:
-              - path: /config
-                readOnly: true
-
-      state:
-        type: emptyDir
         globalMounts:
           - path: /etc/lact
+            readOnly: true

@@ -7,3 +7,4 @@ components:
 resources:
   - ./namespace.yaml
   - ./gpu-operator/ks.yaml
+  - ./lact/ks.yaml

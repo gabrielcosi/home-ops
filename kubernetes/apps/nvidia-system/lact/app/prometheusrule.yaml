@@ -3,7 +3,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: lact
-  namespace: kube-system
+  namespace: nvidia-system
 spec:
   groups:
     - name: lact.rules

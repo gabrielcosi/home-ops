@@ -11,7 +11,7 @@ spec:
       rules:
         - alert: LactGpuNotFound
           expr: |
-            _time:1h {kubernetes.pod_namespace="kube-system", kubernetes.pod_name=~"lact-.*"}
+            _time:1h {kubernetes.pod_namespace="nvidia-system", kubernetes.pod_name=~"lact-.*"}
             "defined in configuration"
             | extract_regexp `GPU with id (?P<gpu_id>\S+) defined`
             | stats by (gpu_id) count() as hits
