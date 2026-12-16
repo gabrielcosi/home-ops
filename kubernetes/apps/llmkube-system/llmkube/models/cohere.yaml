@@ -41,7 +41,10 @@ spec:
   containerPort: 8080
   hubOffline: true
   vllmConfig:
-    gpuMemoryUtilization: 0.42
+    gpuMemoryUtilization: 0.37
+  extraArgs:
+    - --kv-cache-memory-bytes
+    - 768M
   env:
     - name: HOME
       value: /runtime-cache
