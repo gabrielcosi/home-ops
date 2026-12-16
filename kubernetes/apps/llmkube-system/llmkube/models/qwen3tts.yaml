@@ -58,7 +58,7 @@ spec:
     - --port
     - "8080"
     - --stage-overrides
-    - '{"0":{"gpu_memory_utilization":0.38},"1":{"gpu_memory_utilization":0.06}}'
+    - '{"0":{"gpu_memory_utilization":0.38,"kv_cache_memory_bytes":1717986918},"1":{"gpu_memory_utilization":0.06}}'
   env:
     - name: HOME
       value: /runtime-cache
