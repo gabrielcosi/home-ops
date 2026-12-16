@@ -51,6 +51,13 @@ kritika reviews every PR, with `flate` installed to render its Flux changes; on 
 - Where the kind is unwieldy use a short token (`pool.yaml`, `l3.yaml`, `talos.yaml`); in a collection directory name by subject instead (`dashboards/dcgm.yaml`, `netpols/cidrgroup.yaml`). Keep related objects together rather than splitting one kind per file (`vmauth.yaml` holds its `VMUser`s).
 - Key order `apiVersion`, `kind`, `metadata`, `spec`. Explicit `namespace` on namespaced objects. Quote values YAML may coerce (bools, numbers, durations, IDs).
 
+### Comments
+
+- No explanatory or justification comments in manifests, templates, HCL or task files. The reason goes in the commit body. Functional comments stay: `# renovate:` annotations and tool directives.
+- One exception: a workaround or interim choice that waits on upstream gets a one-line comment on the line it affects. The comment names what it waits for and links the issue, PR or release, e.g. `# single replica until https://github.com/<org>/<repo>/issues/<n>`. Remove the workaround and its comment when that lands.
+- In code, prefer self-explanatory names over comments. Comment only a non-obvious constraint (e.g. why a secret goes through stdin). No design history and no comments that restate the code.
+- Keep the user's existing comments.
+
 ### Flux
 
 - App shape: `kubernetes/apps/<group>/<app>` with a `ks.yaml` (Flux `Kustomization`) and an `app/` dir (`HelmRelease` + manifests). Apps use HelmReleases, not kustomize `helmCharts` inflation.
