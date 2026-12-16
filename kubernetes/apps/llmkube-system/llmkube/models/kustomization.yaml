@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./clairicflash.yaml
+  - ./cohere.yaml
   - ./d3flash.yaml
   - ./embeddinggemma.yaml
   - ./externalsecret.yaml
@@ -12,4 +13,5 @@ resources:
   - ./pool.yaml
   - ./prometheusrule.yaml
   - ./qwen38flashnext.yaml
+  - ./qwen3tts.yaml
   - ./vmrule.yaml

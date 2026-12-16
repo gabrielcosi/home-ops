@@ -4,12 +4,18 @@ kind: ModelPool
 metadata:
   name: pro2000
 spec:
-  default: d3-flash
+  default: speech
   swapPolicy: reclaim
   swapBudget: "360s"
   reclaimAfter: "1h"
   keepImagesPulled: true
   members:
+    - inferenceServiceRef:
+        name: cohere-transcribe-2
+      group: speech
+    - inferenceServiceRef:
+        name: qwen3-tts
+      group: speech
     - inferenceServiceRef:
         name: d3-flash
     - inferenceServiceRef:

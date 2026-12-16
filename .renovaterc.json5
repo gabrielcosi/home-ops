@@ -113,6 +113,7 @@
         "@anthropic-ai/claude-code",
         "ghcr.io/gabrielcosi/containers/sglang",
         "/vllm\\/vllm-openai$/",
+        "/vllm\\/vllm-omni$/",
         "ghcr.io/ggml-org/llama.cpp",
       ],
       schedule: ["before 4am on Saturday"],

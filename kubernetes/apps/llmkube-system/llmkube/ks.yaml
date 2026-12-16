@@ -33,6 +33,7 @@ spec:
     substitute:
       SGLANG_IMAGE: ghcr.io/gabrielcosi/containers/sglang:nightly-dev-cu13-20261211-285fab5a@sha256:ea0e4cf4e24ef82759dbc43e7d0d70c79f74a7088964b1070c8bec20b247ae7b # renovate: docker=ghcr.io/gabrielcosi/containers/sglang versioning=regex:^nightly-dev-cu13-(?<patch>\d{8})-[0-9a-f]+$
       VLLM_IMAGE: docker.io/vllm/vllm-openai:nightly@sha256:61491ab159c9dfb39994afc38e6994804bd849a2def3430406f630ba375559dc # renovate: docker=docker.io/vllm/vllm-openai
+      VLLM_OMNI_IMAGE: docker.io/vllm/vllm-omni:nightly@sha256:9cf8c5a208154888b2a4273fb1f3d6ab7b36b41f05dc7db349b36b903996046c # renovate: docker=docker.io/vllm/vllm-omni
   prune: true
   sourceRef:
     kind: ExternalArtifact

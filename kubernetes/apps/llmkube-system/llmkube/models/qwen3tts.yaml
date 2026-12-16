@@ -1,0 +1,106 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen3-tts
+spec:
+  source: s3://models/qwen3-tts/v1
+  sourceSecretRef:
+    name: models-s3
+  format: safetensors
+  quantization: BF16
+  files:
+    - model.safetensors
+    - config.json
+    - generation_config.json
+    - merges.txt
+    - preprocessor_config.json
+    - tokenizer_config.json
+    - vocab.json
+    - speech_tokenizer/model.safetensors
+    - speech_tokenizer/config.json
+    - speech_tokenizer/configuration.json
+    - speech_tokenizer/preprocessor_config.json
+  fileSha256:
+    model.safetensors: 38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137
+    speech_tokenizer/model.safetensors: 836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258
+  hardware:
+    accelerator: cuda
+    gpu:
+      enabled: true
+      count: 1
+      vendor: nvidia
+      resourceClaims:
+        - name: pro2000
+          resourceClaimName: pro2000
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen3-tts
+  annotations:
+    inference.llmkube.dev/idle-metric: vllm_omni:num_requests_running
+spec:
+  modelRef: qwen3-tts
+  runtime: generic
+  stageModel: true
+  image: ${VLLM_OMNI_IMAGE}
+  command:
+    - vllm
+    - serve
+  args:
+    - $(LLMKUBE_MODEL_DIR)
+    - --omni
+    - --served-model-name
+    - qwen3-tts
+    - --host
+    - 0.0.0.0
+    - --port
+    - "8080"
+    - --stage-overrides
+    - '{"0":{"gpu_memory_utilization":0.38},"1":{"gpu_memory_utilization":0.06}}'
+  env:
+    - name: HOME
+      value: /runtime-cache
+    - name: PYTORCH_CUDA_ALLOC_CONF
+      value: expandable_segments:True
+    - name: HF_HUB_OFFLINE
+      value: "1"
+    - name: VLLM_NO_USAGE_STATS
+      value: "1"
+  probeOverrides:
+    liveness:
+      httpGet:
+        path: /health
+        port: 8080
+      periodSeconds: 15
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readiness:
+      httpGet:
+        path: /health
+        port: 8080
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+  modelCache:
+    storageClassName: miroir-local
+    size: 6Gi
+    runtimeCache:
+      enabled: true
+      mountPath: /runtime-cache
+      storage:
+        size: 1Gi
+        storageClassName: miroir-local
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    cpu: 50m
+    memory: 6Gi
+    memoryLimit: 8Gi

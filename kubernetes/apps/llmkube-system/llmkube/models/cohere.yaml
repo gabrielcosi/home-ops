@@ -1,0 +1,74 @@
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: cohere-transcribe-2
+spec:
+  source: s3://models/cohere-transcribe-2/v1
+  sourceSecretRef:
+    name: models-s3
+  format: safetensors
+  quantization: BF16
+  files:
+    - model.safetensors
+    - chat_template.jinja
+    - config.json
+    - generation_config.json
+    - processor_config.json
+    - special_tokens_map.json
+    - tokenizer.json
+    - tokenizer_config.json
+  fileSha256:
+    model.safetensors: fa297096a0ca09110b7d21c89a8987ed5e8bfbd377809221dd45f0da11319e30
+  hardware:
+    accelerator: cuda
+    gpu:
+      enabled: true
+      count: 1
+      vendor: nvidia
+      resourceClaims:
+        - name: pro2000
+          resourceClaimName: pro2000
+---
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: cohere-transcribe-2
+spec:
+  modelRef: cohere-transcribe-2
+  runtime: vllm
+  image: ${VLLM_IMAGE}
+  containerPort: 8080
+  hubOffline: true
+  vllmConfig:
+    gpuMemoryUtilization: 0.42
+  env:
+    - name: HOME
+      value: /runtime-cache
+    - name: PYTORCH_CUDA_ALLOC_CONF
+      value: expandable_segments:True
+    - name: VLLM_MAX_AUDIO_DECODE_DURATION_S
+      value: "4200"
+    - name: VLLM_NO_USAGE_STATS
+      value: "1"
+  modelCache:
+    storageClassName: miroir-local
+    size: 6Gi
+    runtimeCache:
+      enabled: true
+      mountPath: /runtime-cache
+      storage:
+        size: 1Gi
+        storageClassName: miroir-local
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    cpu: 50m
+    memory: 4Gi
+    memoryLimit: 8Gi
