@@ -37,6 +37,9 @@ spec:
           - action: drop
             sourceLabels: [__name__]
             regex: vllm:cache_config_info
+          - action: drop # remove once https://github.com/vllm-project/vllm-omni/pull/9150 ships
+            sourceLabels: [service, __name__]
+            regex: qwen3-tts;vllm:num_requests_(running|waiting)
       routerPodMonitor:
         enabled: true
         additionalLabels: {}
