@@ -7,6 +7,8 @@ spec:
   dependsOn:
     - name: nvidia-dra-driver
       namespace: kube-system
+    - name: gpu-operator
+      namespace: nvidia-system
   interval: 1h
   path: ./kubernetes/apps/monitoring/dcgm-exporter/app
   prune: true

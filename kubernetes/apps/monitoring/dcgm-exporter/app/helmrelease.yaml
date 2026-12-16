@@ -14,7 +14,8 @@ spec:
   interval: 1h
   values:
     fullnameOverride: dcgm-exporter
-    runtimeClassName: nvidia
+    podAnnotations:
+      nvidia.cdi.k8s.io/pod: management.nvidia.com/gpu=all
     affinity:
       nodeAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:

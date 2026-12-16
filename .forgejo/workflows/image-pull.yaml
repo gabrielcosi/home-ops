@@ -53,7 +53,7 @@ jobs:
             | { grep -E '^\+[^+]' || true; } \
             | { grep -oE '[a-z0-9.-]+\.[a-z]{2,}(:[0-9]+)?/[a-z0-9._/-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}' || true; } \
             | jq -R . | jq -s .)
-          images=$(jq -cn --argjson a "${rendered}" --argjson b "${referenced}" '$a + $b | unique')
+          images=$(jq -cn --argjson a "${rendered}" --argjson b "${referenced}" '$a + $b | map(select(test("[:@]"))) | unique')
           echo "${images}" | jq .
           echo "images=${images}" >> "${GITHUB_OUTPUT}"
 
