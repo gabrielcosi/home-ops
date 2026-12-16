@@ -42,6 +42,7 @@ spec:
                 sabnzbd.media.svc.cluster.local,
                 sabnzbd.xcd.dev
               SABNZBD__PORT: 8080
+              SABNZBD__VERIFY_XFF_HEADER: '1'
               TZ: Europe/Berlin
             envFrom:
               - secretRef:
