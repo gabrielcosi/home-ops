@@ -9,8 +9,8 @@ spec:
     spec:
       url: oci://registry.xcd.dev/x/kedacore.github.io/charts/keda
       ref:
-        tag: 2.21.1
-        digest: sha256:6cd91636a18077a82065ae3b273284ce724c446b149bf16b55c1315c57bae3eb
+        tag: 2.21.2
+        digest: sha256:e6f10cc908e4c84bce832da817750c4234af82f8bd257c9ba4e95b9eb9676015
   interval: 1h
   values:
     enableServiceLinks: false
