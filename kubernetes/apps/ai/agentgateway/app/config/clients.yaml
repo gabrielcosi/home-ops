@@ -59,7 +59,9 @@ agentgateway:
                 requests_minute: 20
                 tokens_day: 100000000
             allowedModels:
+              - llmkube/cohere-transcribe-2
               - llmkube/embeddinggemma-2
+              - llmkube/qwen3-tts
               - llmkube/qwen3.8-flash-next
           - key: $agentgateway_key_memini
             metadata:

@@ -81,8 +81,11 @@ spec:
               WEB_LOADER_ENGINE: external
               EXTERNAL_WEB_LOADER_URL: 'http://n8n.ai.svc.cluster.local:5678/webhook/owui-loader'
               # Audio
-              AUDIO_STT_ENGINE: ''
-              AUDIO_TTS_ENGINE: ''
+              AUDIO_STT_ENGINE: openai
+              AUDIO_STT_MODEL: llmkube/cohere-transcribe-2
+              AUDIO_TTS_ENGINE: openai
+              AUDIO_TTS_MODEL: llmkube/qwen3-tts
+              AUDIO_TTS_VOICE: sohee
               # Auth
               WEBUI_SESSION_COOKIE_SECURE: true
               ENABLE_OAUTH_PERSISTENT_CONFIG: false
