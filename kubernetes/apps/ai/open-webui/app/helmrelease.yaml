@@ -83,8 +83,10 @@ spec:
               # Audio
               AUDIO_STT_ENGINE: openai
               AUDIO_STT_MODEL: llmkube/cohere-transcribe-2
+              AUDIO_STT_OPENAI_API_BASE_URL: 'http://agentgateway.ai.svc.cluster.local:4000/v1'
               AUDIO_TTS_ENGINE: openai
               AUDIO_TTS_MODEL: llmkube/qwen3-tts
+              AUDIO_TTS_OPENAI_API_BASE_URL: 'http://agentgateway.ai.svc.cluster.local:4000/v1'
               AUDIO_TTS_VOICE: sohee
               # Auth
               WEBUI_SESSION_COOKIE_SECURE: true
