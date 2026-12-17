@@ -54,6 +54,7 @@ spec:
               ENABLE_AUTOMATIONS: false
               ENABLE_AUTOMATION_WEBHOOKS: false
               ENABLE_SUBAGENTS: true
+              ENABLE_TETHER: false
               ENABLE_COMMUNITY_SHARING: false
               ENABLE_TAGS_GENERATION: false
               ENABLE_MESSAGE_RATING: false
