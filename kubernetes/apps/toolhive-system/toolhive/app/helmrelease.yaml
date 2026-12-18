@@ -9,8 +9,8 @@ spec:
     spec:
       url: oci://ghcr.io/stacklok/toolhive/toolhive-operator
       ref:
-        tag: 0.79.1
-        digest: sha256:b3968a4036c2c4ae236eb0100ab61368e5bcc99b8b657a66a049006427dace92
+        tag: 0.81.0
+        digest: sha256:0feb9d688feb67d5501052a465655b7431a0d297335a78259817e08aa60cce0d
   interval: 1h
   values:
     operator:
