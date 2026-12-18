@@ -244,6 +244,30 @@
             "reasoning": true
           }
         },
+        "deepseek-v4.1-flash-fast": {
+          "rates": {
+            "input": "0.3",
+            "output": "1.2",
+            "cacheRead": "0.006"
+          },
+          "limits": {
+            "context": 1000000,
+            "output": 384000
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "toolCall": true,
+            "reasoning": true
+          }
+        },
         "glm-5.3": {
           "rates": {
             "input": "1.4",
@@ -470,78 +494,6 @@
           "limits": {
             "context": 1048576,
             "output": 131072
-          },
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": true,
-            "reasoning": true
-          }
-        },
-        "minimax-m3": {
-          "rates": {
-            "input": "0.3",
-            "output": "1.2",
-            "cacheRead": "0.06"
-          },
-          "limits": {
-            "context": 1000000,
-            "output": 131072
-          },
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": true,
-            "reasoning": true
-          }
-        },
-        "minimax-m3.1-flash": {
-          "rates": {
-            "input": "0.15",
-            "output": "0.6",
-            "cacheRead": "0.015"
-          },
-          "limits": {
-            "context": 1000000,
-            "output": 524288
-          },
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": true,
-            "reasoning": true
-          }
-        },
-        "minimax-m4": {
-          "rates": {
-            "input": "0.8",
-            "output": "3.1",
-            "cacheRead": "0.05"
-          },
-          "limits": {
-            "context": 1000000,
-            "output": 262144
           },
           "modalities": {
             "input": [

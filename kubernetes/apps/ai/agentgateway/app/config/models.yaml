@@ -148,6 +148,9 @@ agentgateway:
       - name: opencode/deepseek-v4.1-flash
         provider:
           reference: opencode
+      - name: opencode/deepseek-v4.1-flash-fast
+        provider:
+          reference: opencode
       - name: opencode/glm-5.3
         provider:
           reference: opencode
@@ -178,18 +181,9 @@ agentgateway:
       - name: opencode/mimo-v2.6-pro
         provider:
           reference: opencode
-      - name: opencode/minimax-m3.1-flash
-        provider:
-          reference: opencode
-      - name: opencode/minimax-m4
-        provider:
-          reference: opencode
       - name: opencode/step-5
         provider:
           reference: opencode
-      - name: opencode-anthropic/minimax-m3
-        provider:
-          reference: opencode-anthropic
       - name: opencode-anthropic/qwen3.7-plus
         provider:
           reference: opencode-anthropic
