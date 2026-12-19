@@ -25,17 +25,16 @@ updelay: 200
 downdelay: 200
 mtu: 9000
 ---
-# EthernetConfig takes no link alias or selector until Talos 1.15: https://github.com/siderolabs/talos/issues/13468
 apiVersion: v1alpha1
 kind: EthernetConfig
-name: eno4np0
+name: net0
 rings:
   rx: 8160
   tx: 8160
 ---
 apiVersion: v1alpha1
 kind: EthernetConfig
-name: eno5np1
+name: net1
 rings:
   rx: 8160
   tx: 8160
