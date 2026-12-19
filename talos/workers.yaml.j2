@@ -19,9 +19,11 @@ kind: KernelModuleConfig
 name: nvidia_uvm
 ---
 apiVersion: v1alpha1
-kind: SysctlConfig
-params:
-  net.core.bpf_jit_harden: "1"
+kind: UdevRulesConfig
+# until a dra-driver-nvidia-gpu release waits for the device nodes: https://github.com/kubernetes-sigs/dra-driver-nvidia-gpu/pull/1458
+rules:
+  - ACTION=="add", DEVPATH=="/bus/pci/drivers/nvidia", RUN+="/usr/local/bin/nvidia-modprobe -c 0 -c 1"
+  - ACTION=="add", DEVPATH=="/module/nvidia_uvm", SUBSYSTEM=="module", RUN+="/usr/local/bin/nvidia-modprobe -c 0 -u"
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
