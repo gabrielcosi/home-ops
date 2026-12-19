@@ -438,6 +438,7 @@ spec:
     vmsingle:
       spec:
         retentionPeriod: 90d
+        terminationGracePeriodSeconds: 60
         nodeSelector:
           node-role.kubernetes.io/control-plane: ''
         securityContext: *securityContext
