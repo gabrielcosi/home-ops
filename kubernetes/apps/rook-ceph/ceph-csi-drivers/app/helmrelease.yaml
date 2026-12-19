@@ -9,8 +9,8 @@ spec:
     spec:
       url: oci://registry.xcd.dev/x/ceph.github.io/ceph-csi-operator/ceph-csi-drivers
       ref:
-        tag: 1.1.1
-        digest: sha256:47c51467b8caf24ddf5a463963a024748d171271dbdbe61854065708c0b33d14
+        tag: 1.1.2
+        digest: sha256:b6d33a1713f842ebb679f358c47f788c38b2610f31e61d4d57357558bc3e8033
   interval: 1h
   values:
     operatorConfig:
