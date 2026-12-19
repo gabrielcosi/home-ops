@@ -2,7 +2,7 @@
 version: v1alpha1
 machine:
   ca:
-    crt: op://k8s/talos/MACHINE_CA_CRT
+    crt: {{ certs.os.crt }}
   features:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
@@ -11,14 +11,14 @@ machine:
     destinations:
       - endpoint: tcp://10.43.0.60:6050/
         format: json_lines
-  token: op://k8s/talos/MACHINE_TOKEN
+  token: {{ trustdinfo.token }}
 cluster:
   ca:
-    crt: op://k8s/talos/CLUSTER_CA_CRT
+    crt: {{ certs.k8s.crt }}
   clusterName: main
   controlPlane:
     endpoint: https://k8s.internal:6443
-  token: op://k8s/talos/CLUSTER_TOKEN
+  token: {{ secrets.bootstraptoken }}
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig
@@ -34,8 +34,8 @@ endpoint: https://discovery.talos.dev/
 ---
 apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
-clusterID: op://k8s/talos/CLUSTER_ID
-clusterSecret: op://k8s/talos/CLUSTER_SECRET
+clusterID: {{ cluster.id }}
+clusterSecret: {{ cluster.secret }}
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
