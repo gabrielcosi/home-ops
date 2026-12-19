@@ -741,11 +741,11 @@ spec:
         },
         {
           "type": "timeseries",
-          "title": "Rejected requests",
+          "title": "Failures by reason",
           "id": 15,
           "gridPos": {
             "h": 8,
-            "w": 8,
+            "w": 16,
             "x": 8,
             "y": 14
           },
@@ -756,60 +756,11 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (status, reason) (increase_pure(agentgateway_requests_total{status=~\"4..|5..\",reason!=\"Upstream\"}[$__interval]))",
-              "legendFormat": "{{status}} {{reason}}"
+              "expr": "label_replace(sum by (reason, status) (increase_pure(agentgateway_requests_total{client=~\"$client|unknown\",status!~\"2..\"}[$__interval])), \"status\", \"\", \"status\", \"unknown\")",
+              "legendFormat": "{{reason}} {{status}}"
             }
           ],
-          "description": "Rejected by agentgateway itself.",
-          "fieldConfig": {
-            "defaults": {
-              "unit": "short",
-              "min": 0,
-              "decimals": 0,
-              "custom": {
-                "drawStyle": "line",
-                "lineWidth": 1,
-                "fillOpacity": 10,
-                "showPoints": "never",
-                "spanNulls": false
-              }
-            },
-            "overrides": []
-          },
-          "interval": "30s",
-          "options": {
-            "legend": {
-              "displayMode": "list",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          }
-        },
-        {
-          "type": "timeseries",
-          "title": "Upstream errors",
-          "id": 16,
-          "gridPos": {
-            "h": 8,
-            "w": 8,
-            "x": 16,
-            "y": 14
-          },
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "sum by (status) (increase_pure(agentgateway_requests_total{client=~\"$client\",status=~\"4..|5..\",reason=\"Upstream\"}[$__interval]))",
-              "legendFormat": "{{status}}"
-            }
-          ],
+          "description": "Every request that did not end in a 2xx. Upstream = the model provider answered with an error; DownstreamDisconnect = the client gave up (timeout or cancel) before the response; the rest are rejected by agentgateway itself.",
           "fieldConfig": {
             "defaults": {
               "unit": "short",
