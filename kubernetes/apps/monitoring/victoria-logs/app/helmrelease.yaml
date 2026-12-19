@@ -115,7 +115,7 @@ spec:
             source: |
               . = merge(object!(parse_json!(.message)), {"node": get_env_var!("VECTOR_SELF_NODE_NAME")})
               service = string(."talos-service") ?? ""
-              if includes(["kernel", "dns-resolve-cache"], service) || (service == "machined" && contains(string(.msg) ?? "", "match with service \"dashboard\"")) {
+              if service == "kernel" || (service == "machined" && contains(string(.msg) ?? "", "match with service \"dashboard\"")) {
                 abort
               }
               if is_string(.msg) {

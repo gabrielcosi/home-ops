@@ -25,6 +25,7 @@ kind: ResolverConfig
 hostDNS:
   enabled: true
   forwardKubeDNSToHost: true
+  logLevel: info
   resolveMemberNames: true
 ---
 apiVersion: v1alpha1
@@ -174,3 +175,4 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+readinessCheck: true
