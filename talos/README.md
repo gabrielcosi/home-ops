@@ -30,7 +30,7 @@ Each layer passes through `minijinja-cli` (strict Jinja templating) and `op inje
 
 The directory of a node file is the single source of truth for the role of the node. The task chooses the role and networking patches from the `nodes/<role>/` directory that contains the node file.
 
-This repository holds no secrets. The 1Password document `talos-secrets` in the `k8s` vault holds the secrets bundle that `talosctl gen secrets` writes. The task passes it to the cluster and role templates as their context, and the templates read its values by key path, for example `{{ certs.os.crt }}`. The private registry credentials stay an `op://` reference that `op inject` resolves.
+This repository holds no secrets. The 1Password document `talos` in the `k8s` vault holds the secrets bundle that `talosctl gen secrets` writes. The task passes it to the cluster and role templates as their context, and the templates read its values by key path, for example `{{ certs.os.crt }}`. The private registry credentials stay an `op://` reference that `op inject` resolves.
 
 ## Schematics
 
