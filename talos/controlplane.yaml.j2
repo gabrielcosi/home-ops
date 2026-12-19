@@ -4,28 +4,42 @@ machine:
   ca:
     crt: {{ certs.os.crt }}
     key: {{ certs.os.key }}
-cluster:
-  ca:
-    crt: {{ certs.k8s.crt }}
-    key: {{ certs.k8s.key }}
-  aggregatorCA:
-    crt: {{ certs.k8saggregator.crt }}
-    key: {{ certs.k8saggregator.key }}
-  etcd:
-    advertisedSubnets:
-      - 192.168.42.0/24
-    ca:
-      crt: {{ certs.etcd.crt }}
-      key: {{ certs.etcd.key }}
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-  serviceAccount:
-    key: {{ certs.k8sserviceaccount.key }}
+---
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: !!binary {{ certs.etcd.crt }}
+  key: !!binary {{ certs.etcd.key }}
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 192.168.42.0/24
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   node-role.kubernetes.io/control-plane: ""
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+issuingCA:
+  cert: !!binary {{ certs.k8s.crt }}
+  key: !!binary {{ certs.k8s.key }}
+---
+apiVersion: v1alpha1
+kind: KubeAggregatorCAConfig
+issuingCA:
+  cert: !!binary {{ certs.k8saggregator.crt }}
+  key: !!binary {{ certs.k8saggregator.key }}
+---
+apiVersion: v1alpha1
+kind: KubeServiceAccountConfig
+issuer:
+  privateKey: !!binary {{ certs.k8sserviceaccount.key }}
+  issuerURL: https://k8s.internal:6443
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig

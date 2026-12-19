@@ -13,11 +13,6 @@ machine:
         format: json_lines
   token: {{ trustdinfo.token }}
 cluster:
-  ca:
-    crt: {{ certs.k8s.crt }}
-  clusterName: main
-  controlPlane:
-    endpoint: https://k8s.internal:6443
   token: {{ secrets.bootstraptoken }}
 ---
 apiVersion: v1alpha1
@@ -138,6 +133,11 @@ apiVersion: v1alpha1
 kind: RegistryAuthConfig
 name: registry.xcd.dev
 auth: op://k8s/shared/private_registry_auth
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: main
+endpoint: https://k8s.internal:6443
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig

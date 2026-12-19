@@ -43,6 +43,7 @@ The schematic embeds the node's `networking/<role>.yaml.j2` as early configurati
 ## Gotchas
 
 - `machine.ca` merges as one unit of certificate and key. A patch that supplies only `key` blanks `crt`. For this reason, `controlplane.yaml.j2` repeats the `crt` reference next to the key.
+- The secrets bundle holds certificates and keys as base64, the old v1alpha1 format, but the CA and service account documents take PEM. The YAML `!!binary` tag decodes the base64 when `talosctl` parses the patch.
 - If a template names a bundle key that does not exist, the `minijinja-cli` error prints the first 100 characters of the secret values near that line. Run `mise run //talos:validate`, which uses a generated bundle, before the first real render of a template change.
 
 ## Common tasks

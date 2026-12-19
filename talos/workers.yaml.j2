@@ -5,6 +5,11 @@ machine:
   type: worker
 ---
 apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+acceptedCAs:
+  - !!binary {{ certs.k8s.crt }}
+---
+apiVersion: v1alpha1
 kind: KernelModuleConfig
 name: nvidia
 ---
