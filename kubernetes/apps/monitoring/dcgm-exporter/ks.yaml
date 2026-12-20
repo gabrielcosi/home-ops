@@ -5,6 +5,8 @@ metadata:
   name: dcgm-exporter
 spec:
   dependsOn:
+    - name: nvidia-dra-driver
+      namespace: nvidia-system
     - name: gpu-operator
       namespace: nvidia-system
   interval: 1h

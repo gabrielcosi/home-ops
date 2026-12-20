@@ -4,6 +4,9 @@ kind: Kustomization
 metadata:
   name: gpu
 spec:
+  dependsOn:
+    - name: nvidia-dra-driver
+      namespace: nvidia-system
   interval: 1h
   path: ./kubernetes/apps/llmkube-system/gpu/app
   prune: true
