@@ -20,8 +20,8 @@ spec:
     operator:
       resources:
         requests:
-          cpu: 200m
-          memory: 100Mi
+          cpu: 10m
+          memory: 128Mi
         limits:
           cpu: null
           memory: 350Mi
@@ -30,6 +30,10 @@ spec:
         env:
           - name: WITH_WORKLOAD
             value: 'false'
+      resources:
+        requests:
+          cpu: 5m
+          memory: 16Mi
     driver:
       enabled: false
     toolkit:
@@ -37,6 +41,12 @@ spec:
       env:
         - name: NRI_MANAGEMENT_CDI_DEVICE_NAMESPACES
           value: monitoring
+      resources:
+        requests:
+          cpu: 5m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
     devicePlugin:
       enabled: false # the standalone nvidia-dra-driver allocates the GPUs until GPUCluster works on Talos: https://github.com/NVIDIA/gpu-operator/issues/3139
     dcgmExporter:
@@ -49,8 +59,8 @@ spec:
       master:
         resources:
           requests:
-            cpu: 100m
-            memory: 128Mi
+            cpu: 5m
+            memory: 32Mi
           limits:
             memory: 4Gi
       worker:
@@ -70,7 +80,7 @@ spec:
       gc:
         resources:
           requests:
-            cpu: 10m
-            memory: 128Mi
+            cpu: 5m
+            memory: 16Mi
           limits:
             memory: 1Gi
