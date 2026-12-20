@@ -127,7 +127,7 @@ cfg="$tmpdir/kubeconfig"
 mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
 kubectl --kubeconfig "$cfg" -n monitoring port-forward pod/vmalertmanager-victoria-metrics-cluster-0 19093:9093 >/dev/null 2>&1 &
 pf=$!
-trap 'kill $pf 2>/dev/null; rm -rf "$tmpdir"' EXIT
+trap 'rm -rf "$tmpdir"; kill $pf 2>/dev/null || true' EXIT
 base="http://127.0.0.1:19093/api/v2"
 for _ in $(seq 1 60); do curl -sf "$base/status" >/dev/null && break; sleep 0.5; done
 curl -sf "$base/status" >/dev/null || { echo "alertmanager port-forward failed (is vmalertmanager-victoria-metrics-cluster-0 running?)"; exit 1; }
