@@ -1,3 +1,13 @@
+[tasks.admin]
+description = "Run kubectl with admin credentials"
+usage = 'arg "[args]" var=#true help="Arguments for kubectl"'
+run = '''
+eval "args=(${usage_args:-})"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$tmpdir/kubeconfig"
+kubectl --kubeconfig "$tmpdir/kubeconfig" "${args[@]}"
+'''
+
 [tasks.apply-ks]
 description = "Apply local Flux Kustomization"
 usage = '''
@@ -6,7 +16,10 @@ arg "<ks>" help="Name of the Flux Kustomization"
 '''
 run = '''
 manifests="$(mise run //kubernetes:render-local-ks "$usage_ns" "$usage_ks")"
-printf '%s\n' "$manifests" | kubectl apply --server-side --force-conflicts --field-manager=kustomize-controller -f -
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+printf '%s\n' "$manifests" | kubectl --kubeconfig "$cfg" apply --server-side --force-conflicts --field-manager=kustomize-controller -f -
 '''
 
 [tasks.browse-pvc]
@@ -17,7 +30,10 @@ arg "<ns>" help="Namespace of the PVC"
 arg "<claim>" help="Name of the PVC"
 '''
 run = '''
-kubectl run -n "$usage_ns" "browse-pvc-$usage_claim" -it --rm --restart=Never \
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+kubectl --kubeconfig "$cfg" run -n "$usage_ns" "browse-pvc-$usage_claim" -it --rm --restart=Never \
     --image=mirror.gcr.io/alpine:latest \
     --overrides='{"spec":{"containers":[{"name":"browse-pvc-{{ usage.claim }}","image":"mirror.gcr.io/alpine:latest","stdin":true,"tty":true,"command":["/bin/sh"],"workingDir":"/mnt","volumeMounts":[{"mountPath":"/mnt","name":"data"}]}],"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"{{ usage.claim }}"}}]}}'
 '''
@@ -27,8 +43,11 @@ description = "Debug a node"
 interactive = true
 usage = 'arg "<node>" help="Name of the node"'
 run = '''
-trap 'kubectl delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector "spec.nodeName=$usage_node" --ignore-not-found --wait=false' EXIT
-kubectl debug "node/$usage_node" -n default -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+trap 'kubectl --kubeconfig "$cfg" delete pod -n default -l app.kubernetes.io/managed-by=kubectl-debug --field-selector "spec.nodeName=$usage_node" --ignore-not-found --wait=false || true; rm -rf "$tmpdir"' EXIT
+kubectl --kubeconfig "$cfg" debug "node/$usage_node" -n default -it --image=mirror.gcr.io/alpine:latest --profile=sysadmin
 '''
 
 [tasks.delete-ks]
@@ -39,7 +58,23 @@ arg "<ks>" help="Name of the Flux Kustomization"
 '''
 run = '''
 manifests="$(mise run //kubernetes:render-local-ks "$usage_ns" "$usage_ks")"
-printf '%s\n' "$manifests" | kubectl delete -f -
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+printf '%s\n' "$manifests" | kubectl --kubeconfig "$cfg" delete -f -
+'''
+
+[tasks.gen-kubeconfig]
+description = "Write a read-only kubeconfig"
+run = '''
+umask 077
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+kubectl --kubeconfig "$cfg" wait --for=create serviceaccount/reader -n kube-system --timeout=15m
+token="$(kubectl --kubeconfig "$cfg" create token reader -n kube-system --duration=8760h)"
+token="$token" yq -i '.users = [{"name": "reader", "user": {"token": strenv(token)}}] | .contexts[0].context.user = "reader"' "$cfg"
+mv -f "$cfg" "$KUBECONFIG"
 '''
 
 [tasks.maintenance]
@@ -87,9 +122,12 @@ run = '''
 re="$usage_re"
 who="$usage_who"
 node="${usage_node:-}"
-kubectl -n monitoring port-forward pod/vmalertmanager-victoria-metrics-cluster-0 19093:9093 >/dev/null 2>&1 &
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+kubectl --kubeconfig "$cfg" -n monitoring port-forward pod/vmalertmanager-victoria-metrics-cluster-0 19093:9093 >/dev/null 2>&1 &
 pf=$!
-trap 'kill $pf 2>/dev/null' EXIT
+trap 'kill $pf 2>/dev/null; rm -rf "$tmpdir"' EXIT
 base="http://127.0.0.1:19093/api/v2"
 for _ in $(seq 1 60); do curl -sf "$base/status" >/dev/null && break; sleep 0.5; done
 curl -sf "$base/status" >/dev/null || { echo "alertmanager port-forward failed (is vmalertmanager-victoria-metrics-cluster-0 running?)"; exit 1; }
@@ -130,8 +168,11 @@ esac
 [tasks.prune-pods]
 description = "Prune pods in Failed, Pending, or Succeeded state"
 run = '''
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
 for phase in Failed Pending Succeeded; do
-    kubectl delete pods -A --field-selector status.phase="$phase" --ignore-not-found=true
+    kubectl --kubeconfig "$cfg" delete pods -A --field-selector status.phase="$phase" --ignore-not-found=true
 done
 '''
 
@@ -143,8 +184,11 @@ arg "<resource>" help="Kind of resource to sync" {
 }
 '''
 run = '''
-kubectl get "$usage_resource" --no-headers -A | while read -r ns name _; do
-    kubectl -n "$ns" annotate --field-manager flux-client-side-apply --overwrite "$usage_resource" "$name" \
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+kubectl --kubeconfig "$cfg" get "$usage_resource" --no-headers -A | while read -r ns name _; do
+    kubectl --kubeconfig "$cfg" -n "$ns" annotate --field-manager flux-client-side-apply --overwrite "$usage_resource" "$name" \
         "force-sync=$(date +%s)" \
         "reconcile.fluxcd.io/requestedAt=$(date +%s)" \
         "reconcile.fluxcd.io/forceAt=$(date +%s)"
@@ -153,11 +197,18 @@ done
 
 [tasks.view-secret]
 description = "View a secret"
+interactive = true
 usage = '''
 arg "<ns>" help="Namespace of the secret"
 arg "<secret>" help="Name of the secret"
 '''
-run = 'kubectl view-secret -n "$usage_ns" "$usage_secret"'
+run = '''
+[[ -t 1 ]] || { echo "view-secret needs a terminal" >&2; exit 1; }
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+kubectl view-secret --kubeconfig "$cfg" -n "$usage_ns" "$usage_secret"
+'''
 
 [tasks.render-local-ks]
 description = "Render a local Flux Kustomization"

@@ -1,78 +1,75 @@
 # AGENTS.md
 
-Operational guide for coding agents working in this repository.
+Guide for coding agents in this repository.
 
-## Scope and stack
+## Scope
 
 Homelab infrastructure-as-code. Work from the repo root.
 
-- `kubernetes/` — Flux-managed cluster: `HelmRelease` with an inline `OCIRepository` chart, with reusable Kustomize Components.
-- `talos/` — Talos machine-config rendering (minijinja + `talosctl`).
-- `bootstrap/` — mise tasks that bring up a fresh cluster (secrets, CRDs, core apps).
-- `ansible/` + `docker/` — off-cluster nodes (VPS edge). `ansible` provisions them (`mise run //ansible:install|deploy <target>`); `docker/` holds their Compose stacks, deployed by doco-cd (compose-GitOps), not Flux.
+- `kubernetes/`: Flux-managed cluster, HelmReleases with inline `OCIRepository` charts and reusable Kustomize Components.
+- `talos/`: Talos machine config, rendered with minijinja and `talosctl`.
+- `bootstrap/`: mise tasks that bring up a fresh cluster.
+- `ansible/` + `docker/`: off-cluster nodes (VPS edge). `ansible` provisions them (`mise run //ansible:install|deploy <target>`); doco-cd deploys the `docker/` Compose stacks, not Flux.
 
 ## Tooling
 
-- mise tasks are the entrypoint, in monorepo mode: `ansible/`, `bootstrap/`, `kubernetes/`, and `talos/` each have a `mise.toml`, and `mise tasks --all` lists every task. Prefer tasks over their underlying commands. After the user approves a mutating op, answer the task confirmation with `mise --yes run //<dir>:<task> ...` rather than bypassing the task.
-- `flate` validates Kubernetes manifests — it renders the full Flux pipeline with bundled helm/kustomize/source SDKs (no `helm`/`kustomize`/`flux` binaries).
-- `talosctl` for Talos machine config, via `mise run //talos:<task>` (render/validate/apply); `op` (1Password CLI) for secret material.
-- Cluster reads use read-only `kubectl` (`get`/`describe`/`logs`).
-- Outline wiki via `outline-mcp` tools — for a `https://docs.xcd.dev/` link use `outline-mcp_fetch` (`resource: "document"`); search with `outline-mcp_list_documents`.
-- Self-hosted Forgejo (`git.xcd.dev`) via the `fjo` CLI, not WebFetch (auth-gated): for any `git.xcd.dev/<owner>/<repo>` link use e.g. `fjo pr view <n> -R <owner>/<repo>`, or pass the link itself. Read-only subcommands by default.
+- mise tasks are the entrypoint (`mise tasks --all`); prefer them over raw commands. After the user approves a mutating task, answer its prompt with `mise --yes run //<dir>:<task>`.
+- `flate` renders and validates the Flux tree; no `helm`/`kustomize`/`flux` binaries needed.
+- `op` (1Password CLI) holds secret material.
+- `kubectl` and `talosctl` default to read-only credentials. Privileged tasks fetch admin credentials from 1Password for each run; use `//talos:admin` or `//kubernetes:admin` for approved changes.
+- Commands that print configs or secrets, such as `get mc` or `get secret -o yaml`, run only when the user asks, in a separate Rex block (`rex run --wait -- …`).
+- If the read-only identity hits Forbidden on a new operator's resources, add its API group to the reader ClusterRole in the same change.
+- Outline wiki (`docs.xcd.dev`): use the `outline-mcp` tools.
+- Forgejo (`git.xcd.dev`): use the `fjo` CLI, read-only by default, not WebFetch.
 
-## Safety — read/validate-only by default
+## Safety
 
-Never run commands that change live infrastructure or cluster state. If recovery genuinely needs one, ask for explicit permission first in the same conversation.
+Never change live infrastructure or cluster state. If recovery needs it, ask for explicit permission first.
 
 Forbidden:
 
-- `//bootstrap:cluster` and its hidden stages
-- Live-mutating `//kubernetes` tasks: `apply-ks`, `delete-ks`, `sync`, `prune-pods`, `browse-pvc`, `debug-node`, `maintenance`
-- Mutating `//talos` tasks: `apply-node`, `reboot-node`, `reset-node`, `shutdown-node`, `upgrade-node`, `upgrade-k8s`
+- `//bootstrap:cluster` and its stages
+- `//kubernetes`: `admin`, `apply-ks`, `delete-ks`, `sync`, `prune-pods`, `browse-pvc`, `debug-node`, `maintenance`, `view-secret`
+- `//talos`: `admin`, `apply-node`, `reboot-node`, `reset-node`, `shutdown-node`, `upgrade-node`, `upgrade-k8s`
+- Credential tasks: `//kubernetes:gen-kubeconfig`, `//talos:gen-talosconfig`
 
-Allowed (non-mutating): `flate test|build|diff`, `mise run //kubernetes:view-secret`, `mise run //kubernetes:render-local-ks`, read-only `kubectl` diagnostics.
+Allowed: `flate test|build|diff`, `//kubernetes:render-local-ks`, `//talos:render-config`, `//talos:validate`, `//talos:apply-node <node> --dry-run`, read-only `kubectl`.
 
-## Validate changes — `flate`, from repo root
+## Validate with `flate`
 
-flate renders what Flux applies (Kustomizations + HelmReleases + `postBuild` substitutions + components + OCI/Helm/Git sources).
+- Whole tree: `flate test all --path ./kubernetes/apps`
+- Against main: `flate diff all --path ./kubernetes/apps --base main`
+- One namespace: `flate build all --path ./kubernetes/apps -n <ns>`
 
-- Whole tree (PASS/FAIL per object, non-zero exit on failure): `flate test all --path ./kubernetes/apps`
-- Change vs a baseline branch (git-to-git, not the live cluster): `flate diff all --path ./kubernetes/apps --base main`
-- Render one namespace, charts included: `flate build all --path ./kubernetes/apps -n <ns>`
-
-kritika reviews every PR, with `flate` installed to render its Flux changes; on Renovate's it follows `.agents/skills/renovate/SKILL.md` and its confidence score gates automerge through the `Kritika / Review` check. Its repository settings live in `.kritika.yaml`.
+kritika reviews every PR with `flate`; for Renovate PRs it follows `.agents/skills/renovate/SKILL.md` and gates automerge. Settings: `.kritika.yaml`.
 
 ## Conventions
 
 ### Files & YAML
 
-- 2-space indent (YAML, HCL, TOML); one resource type per file where practical; no trailing whitespace.
-- Filenames: no hyphens, at most 22 characters including the extension. Default to the lowercased kind, singular even when the file holds several objects (`externalsecret.yaml`, `trafficpolicy.yaml`).
-- Where the kind is unwieldy use a short token (`pool.yaml`, `l3.yaml`, `talos.yaml`); in a collection directory name by subject instead (`dashboards/dcgm.yaml`, `netpols/cidrgroup.yaml`). Keep related objects together rather than splitting one kind per file (`vmauth.yaml` holds its `VMUser`s).
-- Key order `apiVersion`, `kind`, `metadata`, `spec`. Explicit `namespace` on namespaced objects. Quote values YAML may coerce (bools, numbers, durations, IDs).
+- 2-space indent; one resource type per file where practical; no trailing whitespace.
+- Filenames: no hyphens, at most 22 characters, named after the lowercased singular kind (`externalsecret.yaml`), or a short token or subject where that reads better (`pool.yaml`, `dashboards/dcgm.yaml`). Keep related objects together.
+- Key order `apiVersion`, `kind`, `metadata`, `spec`. Explicit `namespace` on namespaced objects. Quote values YAML may coerce.
 
 ### Comments
 
-- No explanatory or justification comments in manifests, templates, HCL or task files. The reason goes in the commit body. Functional comments stay: `# renovate:` annotations and tool directives.
-- One exception: a workaround or interim choice that waits on upstream gets a one-line comment on the line it affects. The comment names what it waits for and links the issue, PR or release, e.g. `# single replica until https://github.com/<org>/<repo>/issues/<n>`. Remove the workaround and its comment when that lands.
-- In code, prefer self-explanatory names over comments. Comment only a non-obvious constraint (e.g. why a secret goes through stdin). No design history and no comments that restate the code.
-- Keep the user's existing comments.
+- No explanatory comments in manifests, templates, HCL or task files; the reason goes in the commit body. Keep `# renovate:` annotations and tool directives.
+- Exception: a workaround waiting on upstream gets a one-line comment linking the issue, e.g. `# single replica until <issue>`. Remove both when it lands.
+- In code, prefer clear names; comment only non-obvious constraints. Keep the user's existing comments.
 
 ### Flux
 
-- App shape: `kubernetes/apps/<group>/<app>` with a `ks.yaml` (Flux `Kustomization`) and an `app/` dir (`HelmRelease` + manifests). Apps use HelmReleases, not kustomize `helmCharts` inflation.
-- Reusable Kopiur/dragonfly/alert behaviour attaches via `components` at the `ks.yaml` layer, parameterized with `postBuild.substitute`.
+- App shape: `kubernetes/apps/<group>/<app>/ks.yaml` plus `app/` (HelmRelease + manifests). No kustomize `helmCharts`.
+- Shared behaviour attaches as `components` in `ks.yaml`, parameterized with `postBuild.substitute`.
 
 ### Secrets
 
-- Never commit plaintext secrets. Use `ExternalSecret` (`secretStoreRef` → the `onepassword-connect` `ClusterSecretStore`). `op://` paths live only in bootstrap/talos templates, not app manifests.
+- No plaintext secrets. Use `ExternalSecret` with the `onepassword-connect` `ClusterSecretStore`. `op://` paths only in bootstrap/talos templates.
 
-### Renovate & git hygiene
+### Renovate & git
 
-- Pin every version explicitly — chart tags (`HelmRelease` `spec.chart.spec.ref`), container image tags, tool/provider versions; no floating tags or ranges. Renovate proposes the bumps.
-- Small, low-risk changes go straight to `main`. Big or infra changes go through a Forgejo PR, merged in Forgejo, never by pushing to `main`.
-- Never push a branch or open a PR without the user's explicit approval for that PR.
-- Apply a `talos/` change to the nodes from its PR branch before the PR merges, so `main` only carries config that is live.
-- Committing is fine unprompted; **pushing is not**. Never `git push` (or force-push) without the user's explicit say-so in the same conversation — approval for one push does not carry to the next.
-- Preserve `# renovate:` annotations; don't bump chart/provider/image versions unless asked.
-- Keep edits scoped to the request; don't reformat unrelated files.
+- Pin every version (charts, images, tools); Renovate proposes bumps. Keep `# renovate:` annotations; don't bump unless asked.
+- Small, low-risk changes go to `main`; big or infra changes go through a Forgejo PR, merged in Forgejo.
+- Apply a `talos/` change to the nodes from its PR branch before merging.
+- Commit freely, but never push or open a PR without the user's explicit approval each time.
+- Keep edits scoped; don't reformat unrelated files.

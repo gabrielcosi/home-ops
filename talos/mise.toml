@@ -1,3 +1,13 @@
+[tasks.admin]
+description = "Run talosctl with admin credentials"
+usage = 'arg "[args]" var=#true help="Arguments for talosctl"'
+run = '''
+eval "args=(${usage_args:-})"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+talosctl --talosconfig "$tmpdir/talosconfig" "${args[@]}"
+'''
+
 [tasks.apply-node]
 description = "Apply Talos config to a node"
 extends = "node"
@@ -8,8 +18,23 @@ arg "[args]" var=#true help="Extra arguments for talosctl apply-config"
 confirm = { message = "Apply Talos config to {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-config="$(mise run //talos:render-config "$usage_node")"
-printf '%s\n' "$config" | talosctl -n "$usage_node" apply-config -f /dev/stdin "${args[@]}"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+secrets="$(mise run //talos:secrets)"
+mise run //talos:admin-talosconfig "$tmpdir/talosconfig" <<<"$secrets"
+if ! mise run //talos:render "$usage_node" <<<"$secrets" >"$tmpdir/config.yaml" 2>/dev/null; then
+    echo "render failed, run mise run //talos:render-config ${usage_node}" >&2
+    exit 1
+fi
+if output="$(talosctl --talosconfig "$tmpdir/talosconfig" -n "$usage_node" apply-config -f "$tmpdir/config.yaml" "${args[@]}" 2>&1)"; then
+    printf '%s\n' "$output" |
+        grep -E '^(WARNING:|Dry run summary:|Config diff:|No changes\.|Applied configuration|Staged configuration|The config is applied)' || true
+else
+    rc=$?
+    reason="$(printf '%s\n' "$output" |
+        grep -oE 'code = [A-Za-z]+|certificate required|connection refused|i/o timeout|no route to host' | sort -u | paste -sd ' ' - || true)"
+    echo "apply-config failed on ${usage_node}: ${reason:-unknown error}" >&2
+    exit "$rc"
+fi
 '''
 
 [tasks.download-image]
@@ -28,13 +53,15 @@ mise run //:log info "Downloaded Talos" version "$usage_version" schematic "$sch
 '''
 
 [tasks.gen-talosconfig]
-description = "Write a talosconfig from the Talos secrets bundle"
+description = "Write a read-only talosconfig"
 run = '''
-secrets="$(mise run //talos:secrets)"
-talosctl gen config main https://k8s.internal:6443 --with-secrets /dev/stdin \
-    --output-types talosconfig --output "$TALOSCONFIG" --force <<<"$secrets"
-basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl config endpoint
-basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl config node
+umask 077
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+controller="$(basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | head -n1)"
+talosctl --talosconfig "$tmpdir/talosconfig" -n "$controller" config new "$tmpdir/reader" --roles os:reader
+basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl --talosconfig "$tmpdir/reader" config node
+mv -f "$tmpdir/reader" "$TALOSCONFIG"
 '''
 
 [tasks.reboot-node]
@@ -42,28 +69,17 @@ description = "Reboot a node"
 extends = "node"
 usage = 'arg "<node>" help="Node to reboot"'
 confirm = { message = "Reboot node {{ usage.node }}?", default = "no" }
-run = 'talosctl -n "$usage_node" reboot -m powercycle'
+run = '''
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+talosctl --talosconfig "$tmpdir/talosconfig" -n "$usage_node" reboot -m powercycle
+'''
 
 [tasks.render-config]
-description = "Render Talos config for a node"
+description = "Render Talos config for a node with placeholder secrets"
 extends = "node"
 usage = 'arg "<node>" help="Node to render the config for"'
-run = '''
-schematic="$(mise run //talos:schematic-id "$usage_node")"
-secrets="$(mise run //talos:secrets)"
-role="controlplane"
-if [[ -f "nodes/workers/${usage_node}.yaml.j2" ]]; then
-    role="workers"
-fi
-cluster="$(mise run //:template cluster.yaml.j2 - -D "schematic=${schematic}" <<<"$secrets")"
-role_patch="$(mise run //:template "${role}.yaml.j2" - <<<"$secrets")"
-network_patch="$(mise run //:template "networking/${role}.yaml.j2")"
-node_patch="$(mise run //:template "nodes/${role}/${usage_node}.yaml.j2")"
-talosctl machineconfig patch <(printf '%s\n' "$cluster") \
-    -p @<(printf '%s\n' "$role_patch") \
-    -p @<(printf '%s\n' "$network_patch") \
-    -p @<(printf '%s\n' "$node_patch")
-'''
+run = 'mise run //talos:render "$usage_node" --placeholder'
 
 [tasks.reset-node]
 description = "Reset a node"
@@ -75,7 +91,9 @@ arg "[args]" var=#true help="Extra arguments for talosctl reset"
 confirm = { message = "Reset node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-talosctl -n "$usage_node" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --graceful=false "${args[@]}"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+talosctl --talosconfig "$tmpdir/talosconfig" -n "$usage_node" reset --system-labels-to-wipe STATE --system-labels-to-wipe EPHEMERAL --graceful=false "${args[@]}"
 '''
 
 [tasks.shutdown-node]
@@ -88,7 +106,9 @@ arg "[args]" var=#true help="Extra arguments for talosctl shutdown"
 confirm = { message = "Shutdown node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
-talosctl -n "$usage_node" shutdown --force "${args[@]}"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+talosctl --talosconfig "$tmpdir/talosconfig" -n "$usage_node" shutdown --force "${args[@]}"
 '''
 
 [tasks.upgrade-k8s]
@@ -96,8 +116,10 @@ description = "Upgrade Kubernetes version on the cluster"
 usage = 'arg "<version>" help="Kubernetes version"'
 confirm = { message = "Upgrade Kubernetes to {{ usage.version }}?", default = "no" }
 run = '''
-controller="$(talosctl config info -o yaml | yq -r -e '.endpoints[0]')"
-talosctl -n "$controller" upgrade-k8s --to "$usage_version"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+controller="$(basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | head -n1)"
+talosctl --talosconfig "$tmpdir/talosconfig" -n "$controller" upgrade-k8s --to "$usage_version"
 '''
 
 [tasks.upgrade-node]
@@ -111,7 +133,9 @@ confirm = { message = "Upgrade node {{ usage.node }}?", default = "no" }
 run = '''
 eval "args=(${usage_args:-})"
 image="$(mise run //talos:render-config "$usage_node" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image')"
-talosctl -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m "${args[@]}"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+talosctl --talosconfig "$tmpdir/talosconfig" -n "$usage_node" upgrade -i "$image" -m powercycle --timeout=10m "${args[@]}"
 '''
 
 [tasks.validate]
@@ -129,6 +153,27 @@ for node in nodes/*/*.yaml.j2; do
 done
 '''
 
+[tasks.admin-kubeconfig]
+hide = true
+usage = 'arg "<path>"'
+run = '''
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+mise run //talos:admin-talosconfig "$tmpdir/talosconfig"
+controller="$(basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | head -n1)"
+talosctl --talosconfig "$tmpdir/talosconfig" -n "$controller" kubeconfig --force --force-context-name main "$usage_path" >/dev/null
+'''
+
+[tasks.admin-talosconfig]
+hide = true
+usage = 'arg "<path>"'
+run = '''
+umask 077
+talosctl gen config main https://k8s.internal:6443 --with-secrets /dev/stdin \
+    --output-types talosconfig --output "$usage_path" --force >/dev/null 2>&1
+basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl --talosconfig "$usage_path" config endpoint
+basename -s .yaml.j2 nodes/controlplane/*.yaml.j2 | xargs talosctl --talosconfig "$usage_path" config node
+'''
+
 [tasks.config-early]
 hide = true
 usage = 'arg "[node]"'
@@ -137,8 +182,37 @@ role="controlplane"
 if [[ -f "nodes/workers/${usage_node:-}.yaml.j2" ]]; then
     role="workers"
 fi
-config="$(mise run //:template "networking/${role}.yaml.j2")"
+config="$(minijinja-cli "networking/${role}.yaml.j2")"
 printf '%s\n' "$config" | zstd --compress --ultra -22 | base64 | tr -d '\n'
+'''
+
+[tasks.render]
+hide = true
+usage = '''
+arg "<node>"
+flag "--placeholder"
+'''
+run = '''
+if [[ "${usage_placeholder:-false}" == "true" ]]; then
+    secrets="$(talosctl gen secrets -o -)"
+    template=(minijinja-cli)
+else
+    secrets="$(cat)"
+    template=(mise run //:template)
+fi
+schematic="$(mise run //talos:schematic-id "$usage_node")"
+role="controlplane"
+if [[ -f "nodes/workers/${usage_node}.yaml.j2" ]]; then
+    role="workers"
+fi
+cluster="$("${template[@]}" cluster.yaml.j2 - -D "schematic=${schematic}" <<<"$secrets")"
+role_patch="$("${template[@]}" "${role}.yaml.j2" - <<<"$secrets")"
+network_patch="$("${template[@]}" "networking/${role}.yaml.j2")"
+node_patch="$("${template[@]}" "nodes/${role}/${usage_node}.yaml.j2")"
+talosctl machineconfig patch <(printf '%s\n' "$cluster") \
+    -p @<(printf '%s\n' "$role_patch") \
+    -p @<(printf '%s\n' "$network_patch") \
+    -p @<(printf '%s\n' "$node_patch")
 '''
 
 [tasks.schematic-id]
@@ -148,7 +222,7 @@ run = '''
 file="schematics/${usage_node:-}.yaml.j2"
 [[ -f "$file" ]] || file="schematic.yaml.j2"
 config_early="$(mise run //talos:config-early "${usage_node:-}")"
-schematic="$(mise run //:template "$file" -D "config_early=${config_early}")"
+schematic="$(minijinja-cli "$file" -D "config_early=${config_early}")"
 printf '%s\n' "$schematic" | curl -fsSX POST --data-binary @- "https://factory.talos.dev/schematics" | jq -er '.id'
 '''
 

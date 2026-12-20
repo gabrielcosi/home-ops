@@ -17,7 +17,7 @@ This directory holds the [Talos Linux](https://www.talos.dev) machine configurat
 
 ## Rendering
 
-`mise run //talos:render-config <node>` builds the final machine configuration in four layers:
+The hidden `//talos:render` task builds the final machine configuration in four layers:
 
 ```
 talosctl machineconfig patch <(cluster.yaml.j2) \
@@ -26,7 +26,7 @@ talosctl machineconfig patch <(cluster.yaml.j2) \
     -p @<(nodes/<role>/<node>.yaml.j2)
 ```
 
-Each layer passes through `minijinja-cli` (strict Jinja templating) and `op inject` before `talosctl` merges the layers. `talosctl` merges each later patch into the earlier layers with a strategic merge. It deep-merges documents that have the same kind and name, and it appends new documents.
+Each layer passes through `minijinja-cli` (strict Jinja templating) and, for a real render, `op inject` before `talosctl` merges the layers. `render-config` uses a generated placeholder bundle and leaves `op://` references as they are. `talosctl` merges each later patch into the earlier layers with a strategic merge. It deep-merges documents that have the same kind and name, and it appends new documents.
 
 The directory of a node file is the single source of truth for the role of the node. The task chooses the role and networking patches from the `nodes/<role>/` directory that contains the node file.
 
@@ -49,19 +49,13 @@ The schematic embeds the node's `networking/<role>.yaml.j2` as early configurati
 ## Common tasks
 
 ```sh
-mise run //talos:render-config <node>        # render a node's full machine config to stdout
-mise run //talos:apply-node <node>           # render and apply (talosctl apply-config)
+mise run //talos:render-config <node>        # render a node's machine config with placeholder secrets
+mise run //talos:apply-node <node>           # render and apply; with --dry-run, print only the verdict
 mise run //talos:upgrade-node <node>         # upgrade Talos using the node's schematic image
 mise run //talos:upgrade-k8s <version>       # upgrade Kubernetes across the cluster
 mise run //talos:validate                    # validate every node's config with a generated secrets bundle
 mise run //talos:download-image <version>    # fetch a metal ISO from the Image Factory
-mise run //talos:gen-talosconfig             # write a talosconfig from the secrets bundle
+mise run //talos:gen-talosconfig             # write an os:reader talosconfig
 ```
 
-A control plane node's rendered configuration contains the whole bundle, so it can rebuild the document:
-
-```sh
-mise run //talos:render-config <node> | talosctl gen secrets --from-controlplane-config /dev/stdin -o -
-```
-
-After a refactor of these templates, compare the rendered output of every node before and after. Then make sure that `render-config <node> | talosctl -n <node> apply-config -f /dev/stdin --dry-run` reports "No changes." on every node.
+After a refactor of these templates, compare the `render-config` output of every node before and after. The placeholder secrets differ between runs, so only the other lines matter. Then make sure that `mise run //talos:apply-node <node> --dry-run` reports "No changes." on every node.

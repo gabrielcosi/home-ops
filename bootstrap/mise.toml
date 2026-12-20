@@ -2,6 +2,7 @@
 description = "Bootstrap a Talos & Kubernetes cluster end-to-end (rebuild)"
 confirm = { message = "Bootstrap a FRESH cluster? Applies Talos config to ALL nodes, bootstraps etcd, then deploys core apps. For the bare-metal rebuild only.", default = "no" }
 run = [
+  { task = ":talosconfig" },
   { task = ":nodes" },
   { task = ":k8s" },
   { task = ":kubeconfig", args = [
@@ -9,15 +10,23 @@ run = [
   ] },
   { task = ":base" },
   { task = ":apps" },
-  { task = ":kubeconfig" },
+  { task = ":readonly" },
 ]
+
+[tasks.talosconfig]
+hide = true
+run = '''
+mise run //:log info "Writing admin talosconfig..." stage "$MISE_TASK_NAME"
+if ! mise run //talos:secrets | mise run //talos:admin-talosconfig "$TALOSCONFIG"; then
+    mise run //:log fatal "Failed to write talosconfig" stage "$MISE_TASK_NAME"
+fi
+'''
 
 [tasks.nodes]
 hide = true
 run = '''
 mise run //:log info "Applying Talos node configuration..." stage "$MISE_TASK_NAME"
-nodes="$(talosctl config info -o yaml | yq -r -e '.nodes | join (" ")')"
-for n in $nodes; do
+for n in $(basename -s .yaml.j2 ../talos/nodes/*/*.yaml.j2); do
     if ! op=$(mise --yes run //talos:apply-node "$n" --insecure 2>&1); then
         if [[ "$op" == *"certificate required"* ]]; then
             mise run //:log info "Talos already configured, skipping" stage "$MISE_TASK_NAME" node "$n"
@@ -52,6 +61,15 @@ if [[ "$usage_lb" != "cilium" ]]; then
     if ! kubectl config set-cluster main --server "https://${controller}:6443"; then
         mise run //:log fatal "Failed to set kubectl cluster server address" stage "$MISE_TASK_NAME"
     fi
+fi
+'''
+
+[tasks.readonly]
+hide = true
+run = '''
+mise run //:log info "Replacing admin credentials with read-only ones..." stage "$MISE_TASK_NAME"
+if ! mise run //kubernetes:gen-kubeconfig || ! mise run //talos:gen-talosconfig; then
+    mise run //:log fatal "Admin credentials are still on disk. Once Flux is healthy, run mise run //kubernetes:gen-kubeconfig and mise run //talos:gen-talosconfig" stage "$MISE_TASK_NAME"
 fi
 '''
 

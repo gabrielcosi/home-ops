@@ -1,0 +1,111 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reader
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: reader-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: reader
+    namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: reader
+rules:
+  - apiGroups:
+      - ''
+    resources:
+      - componentstatuses
+      - nodes
+      - persistentvolumes
+      - podtemplates
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - acme.cert-manager.io
+      - admissionregistration.k8s.io
+      - apiextensions.k8s.io
+      - apiregistration.k8s.io
+      - barmancloud.cnpg.io
+      - ceph.rook.io
+      - cert-manager.io
+      - cilium.io
+      - coordination.k8s.io
+      - csi.ceph.io
+      - dragonflydb.io
+      - eventing.keda.sh
+      - external-secrets.io
+      - externaldns.k8s.io
+      - federation.llmkube.dev
+      - fluxcd.controlplane.io
+      - gateway.envoyproxy.io
+      - gateway.networking.k8s.io
+      - gateway.networking.x-k8s.io
+      - generators.external-secrets.io
+      - grafana.integreatly.org
+      - groupsnapshot.storage.k8s.io
+      - helm.toolkit.fluxcd.io
+      - http.keda.sh
+      - inference.llmkube.dev
+      - k8s.cni.cncf.io
+      - keda.sh
+      - kopiur.home-operations.com
+      - kustomize.toolkit.fluxcd.io
+      - miroir.home-operations.com
+      - monitoring.coreos.com
+      - monitoring.giantswarm.io
+      - nfd.k8s-sigs.io
+      - node.k8s.io
+      - notification.toolkit.fluxcd.io
+      - nvidia.com
+      - objectbucket.io
+      - observability.giantswarm.io
+      - onepassword.com
+      - operator.victoriametrics.com
+      - pocketid.internal
+      - postgresql.cnpg.io
+      - rbac.authorization.k8s.io
+      - renovate-operator.mogenius.com
+      - resource.k8s.io
+      - resource.nvidia.com
+      - scheduling.k8s.io
+      - snapshot.storage.k8s.io
+      - source.extensions.fluxcd.io
+      - source.toolkit.fluxcd.io
+      - storage.k8s.io
+      - tailscale.com
+      - talos.dev
+      - toolhive.stacklok.dev
+      - tuppr.home-operations.com
+    resources:
+      - '*'
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: reader
+subjects:
+  - kind: ServiceAccount
+    name: reader
+    namespace: kube-system
