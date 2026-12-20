@@ -30,7 +30,7 @@ spec:
           gateway:
             image:
               repository: ghcr.io/gabrielcosi/containers/hermes-agent
-              tag: v1.0.7@sha256:efd09246cd61809cbd5bad2153b2d03d3e97ef28025f733cccbbe2a6cc4aac63
+              tag: v1.0.8@sha256:36369e9e0a342d5aa0d85ba8c36ec1713875bcbf618e4086c9a10b6fb5ea1524
             args:
               - gateway
               - run
