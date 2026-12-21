@@ -88,7 +88,6 @@ spec:
       nvapi:
         type: hostPath
         hostPath: /usr/local/lib/libnvidia-api.so.1
-        hostPathType: File
         globalMounts:
           - path: /usr/local/lib/libnvidia-api.so.1
             readOnly: true
