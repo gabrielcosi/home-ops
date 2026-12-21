@@ -109,6 +109,28 @@
     },
     "llmkube": {
       "models": {
+        "clairic-flash": {
+          "rates": {
+            "input": "0.5",
+            "output": "0"
+          },
+          "limits": {
+            "context": 16000
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image",
+              "pdf"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "toolCall": false
+          }
+        },
         "cohere-transcribe-2": {
           "rates": {
             "perAudioMinute": "0.0045"
@@ -119,6 +141,28 @@
           "modalities": {
             "input": [
               "audio"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "toolCall": false
+          }
+        },
+        "d3-flash": {
+          "rates": {
+            "input": "0.5",
+            "output": "0"
+          },
+          "limits": {
+            "context": 32768
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image",
+              "video"
             ],
             "output": [
               "text"
@@ -766,50 +810,6 @@
     },
     "typesafe": {
       "models": {
-        "clairic-flash": {
-          "rates": {
-            "input": "0.5",
-            "output": "0"
-          },
-          "limits": {
-            "context": 16000
-          },
-          "modalities": {
-            "input": [
-              "text",
-              "image",
-              "pdf"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": false
-          }
-        },
-        "d3-flash": {
-          "rates": {
-            "input": "0.5",
-            "output": "0"
-          },
-          "limits": {
-            "context": 32768
-          },
-          "modalities": {
-            "input": [
-              "text",
-              "image",
-              "video"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": false
-          }
-        },
         "jev-1.14": {
           "rates": {
             "input": "0.042",

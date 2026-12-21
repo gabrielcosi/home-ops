@@ -36,8 +36,12 @@ agentgateway:
         defaults:
           transformation:
             model: llmRequest.model.stripPrefix("llmkube/")
-      - name: llmkube-typesafe
-        provider: typesafe
+      - name: llmkube-systemone
+        provider:
+          custom:
+            providerOverride: llmkube
+            formats:
+              - type: systemOne
         params:
           baseUrl: http://models-router-proxy.llmkube-system.svc.cluster.local:8080/v1
           apiKey: llmkube-local
@@ -126,13 +130,13 @@ agentgateway:
           reference: anthropic
       - name: llmkube/clairic-flash
         provider:
-          reference: llmkube-typesafe
+          reference: llmkube-systemone
       - name: llmkube/cohere-transcribe-2
         provider:
           reference: llmkube-stt
       - name: llmkube/d3-flash
         provider:
-          reference: llmkube-typesafe
+          reference: llmkube-systemone
       - name: llmkube/embeddinggemma-2
         provider:
           reference: llmkube
