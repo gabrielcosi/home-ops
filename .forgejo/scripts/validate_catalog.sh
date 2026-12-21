@@ -43,7 +43,7 @@ decision="$(echo "${served}" | sed -n 's#^opencode-systemone/##p' | jq -Rsc 'spl
 
 # One mistyped value makes agentgateway reject the whole config.
 bad_field="$(jq -r --argjson decision "${decision}" '
-  def num: type == "string" and (tonumber? // 0) > 0;
+  def num: type == "string" and test("^[0-9]+(\\.[0-9]{1,6})?$") and (tonumber? // 0) > 0;
   def int: type == "number" and . > 0 and . == floor;
   def rate_errors($at; $decision):
     (if type != "object" then "\($at) (not an object)" else

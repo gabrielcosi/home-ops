@@ -42,26 +42,27 @@ def provider_of($id; $was):
     else $was end;
 
 # Go bills a cache write per lifetime: the shortest is the default rate, and agentgateway prices only 1h and 12h on top.
-def minutes: capture("^(?<n>[0-9]+)(?<u>[mh])$") | (.n | tonumber) * (if .u == "h" then 60 else 1 end);
+def minutes: (capture("^(?<n>[0-9]+)(?<u>[mhd])$") | (.n | tonumber) * ({m: 1, h: 60, d: 1440}[.u])) // infinite;
 def cache_rates($cache):
   (if ($cache.read // 0) > 0 then {cacheRead: ($cache.read | tostring)} else {} end)
   + if ($cache.write | type) == "object" then
-      ($cache.write | to_entries | sort_by(.key | minutes)) as $w
-      | {cacheWrite: ($w[0].value | tostring)}
+      ($cache.write | to_entries | map(select((.value // 0) > 0)) | sort_by(.key | minutes)) as $w
+      | if $w == [] then {} else {cacheWrite: ($w[0].value | tostring)} end
         + ($w[1:] | map(select(.key | IN("1h", "12h")) | {key, value: (.value | tostring)}) | from_entries
           | if . == {} then {} else {cacheWriteDetails: .} end)
     elif ($cache.write // 0) > 0 then {cacheWrite: ($cache.write | tostring)}
     else {} end;
 
-# Prices come from Go's own list, the account that bills them; a context override becomes a tier.
+# Prices come from Go's own list, the account that bills them. agentgateway applies only the highest
+# matching tier, so each tier carries every side's override in force at its threshold.
 def pricing($id):
   $go[$id].cost as $c
   | ([$c.input.overrides[]?, $c.output.overrides[]? | .when.context.gt] | unique) as $over
   | {rates: ({input: ($c.input.price | tostring), output: ($c.output.price | tostring)} + cache_rates($c.input.cache))}
     + if $over == [] then {} else
         {tiers: [$over[] as $gt
-          | first($c.input.overrides[]? | select(.when.context.gt == $gt)) as $in
-          | first($c.output.overrides[]? | select(.when.context.gt == $gt)) as $out
+          | ([$c.input.overrides[]? | select(.when.context.gt <= $gt)] | sort_by(.when.context.gt) | last) as $in
+          | ([$c.output.overrides[]? | select(.when.context.gt <= $gt)] | sort_by(.when.context.gt) | last) as $out
           | {contextOver: $gt, rates: (
               (if $in then {input: ($in.price | tostring)} + cache_rates($in.cache) else {} end)
               + if $out then {output: ($out.price | tostring)} else {} end)}]}
