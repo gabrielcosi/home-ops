@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: ghcr.io/ilya-zlobintsev/lact
-              tag: v0.10.1@sha256:17914ebfff537b9600ffcc5a4a0059b334d6a1629ec3ac750508f6e22a6cef87
+              tag: v0.10.2@sha256:15cdd411266a16d967cec7a00b07471c844868acaf01e567f4aa28276874021a
             command:
               - lact
               - daemon
