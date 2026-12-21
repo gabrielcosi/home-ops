@@ -52,8 +52,8 @@ def row($provider; $id):
     else
       {provider: $provider, base_model: $id,
        rates: ({input: ($m.cost.input | tostring), output: ($m.cost.output | tostring)}
-         + if $m.cost.cache_read == null then {} else {cacheRead: ($m.cost.cache_read | tostring)} end
-         + if $m.cost.cache_write == null then {} else {cacheWrite: ($m.cost.cache_write | tostring)} end),
+         + if ($m.cost.cache_read // 0) > 0 then {cacheRead: ($m.cost.cache_read | tostring)} else {} end
+         + if ($m.cost.cache_write // 0) > 0 then {cacheWrite: ($m.cost.cache_write | tostring)} else {} end),
        limits: {context: $m.limit.context, output: $m.limit.output},
        modalities: {
          input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
@@ -105,7 +105,7 @@ def gone($id; $was):
         elif $was != "opencode-systemone" and status($p; $was) != 200 and status($p; other($was)) != 200 then
           {key: $key, action: "keep", needs_you: "`\($key)` answers on neither API (chat \($p.chat), messages \($p.messages))"}
         elif $row == null then {key: $key, action: "keep", needs_you: "`\($key)` is served but missing from models.dev"}
-        elif ($row | complete | not) then {key: $key, action: "keep", needs_you: "`\($key)` has an incomplete rate card on models.dev"}
+        elif ($row | complete | not) then {key: $key, action: "keep"}
         else {key: $key, action: "keep", new_key: "\($to)/\($id)", row: $row} end],
     candidates: [], skipped: []
   }
