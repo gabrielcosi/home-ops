@@ -32,7 +32,7 @@ spec:
           app:
             image:
               repository: registry.xcd.dev/gabrielcosi/warden
-              tag: 0.1.24@sha256:d5307c92ecf12a46d0ca1c18568f72accab07a6fee42082bcc8d6a98a209b867
+              tag: 0.1.25@sha256:4db7eb01e8fb720cb31cb357b5be4603cfe03055d21838d726f172a6899ea9d5
             args:
               - --config
               - /etc/gate/config.yml
