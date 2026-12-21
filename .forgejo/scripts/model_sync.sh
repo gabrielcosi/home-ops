@@ -5,6 +5,7 @@ set -euo pipefail
 
 config=kubernetes/apps/ai/agentgateway/app/config
 base=https://opencode.ai/zen/go/v1
+systemone_base=https://opencode.ai/inference/go/systemone/v1
 plan=/tmp/model-sync-plan.json
 decisions=/tmp/model-sync-decisions.json
 summary="${SUMMARY_FILE:-/tmp/model-sync.md}"
@@ -15,11 +16,13 @@ trap 'rm -rf "${work}"' EXIT
 read -r -d '' PLAN_JQ <<'JQ' || true
 $catalog[0] as $catalog | $go[0] as $go | $dev[0] as $dev | $sheet[0] as $sheet | $pinned[0] as $pinned |
 
-def probe($id): first($probes[] | select(.id == $id)) // {chat: 0, messages: 0, chat_error: "", messages_error: ""};
+def probe($id): first($probes[] | select(.id == $id)) // {chat: 0, messages: 0, systemone: 0, chat_error: "", messages_error: ""};
 
-def status($p; $provider): if $provider == "opencode" then $p.chat else $p.messages end;
+def status($p; $provider):
+  if $provider == "opencode" then $p.chat elif $provider == "opencode-anthropic" then $p.messages else $p.systemone end;
 
-def other($provider): if $provider == "opencode" then "opencode-anthropic" else "opencode" end;
+def other($provider):
+  if $provider == "opencode" then "opencode-anthropic" elif $provider == "opencode-anthropic" then "opencode" else $provider end;
 
 # A shape counts as not served only on a definitive rejection, never on a
 # timeout, quota, outage or request validation error.
@@ -30,7 +33,8 @@ def rejected($status; $error):
 # the carried provider, or null for a new model.
 def provider_of($id; $was):
   probe($id) as $p | $dev[$id] as $m
-  | if ($m.provider.npm // "") == "@ai-sdk/openai" then $was
+  | if $m.decision then "opencode-systemone"
+    elif ($m.provider.npm // "") == "@ai-sdk/openai" then $was
     elif $p.chat == 200 and $p.messages == 200 then
       if $m == null then $was elif $m.provider.npm == "@ai-sdk/anthropic" then "opencode-anthropic" else "opencode" end
     elif $p.chat == 200 and rejected($p.messages; $p.messages_error) then "opencode"
@@ -39,20 +43,33 @@ def provider_of($id; $was):
 
 def row($provider; $id):
   $dev[$id] as $m
-  | {provider: $provider, base_model: $id,
-     rates: ({input: ($m.cost.input | tostring), output: ($m.cost.output | tostring)}
-       + if $m.cost.cache_read == null then {} else {cacheRead: ($m.cost.cache_read | tostring)} end
-       + if $m.cost.cache_write == null then {} else {cacheWrite: ($m.cost.cache_write | tostring)} end),
-     limits: {context: $m.limit.context, output: $m.limit.output},
-     modalities: {
-       input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
-       output: ["text"]},
-     capabilities: {toolCall: ($m.tool_call == true), reasoning: ($m.reasoning == true)}};
+  | if $m.decision then
+      {provider: $provider, base_model: $id,
+       rates: {input: ($m.cost.input | tostring), output: ($m.cost.output | tostring)},
+       limits: {context: $m.limit.context},
+       modalities: {input: $m.modalities.input, output: ["text"]},
+       capabilities: {toolCall: false}}
+    else
+      {provider: $provider, base_model: $id,
+       rates: ({input: ($m.cost.input | tostring), output: ($m.cost.output | tostring)}
+         + if $m.cost.cache_read == null then {} else {cacheRead: ($m.cost.cache_read | tostring)} end
+         + if $m.cost.cache_write == null then {} else {cacheWrite: ($m.cost.cache_write | tostring)} end),
+       limits: {context: $m.limit.context, output: $m.limit.output},
+       modalities: {
+         input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
+         output: ["text"]},
+       capabilities: {toolCall: ($m.tool_call == true), reasoning: ($m.reasoning == true)}}
+    end;
 
+# Decision models bill input only and publish no output limit.
 def complete:
-  (.limits.context // 0) > 0 and (.limits.output // 0) > 0
-  and ([.rates.input, .rates.output] | all(. != null and (tonumber? // 0) > 0))
-  and ([.rates | to_entries[] | select(.key | startswith("cache")) | .value | tonumber? // 0] | all(. > 0));
+  if .provider == "opencode-systemone" then
+    (.limits.context // 0) > 0 and (.rates.input | tonumber? // 0) > 0 and .rates.output == "0"
+  else
+    (.limits.context // 0) > 0 and (.limits.output // 0) > 0
+    and ([.rates.input, .rates.output] | all(. != null and (tonumber? // 0) > 0))
+    and ([.rates | to_entries[] | select(.key | startswith("cache")) | .value | tonumber? // 0] | all(. > 0))
+  end;
 
 def suffix_rule($id):
   if $id | test("(^|-)(preview|exp|experimental|alpha|beta)(-|$)") then "unreleased"
@@ -72,7 +89,7 @@ def gone($id; $was):
   elif $dev[$id].status == "deprecated" then "deprecated"
   else null end;
 
-($sheet | to_entries | map(select(.value.provider | IN("opencode", "opencode-anthropic")))) as $carried
+($sheet | to_entries | map(select(.value.provider | IN("opencode", "opencode-anthropic", "opencode-systemone")))) as $carried
 | ($carried | map(.value.base_model)) as $carried_ids
 | {
     carried: [$carried[] | .key as $key | .value.base_model as $id | .value.provider as $was
@@ -83,7 +100,9 @@ def gone($id; $was):
       | if $gone and $pin == null then {key: $key, action: "remove", reason: $gone}
         elif $gone then {key: $key, action: "keep", needs_you: "`\($key)` is \($gone) but clients.yaml names it"}
         elif $to != $was and $pin != null then {key: $key, action: "keep", needs_you: "`\($key)` answers as \($to) but clients.yaml names it"}
-        elif status($p; $was) != 200 and status($p; other($was)) != 200 then
+        elif $was == "opencode-systemone" and rejected($p.systemone; $p.systemone_error // "") then
+          {key: $key, action: "keep", needs_you: "`\($key)` is rejected on System One (\($p.systemone))"}
+        elif $was != "opencode-systemone" and status($p; $was) != 200 and status($p; other($was)) != 200 then
           {key: $key, action: "keep", needs_you: "`\($key)` answers on neither API (chat \($p.chat), messages \($p.messages))"}
         elif $row == null then {key: $key, action: "keep", needs_you: "`\($key)` is served but missing from models.dev"}
         elif ($row | complete | not) then {key: $key, action: "keep", needs_you: "`\($key)` has an incomplete rate card on models.dev"}
@@ -97,7 +116,8 @@ def gone($id; $was):
           elif $m.status == "deprecated" then "deprecated"
           elif ($m.family // "") == "" then "anonymous"
           elif ($m.provider.npm // "") == "@ai-sdk/openai" then "responses only"
-          elif $m.modalities.output != ["text"] then "not chat"
+          elif ($m.decision | not) and $m.modalities.output != ["text"] then "not chat"
+          elif $m.decision and probe($id).systemone != 200 then "no 200"
           elif $to == null then (probe($id) | if .chat == 200 or .messages == 200 then "unclear shape" else "no 200" end)
           elif row($to; $id) | complete | not then "no rate card"
           else null end) as $skip
@@ -129,10 +149,10 @@ JQ
 read -r -d '' BODY_JQ <<'JQ' || true
 $old[0] as $old | $new[0] as $new | $plan[0] as $plan | $decisions[0] as $decisions |
 
-def ours: to_entries | map(select(.value.provider | IN("opencode", "opencode-anthropic")) | {key: .value.base_model, value})
+def ours: to_entries | map(select(.value.provider | IN("opencode", "opencode-anthropic", "opencode-systemone")) | {key: .value.base_model, value})
   | from_entries;
 def price: [.rates.input, .rates.output, .rates.cacheRead, .rates.cacheWrite] | map(. // "–") | join(" / ");
-def limits: "\(.limits.context) / \(.limits.output)";
+def limits: "\(.limits.context) / \(.limits.output // "–")";
 def name($id): "\(.provider)/\($id)";
 def cell($a; $b): if $a == $b then $b else "\($a) → \($b)" end;
 def costs: .rates;
@@ -173,10 +193,19 @@ probe() {
     -d "$(jq -n --arg m "${id}" '{model: $m, max_tokens: 16, messages: [{role: "user", content: "hi"}]}')" || true
 }
 
+# Decision models answer only on the System One API, so they get a one-question decision instead.
+probe_decision() {
+  : > "${work}/body.json"
+  curl -s -o "${work}/body.json" -w '%{http_code}' --max-time 20 \
+    -H "Authorization: Bearer ${OPENCODE_API_KEY}" -H 'Content-Type: application/json' \
+    "${systemone_base}/systemone" \
+    -d "$(jq -n --arg m "$1" '{model: $m, state: "hi", questions: {greeting: {type: "noul", instructions: "Is this a greeting?"}}}')" || true
+}
+
 error() { jq -r '.error.message // .error // ""' "${work}/body.json" 2>/dev/null | head -c 200 || true; }
 
 # The opencode models that models.yaml serves, as "<provider>/<id>" lines.
-served() { grep -oE '^ +- name: opencode(-anthropic)?/[^ ]+$' "${config}/models.yaml" | sed -E 's/^ +- name: //'; }
+served() { grep -oE '^ +- name: opencode(-anthropic|-systemone)?/[^ ]+$' "${config}/models.yaml" | sed -E 's/^ +- name: //'; }
 
 # The served opencode models with their catalog rows, keyed by "<provider>/<id>".
 sheet() {
@@ -191,18 +220,32 @@ plan() {
   curl -fsS -H "Authorization: Bearer ${OPENCODE_API_KEY}" "${base}/models" > "${work}/models.json"
   jq '[.data[].id] | sort' "${work}/models.json" > "${work}/catalog.json"
   jq '[.data[] | {key: .id, value: {training: .go.training, zdr: .go.zdr}}] | from_entries' "${work}/models.json" > "${work}/go.json"
+  # models.dev publishes no decision models in api.json, so their datasheet comes from Go's own list.
+  jq '[.data[] | select(.type == "decision") | {key: .id, value: {
+      id, decision: true, family, release_date, description,
+      cost: {input: .cost.text.input.price, output: .cost.text.output.price},
+      limit: {context: .limit.context},
+      modalities: {input: (["text"] + if any(.modalities.input[]; startswith("image/")) then ["image"] else [] end)}}}]
+    | from_entries' "${work}/models.json" > "${work}/decisions.json"
   [ "$(jq length "${work}/catalog.json")" -gt 0 ] || { echo "The zen go catalog is empty" >&2; exit 1; }
-  curl -fsS https://models.dev/api.json | jq '."opencode-go".models // {}' > "${work}/dev.json"
+  curl -fsS https://models.dev/api.json | jq --slurpfile decisions "${work}/decisions.json" \
+    '(."opencode-go".models // {}) + $decisions[0]' > "${work}/dev.json"
   [ "$(jq length "${work}/dev.json")" -gt 0 ] || { echo "models.dev lists no opencode-go models" >&2; exit 1; }
 
   for id in $(jq -r '.[]' "${work}/catalog.json"); do
+    if jq -e --arg id "${id}" 'has($id)' "${work}/decisions.json" >/dev/null; then
+      systemone="$(probe_decision "${id}")"
+      jq -nc --arg id "${id}" --arg systemone "${systemone}" --arg error "$(error)" \
+        '{id: $id, chat: 0, chat_error: "", messages: 0, messages_error: "", systemone: ($systemone | tonumber? // 0), systemone_error: $error}'
+      continue
+    fi
     chat="$(probe chat/completions "${id}")"
     chat_error="$(error)"
     messages="$(probe messages "${id}")"
     jq -nc --arg id "${id}" --arg chat "${chat}" --arg chat_error "${chat_error}" \
       --arg messages "${messages}" --arg messages_error "$(error)" \
       '{id: $id, chat: ($chat | tonumber? // 0), chat_error: $chat_error,
-        messages: ($messages | tonumber? // 0), messages_error: $messages_error}'
+        messages: ($messages | tonumber? // 0), messages_error: $messages_error, systemone: 0}'
   done > "${work}/probes.jsonl"
 
   awk '
@@ -243,7 +286,7 @@ apply() {
   jq -r 'keys[]' "${work}/new.json" | LC_ALL=C sort -t/ -k1,1 -k2,2 | awk '{ printf "      - name: %s\n        provider:\n          reference: %s\n", $0, substr($0, 1, index($0, "/") - 1) }' \
     > "${work}/entries.yaml"
   awk -v entries="${work}/entries.yaml" '
-    /^      - name: opencode(-anthropic)?\// { if (!done) { while ((getline l < entries) > 0) print l; done = 1 }
+    /^      - name: opencode(-anthropic|-systemone)?\// { if (!done) { while ((getline l < entries) > 0) print l; done = 1 }
                                               skip = 1; next }
     skip && /^        /                       { next }
                                               { skip = 0; print }
