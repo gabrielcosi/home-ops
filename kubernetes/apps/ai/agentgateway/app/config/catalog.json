@@ -431,6 +431,27 @@
             "reasoning": true
           }
         },
+        "jev-1.16": {
+          "rates": {
+            "input": "0.021",
+            "output": "0"
+          },
+          "limits": {
+            "context": 64000
+          },
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "toolCall": false
+          }
+        },
         "kimi-k3": {
           "rates": {
             "input": "3",
@@ -804,31 +825,6 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
-          }
-        }
-      }
-    },
-    "typesafe": {
-      "models": {
-        "jev-1.14": {
-          "rates": {
-            "input": "0.042",
-            "output": "0"
-          },
-          "limits": {
-            "context": 64000
-          },
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": false
           }
         }
       }

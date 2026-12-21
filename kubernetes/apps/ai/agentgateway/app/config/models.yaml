@@ -80,7 +80,11 @@ agentgateway:
           transformation:
             model: llmRequest.model.stripPrefix("opencode-anthropic/")
       - name: opencode-systemone
-        provider: typesafe
+        provider:
+          custom:
+            providerOverride: opencode
+            formats:
+              - type: systemOne
         params:
           baseUrl: https://opencode.ai/inference/go/systemone/v1
           apiKey: $agentgateway_opencode_api_key
@@ -200,7 +204,7 @@ agentgateway:
       - name: opencode-anthropic/qwen4-max
         provider:
           reference: opencode-anthropic
-      - name: opencode-systemone/jev-1.14
+      - name: opencode-systemone/jev-1.16
         provider:
           reference: opencode-systemone
       - name: proxyapi/claude-fable-5-2
