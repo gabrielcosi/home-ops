@@ -581,6 +581,17 @@
             "cacheRead": "0.04",
             "cacheWrite": "0.5"
           },
+          "tiers": [
+            {
+              "contextOver": 256000,
+              "rates": {
+                "input": "1.2",
+                "cacheRead": "0.12",
+                "cacheWrite": "1.5",
+                "output": "4.8"
+              }
+            }
+          ],
           "limits": {
             "context": 1000000,
             "output": 65536
@@ -654,7 +665,10 @@
             "input": "1.5",
             "output": "4.5",
             "cacheRead": "0.075",
-            "cacheWrite": "1.875"
+            "cacheWrite": "1.875",
+            "cacheWriteDetails": {
+              "1h": "3"
+            }
           },
           "limits": {
             "context": 1000000,
