@@ -44,30 +44,44 @@ decision="$(echo "${served}" | sed -n 's#^opencode-systemone/##p' | jq -Rsc 'spl
 # One mistyped value makes agentgateway reject the whole config.
 bad_field="$(jq -r --argjson decision "${decision}" '
   def num: type == "string" and (tonumber? // 0) > 0;
-  .providers.opencode.models | to_entries[] | .key as $id | .value
-  | if ($decision | index($id)) then
-      ((keys - ["rates", "limits", "modalities", "capabilities"])[] | "\($id).\(.) (unknown field)"),
-      (if (.rates | keys) != ["input", "output"] or (.rates.input | num | not) or .rates.output != "0"
-        then "\($id).rates (decision needs a positive input and output \"0\")" else empty end),
-      (if (.limits | keys) != ["context"] or ([.limits.context | type == "number" and . > 0 and . == floor] | all | not)
+  def int: type == "number" and . > 0 and . == floor;
+  def rate_errors($at; $decision):
+    (if type != "object" then "\($at) (not an object)" else
+      ((keys - ["input", "output", "cacheRead", "cacheWrite", "cacheWriteDetails"])[] | "\($at).\(.) (unknown field)"),
+      (to_entries[] | select(.key != "cacheWriteDetails" and ($decision and .key == "output" | not))
+        | select(.value | num | not) | "\($at).\(.key) (not a positive number string)"),
+      (if $decision and has("output") and .output != "0" then "\($at).output (decision output must be \"0\")" else empty end),
+      (.cacheWriteDetails // {} | to_entries[] | select((.key | IN("1h", "12h") | not) or (.value | num | not))
+        | "\($at).cacheWriteDetails.\(.key) (needs a 1h or 12h key and a positive number string)")
+    end);
+  .providers.opencode.models | to_entries[] | .key as $id | .value | ($decision | index($id) != null) as $d
+  | ((keys - ["rates", "tiers", "limits", "modalities", "capabilities"])[] | "\($id).\(.) (unknown field)"),
+    (.rates | rate_errors("\($id).rates"; $d)),
+    (if (.rates.input == null or .rates.output == null) then "\($id).rates (input or output missing)" else empty end),
+    (if has("tiers") | not then empty
+      elif (.tiers | type) != "array" or .tiers == [] then "\($id).tiers (not a non-empty array)"
+      else
+        (.tiers | to_entries[] | .key as $n | .value
+          | ((keys - ["contextOver", "rates"])[] | "\($id).tiers[\($n)].\(.) (unknown field)"),
+            (if .contextOver | int | not then "\($id).tiers[\($n)].contextOver (not a positive integer)" else empty end),
+            (if (.rates | type) != "object" or .rates == {} then "\($id).tiers[\($n)].rates (empty)"
+              else .rates | rate_errors("\($id).tiers[\($n)].rates"; $d) end)),
+        (if [.tiers[].contextOver] != ([.tiers[].contextOver] | unique) then "\($id).tiers (contextOver not strictly increasing)" else empty end)
+      end),
+    (if $d then
+      (if (.limits | keys) != ["context"] or (.limits.context | int | not)
         then "\($id).limits (decision needs exactly a positive integer context)" else empty end),
-      (.modalities | if (.input | type) != "array" or (.input | index("text")) == null or (.input - ["text", "image"]) != []
-          or .output != ["text"] then "\($id).modalities (not text in, optional image, text out)" else empty end),
       (if .capabilities != {toolCall: false} then "\($id).capabilities (decision needs toolCall false only)" else empty end)
     else
-      ((keys - ["rates", "limits", "modalities", "capabilities"])[] | "\($id).\(.) (unknown field)"),
-      (((.rates | keys) - ["input", "output", "cacheRead", "cacheWrite"])[] | "\($id).rates.\(.) (unknown field)"),
-      (.rates | to_entries[] | select(.value | num | not) | "\($id).rates.\(.key) (not a positive number string)"),
-      (if (.rates.input == null or .rates.output == null) then "\($id).rates (input or output missing)" else empty end),
       (.limits | if keys != ["context", "output"] then "\($id).limits (needs exactly context and output)"
-        elif ([.[] | type == "number" and . > 0 and . == floor] | all | not) then "\($id).limits (not positive integers)"
+        elif ([.[] | int] | all | not) then "\($id).limits (not positive integers)"
         else empty end),
-      (.modalities | if (.input | type) != "array" or (.input | index("text")) == null or (.input - ["text", "image"]) != []
-          or .output != ["text"] then "\($id).modalities (not text in, optional image, text out)" else empty end),
       (.capabilities | if keys != ["reasoning", "toolCall"] or ([.[] | type == "boolean"] | all | not)
         then "\($id).capabilities (needs boolean toolCall and reasoning)" else empty end)
-    end
-  ' "${CATALOG}")"
+    end),
+    (.modalities | if (.input | type) != "array" or (.input | index("text")) == null or (.input - ["text", "image"]) != []
+        or .output != ["text"] then "\($id).modalities (not text in, optional image, text out)" else empty end)
+' "${CATALOG}")"
 [ -z "${bad_field}" ] || fail "catalog rows outside the allowlist or of the wrong type: $(echo "${bad_field}" | tr '\n' ' ')"
 
 twice="$(echo "${ids}" | uniq -d)"

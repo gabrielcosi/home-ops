@@ -41,34 +41,56 @@ def provider_of($id; $was):
     elif $p.messages == 200 and rejected($p.chat; $p.chat_error) then "opencode-anthropic"
     else $was end;
 
+# Go bills a cache write per lifetime: the shortest is the default rate, and agentgateway prices only 1h and 12h on top.
+def minutes: capture("^(?<n>[0-9]+)(?<u>[mh])$") | (.n | tonumber) * (if .u == "h" then 60 else 1 end);
+def cache_rates($cache):
+  (if ($cache.read // 0) > 0 then {cacheRead: ($cache.read | tostring)} else {} end)
+  + if ($cache.write | type) == "object" then
+      ($cache.write | to_entries | sort_by(.key | minutes)) as $w
+      | {cacheWrite: ($w[0].value | tostring)}
+        + ($w[1:] | map(select(.key | IN("1h", "12h")) | {key, value: (.value | tostring)}) | from_entries
+          | if . == {} then {} else {cacheWriteDetails: .} end)
+    elif ($cache.write // 0) > 0 then {cacheWrite: ($cache.write | tostring)}
+    else {} end;
+
+# Prices come from Go's own list, the account that bills them; a context override becomes a tier.
+def pricing($id):
+  $go[$id].cost as $c
+  | ([$c.input.overrides[]?, $c.output.overrides[]? | .when.context.gt] | unique) as $over
+  | {rates: ({input: ($c.input.price | tostring), output: ($c.output.price | tostring)} + cache_rates($c.input.cache))}
+    + if $over == [] then {} else
+        {tiers: [$over[] as $gt
+          | first($c.input.overrides[]? | select(.when.context.gt == $gt)) as $in
+          | first($c.output.overrides[]? | select(.when.context.gt == $gt)) as $out
+          | {contextOver: $gt, rates: (
+              (if $in then {input: ($in.price | tostring)} + cache_rates($in.cache) else {} end)
+              + if $out then {output: ($out.price | tostring)} else {} end)}]}
+      end;
+
 def row($provider; $id):
   $dev[$id] as $m
   | if $m.decision then
-      {provider: $provider, base_model: $id,
-       rates: {input: ($m.cost.input | tostring), output: ($m.cost.output | tostring)},
-       limits: {context: $m.limit.context},
-       modalities: {input: $m.modalities.input, output: ["text"]},
-       capabilities: {toolCall: false}}
+      {provider: $provider, base_model: $id} + pricing($id)
+      + {limits: {context: $m.limit.context},
+         modalities: {input: $m.modalities.input, output: ["text"]},
+         capabilities: {toolCall: false}}
     else
-      {provider: $provider, base_model: $id,
-       rates: ({input: ($m.cost.input | tostring), output: ($m.cost.output | tostring)}
-         + if ($m.cost.cache_read // 0) > 0 then {cacheRead: ($m.cost.cache_read | tostring)} else {} end
-         + if ($m.cost.cache_write // 0) > 0 then {cacheWrite: ($m.cost.cache_write | tostring)} else {} end),
-       limits: {context: $m.limit.context, output: $m.limit.output},
-       modalities: {
-         input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
-         output: ["text"]},
-       capabilities: {toolCall: ($m.tool_call == true), reasoning: ($m.reasoning == true)}}
+      {provider: $provider, base_model: $id} + pricing($id)
+      + {limits: {context: $m.limit.context, output: $m.limit.output},
+         modalities: {
+           input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
+           output: ["text"]},
+         capabilities: {toolCall: ($m.tool_call == true), reasoning: ($m.reasoning == true)}}
     end;
 
 # Decision models bill input only and publish no output limit.
 def complete:
-  if .provider == "opencode-systemone" then
+  ([.tiers[]?.contextOver] | all(. > 0))
+  and if .provider == "opencode-systemone" then
     (.limits.context // 0) > 0 and (.rates.input | tonumber? // 0) > 0 and .rates.output == "0"
   else
     (.limits.context // 0) > 0 and (.limits.output // 0) > 0
     and ([.rates.input, .rates.output] | all(. != null and (tonumber? // 0) > 0))
-    and ([.rates | to_entries[] | select(.key | startswith("cache")) | .value | tonumber? // 0] | all(. > 0))
   end;
 
 def suffix_rule($id):
@@ -155,8 +177,8 @@ def price: [.rates.input, .rates.output, .rates.cacheRead, .rates.cacheWrite] | 
 def limits: "\(.limits.context) / \(.limits.output // "–")";
 def name($id): "\(.provider)/\($id)";
 def cell($a; $b): if $a == $b then $b else "\($a) → \($b)" end;
-def costs: .rates;
-def rest: del(.provider, .rates);
+def costs: {rates, tiers};
+def rest: del(.provider, .rates, .tiers);
 
 ($old | ours) as $o | ($new | ours) as $n
 | ($plan.carried | map(select(.action == "remove") | {key: (.key | sub("^[^/]+/"; "")), value: .reason}) | from_entries) as $why
@@ -219,11 +241,10 @@ plan() {
   : "${OPENCODE_API_KEY:?OPENCODE_API_KEY is required}"
   curl -fsS -H "Authorization: Bearer ${OPENCODE_API_KEY}" "${base}/models" > "${work}/models.json"
   jq '[.data[].id] | sort' "${work}/models.json" > "${work}/catalog.json"
-  jq '[.data[] | {key: .id, value: {training: .go.training, zdr: .go.zdr}}] | from_entries' "${work}/models.json" > "${work}/go.json"
+  jq '[.data[] | {key: .id, value: {training: .go.training, zdr: .go.zdr, cost: .cost.text}}] | from_entries' "${work}/models.json" > "${work}/go.json"
   # models.dev publishes no decision models in api.json, so their datasheet comes from Go's own list.
   jq '[.data[] | select(.type == "decision") | {key: .id, value: {
       id, decision: true, family, release_date, description,
-      cost: {input: .cost.text.input.price, output: .cost.text.output.price},
       limit: {context: .limit.context},
       modalities: {input: (["text"] + if any(.modalities.input[]; startswith("image/")) then ["image"] else [] end)}}}]
     | from_entries' "${work}/models.json" > "${work}/decisions.json"
