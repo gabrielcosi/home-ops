@@ -357,7 +357,7 @@ spec:
         },
         {
           "type": "stat",
-          "title": "Active requests",
+          "title": "Active requests (all clients)",
           "id": 7,
           "gridPos": {
             "h": 4,
@@ -640,7 +640,7 @@ spec:
         },
         {
           "type": "timeseries",
-          "title": "Active requests by model",
+          "title": "Active requests by model (all clients)",
           "id": 13,
           "gridPos": {
             "h": 8,
@@ -1071,7 +1071,7 @@ spec:
           "id": 24,
           "gridPos": {
             "h": 4,
-            "w": 5,
+            "w": 6,
             "x": 0,
             "y": 40
           },
@@ -1125,8 +1125,8 @@ spec:
           "id": 25,
           "gridPos": {
             "h": 4,
-            "w": 5,
-            "x": 5,
+            "w": 6,
+            "x": 6,
             "y": 40
           },
           "datasource": {
@@ -1179,8 +1179,8 @@ spec:
           "id": 26,
           "gridPos": {
             "h": 4,
-            "w": 5,
-            "x": 10,
+            "w": 6,
+            "x": 12,
             "y": 40
           },
           "datasource": {
@@ -1234,8 +1234,8 @@ spec:
           "id": 35,
           "gridPos": {
             "h": 4,
-            "w": 5,
-            "x": 15,
+            "w": 6,
+            "x": 18,
             "y": 40
           },
           "datasource": {
@@ -1247,60 +1247,6 @@ spec:
               "refId": "A",
               "expr": "(sum(increase_pure(agentgateway_request_processing_seconds_sum{client=~\"$client\"}[$__range])) + sum(increase_pure(agentgateway_response_processing_seconds_sum{client=~\"$client\"}[$__range]))) / sum(increase_pure(agentgateway_request_processing_seconds_count{client=~\"$client\"}[$__range]))",
               "legendFormat": "Gateway overhead (mean)",
-              "instant": true
-            }
-          ],
-          "fieldConfig": {
-            "defaults": {
-              "unit": "s",
-              "color": {
-                "mode": "thresholds"
-              },
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "blue",
-                    "value": null
-                  }
-                ]
-              }
-            },
-            "overrides": []
-          },
-          "options": {
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "colorMode": "background",
-            "graphMode": "none",
-            "textMode": "value",
-            "justifyMode": "center"
-          }
-        },
-        {
-          "type": "stat",
-          "title": "Rate limiter check (mean)",
-          "id": 27,
-          "gridPos": {
-            "h": 4,
-            "w": 4,
-            "x": 20,
-            "y": 40
-          },
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "targets": [
-            {
-              "refId": "A",
-              "expr": "sum(increase_pure(agentgateway_upstream_call_duration_seconds_sum{kind=\"Policy\",subtype=\"RateLimit\"}[$__range])) / sum(increase_pure(agentgateway_upstream_call_duration_seconds_count{kind=\"Policy\",subtype=\"RateLimit\"}[$__range]))",
-              "legendFormat": "Rate limiter check (mean)",
               "instant": true
             }
           ],
