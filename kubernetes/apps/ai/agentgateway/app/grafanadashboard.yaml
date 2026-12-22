@@ -39,7 +39,7 @@ spec:
             },
             "query": {
               "qryType": 1,
-              "query": "label_values(agentgateway_gen_ai_server_request_duration_count, client)",
+              "query": "label_values(agentgateway_requests_total{client!=\"unknown\"}, client)",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "includeAll": true,
@@ -89,7 +89,7 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum(increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\"}[$__range]))",
+              "expr": "sum(increase_pure(agentgateway_requests_total{client=~\"$client\",reason!=\"DirectResponse\"}[$__range]))",
               "legendFormat": "Requests",
               "instant": true
             }
@@ -144,7 +144,7 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "1 - (sum(increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\",error_type!=\"\"}[$__range])) or vector(0)) / sum(increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\"}[$__range]))",
+              "expr": "1 - (sum(increase_pure(agentgateway_requests_total{client=~\"$client\",status!~\"2..\"}[$__range])) or vector(0)) / sum(increase_pure(agentgateway_requests_total{client=~\"$client\",reason!=\"DirectResponse\"}[$__range]))",
               "legendFormat": "Success rate",
               "instant": true
             }
@@ -322,7 +322,6 @@ spec:
               "instant": true
             }
           ],
-          "description": "Share of input tokens read from the provider's prompt cache.",
           "fieldConfig": {
             "defaults": {
               "unit": "percentunit",
@@ -491,7 +490,6 @@ spec:
               "instant": true
             }
           ],
-          "description": "Counted as $0 against budgets: no catalog.json row.",
           "fieldConfig": {
             "defaults": {
               "unit": "short",
@@ -559,7 +557,7 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (client) (increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\"}[$__interval]))",
+              "expr": "sum by (client) (increase_pure(agentgateway_requests_total{client=~\"$client\",reason!=\"DirectResponse\"}[$__interval]))",
               "legendFormat": "{{client}}"
             }
           ],
@@ -661,7 +659,6 @@ spec:
               "legendFormat": "{{model}}"
             }
           ],
-          "description": "In flight to each model; not filtered by client.",
           "fieldConfig": {
             "defaults": {
               "unit": "short",
@@ -692,7 +689,7 @@ spec:
         },
         {
           "type": "timeseries",
-          "title": "Failed requests by model",
+          "title": "Failures by model",
           "id": 14,
           "gridPos": {
             "h": 8,
@@ -707,8 +704,8 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (gen_ai_system, gen_ai_request_model) (increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\",error_type!=\"\"}[$__interval]))",
-              "legendFormat": "{{gen_ai_system}}/{{gen_ai_request_model}}"
+              "expr": "sum by (model) (label_replace(label_replace(increase_pure(agentgateway_requests_total{client=~\"$client|unknown\",status!~\"2..\"}[$__interval]), \"model\", \"$1\", \"backend\", \"/llm:model:(.*):[0-9]+\"), \"model\", \"no model\", \"model\", \"\"))",
+              "legendFormat": "{{model}}"
             }
           ],
           "fieldConfig": {
@@ -741,7 +738,7 @@ spec:
         },
         {
           "type": "timeseries",
-          "title": "Failures by reason",
+          "title": "Failures by client and reason",
           "id": 15,
           "gridPos": {
             "h": 8,
@@ -756,11 +753,10 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "label_replace(sum by (reason, status) (increase_pure(agentgateway_requests_total{client=~\"$client|unknown\",status!~\"2..\"}[$__interval])), \"status\", \"\", \"status\", \"unknown\")",
-              "legendFormat": "{{reason}} {{status}}"
+              "expr": "label_replace(sum by (client, reason, status) (increase_pure(agentgateway_requests_total{client=~\"$client|unknown\",status!~\"2..\"}[$__interval])), \"status\", \"\", \"status\", \"unknown\")",
+              "legendFormat": "{{client}}: {{reason}} {{status}}"
             }
           ],
-          "description": "Every request that did not end in a 2xx. Upstream = the model provider answered with an error; DownstreamDisconnect = the client gave up (timeout or cancel) before the response; the rest are rejected by agentgateway itself.",
           "fieldConfig": {
             "defaults": {
               "unit": "short",
@@ -1037,7 +1033,7 @@ spec:
                 "drawStyle": "line",
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false
               }
             },
@@ -1075,7 +1071,7 @@ spec:
           "id": 24,
           "gridPos": {
             "h": 4,
-            "w": 6,
+            "w": 5,
             "x": 0,
             "y": 40
           },
@@ -1129,8 +1125,8 @@ spec:
           "id": 25,
           "gridPos": {
             "h": 4,
-            "w": 6,
-            "x": 6,
+            "w": 5,
+            "x": 5,
             "y": 40
           },
           "datasource": {
@@ -1183,8 +1179,8 @@ spec:
           "id": 26,
           "gridPos": {
             "h": 4,
-            "w": 6,
-            "x": 12,
+            "w": 5,
+            "x": 10,
             "y": 40
           },
           "datasource": {
@@ -1199,7 +1195,6 @@ spec:
               "instant": true
             }
           ],
-          "description": "Output tokens over total chat request time, first token wait included.",
           "fieldConfig": {
             "defaults": {
               "unit": "tokens/s",
@@ -1235,12 +1230,66 @@ spec:
         },
         {
           "type": "stat",
+          "title": "Gateway overhead (mean)",
+          "id": 35,
+          "gridPos": {
+            "h": 4,
+            "w": 5,
+            "x": 15,
+            "y": 40
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(sum(increase_pure(agentgateway_request_processing_seconds_sum{client=~\"$client\"}[$__range])) + sum(increase_pure(agentgateway_response_processing_seconds_sum{client=~\"$client\"}[$__range]))) / sum(increase_pure(agentgateway_request_processing_seconds_count{client=~\"$client\"}[$__range]))",
+              "legendFormat": "Gateway overhead (mean)",
+              "instant": true
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "colorMode": "background",
+            "graphMode": "none",
+            "textMode": "value",
+            "justifyMode": "center"
+          }
+        },
+        {
+          "type": "stat",
           "title": "Rate limiter check (mean)",
           "id": 27,
           "gridPos": {
             "h": 4,
-            "w": 6,
-            "x": 18,
+            "w": 4,
+            "x": 20,
             "y": 40
           },
           "datasource": {
@@ -1255,7 +1304,6 @@ spec:
               "instant": true
             }
           ],
-          "description": "Added to every request; the limiter fails closed.",
           "fieldConfig": {
             "defaults": {
               "unit": "s",
@@ -1317,7 +1365,7 @@ spec:
                 "drawStyle": "line",
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false
               }
             },
@@ -1365,7 +1413,7 @@ spec:
                 "drawStyle": "line",
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false
               }
             },
@@ -1414,7 +1462,7 @@ spec:
                 "drawStyle": "line",
                 "lineWidth": 1,
                 "fillOpacity": 10,
-                "showPoints": "never",
+                "showPoints": "auto",
                 "spanNulls": false
               }
             },
@@ -1468,12 +1516,6 @@ spec:
               "format": "table"
             },
             {
-              "refId": "B",
-              "expr": "sum by (gen_ai_system, gen_ai_request_model) (increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\",error_type!=\"\"}[$__range]))",
-              "instant": true,
-              "format": "table"
-            },
-            {
               "refId": "C",
               "expr": "sum by (gen_ai_system, gen_ai_request_model) (increase_pure(agentgateway_gen_ai_client_token_usage_sum{client=~\"$client\",gen_ai_token_type=\"input\"}[$__range]))",
               "instant": true,
@@ -1505,22 +1547,6 @@ spec:
                 "matcher": {
                   "id": "byName",
                   "options": "Requests"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "short"
-                  },
-                  {
-                    "id": "decimals",
-                    "value": 0
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Failed"
                 },
                 "properties": [
                   {
@@ -1617,7 +1643,6 @@ spec:
                 },
                 "renameByName": {
                   "Value #A": "Requests",
-                  "Value #B": "Failed",
                   "Value #C": "Input",
                   "Value #D": "Cache read",
                   "Value #E": "Output",
@@ -1657,13 +1682,13 @@ spec:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (client) (increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\"}[$__range]))",
+              "expr": "sum by (client) (increase_pure(agentgateway_requests_total{client=~\"$client\",reason!=\"DirectResponse\"}[$__range]))",
               "instant": true,
               "format": "table"
             },
             {
               "refId": "B",
-              "expr": "sum by (client) (increase_pure(agentgateway_gen_ai_server_request_duration_count{client=~\"$client\",error_type!=\"\"}[$__range]))",
+              "expr": "sum by (client) (increase_pure(agentgateway_requests_total{client=~\"$client\",status!~\"2..\"}[$__range]))",
               "instant": true,
               "format": "table"
             },
