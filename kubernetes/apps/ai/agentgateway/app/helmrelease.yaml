@@ -53,7 +53,7 @@ spec:
           app:
             image:
               repository: ghcr.io/agentgateway/agentgateway
-              tag: v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695
+              tag: v1.9.0-alpha.1@sha256:4c5fcb63706fc4dd0964c14198cf6414d5a6c8f3c344ed402da555dd8b2448b5 # renovate: docker=ghcr.io/agentgateway/agentgateway versioning=semver
             args:
               - -f
               - /config/config.yaml
