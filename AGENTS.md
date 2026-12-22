@@ -19,6 +19,7 @@ Homelab infrastructure-as-code. Work from the repo root.
 - `kubectl` and `talosctl` default to read-only credentials. Privileged tasks fetch admin credentials from 1Password for each run; use `//talos:admin` or `//kubernetes:admin` for approved changes.
 - Commands that print configs or secrets, such as `get mc` or `get secret -o yaml`, run only when the user asks, in a separate Rex block (`rex run --wait -- …`).
 - If the read-only identity hits Forbidden on a new operator's resources, add its API group to the reader ClusterRole in the same change.
+- Metrics, logs and firing alerts: use the `vmetrics-mcp` and `vlogs-mcp` tools, not a port-forward.
 - Outline wiki (`docs.xcd.dev`): use the `outline-mcp` tools.
 - Forgejo (`git.xcd.dev`): use the `fjo` CLI, read-only by default, not WebFetch.
 
