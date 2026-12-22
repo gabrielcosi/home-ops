@@ -414,6 +414,14 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "none",
+              "low",
+              "medium",
+              "xhigh"
+            ]
           }
         }
       }
@@ -442,6 +450,12 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "high",
+              "max"
+            ]
           }
         },
         "deepseek-v4.1-flash": {
@@ -467,6 +481,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "high",
+              "max"
+            ]
           }
         },
         "deepseek-v4.1-flash-fast": {
@@ -492,6 +513,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "high",
+              "max"
+            ]
           }
         },
         "glm-5.3": {
@@ -516,6 +544,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "high",
+              "max"
+            ]
           }
         },
         "glm-5.3-flash": {
@@ -541,6 +576,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "high",
+              "max"
+            ]
           }
         },
         "glm-5.4": {
@@ -566,6 +608,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "high",
+              "max"
+            ]
           }
         },
         "hy4": {
@@ -591,6 +640,12 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "none",
+              "high"
+            ]
           }
         },
         "hy4-flash": {
@@ -616,6 +671,12 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "none",
+              "high"
+            ]
           }
         },
         "jev-1.16": {
@@ -664,6 +725,11 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "max"
+            ]
           }
         },
         "kimi-k3.1-pro": {
@@ -690,6 +756,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "high",
+              "max"
+            ]
           }
         },
         "longcat-2.5": {
@@ -828,6 +901,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "xhigh"
+            ]
           }
         },
         "qwen3.8-max": {
@@ -854,6 +934,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "xhigh"
+            ]
           }
         },
         "qwen4-max": {
@@ -883,6 +970,13 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "high",
+              "xhigh"
+            ]
           }
         },
         "step-5": {
@@ -908,6 +1002,15 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
           }
         }
       }
@@ -938,6 +1041,15 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
           }
         },
         "claude-haiku-5-5": {
@@ -975,7 +1087,16 @@
                 "cacheWrite": "0.625"
               }
             }
-          ]
+          ],
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          }
         },
         "claude-opus-5-5": {
           "name": "Claude Opus 5.5",
@@ -1001,6 +1122,15 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
           }
         },
         "claude-sonnet-5-5": {
@@ -1027,6 +1157,15 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
           }
         },
         "gpt-6-luna": {
@@ -1053,6 +1192,15 @@
           "capabilities": {
             "toolCall": true,
             "reasoning": true
+          },
+          "reasoning": {
+            "effort": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
           }
         }
       }

@@ -68,6 +68,10 @@ def pricing($id):
               + if $out then {output: ($out.price | tostring)} else {} end)}]}
       end;
 
+def efforts($m):
+  [$m.reasoning_options[]? | select(.type == "effort") | .values[]? | strings]
+  | if . == [] then {} else {reasoning: {effort: .}} end;
+
 def row($provider; $id):
   $dev[$id] as $m
   | if $m.decision then
@@ -82,6 +86,7 @@ def row($provider; $id):
            input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
            output: ["text"]},
          capabilities: {toolCall: ($m.tool_call == true), reasoning: ($m.reasoning == true)}}
+      + efforts($m)
     end;
 
 # Decision models bill input only and publish no output limit.

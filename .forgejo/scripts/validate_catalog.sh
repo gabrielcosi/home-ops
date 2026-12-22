@@ -55,7 +55,7 @@ bad_field="$(jq -r --argjson decision "${decision}" '
         | "\($at).cacheWriteDetails.\(.key) (needs a 1h or 12h key and a positive number string)")
     end);
   .providers.opencode.models | to_entries[] | .key as $id | .value | ($decision | index($id) != null) as $d
-  | ((keys - ["name", "rates", "tiers", "limits", "modalities", "capabilities"])[] | "\($id).\(.) (unknown field)"),
+  | ((keys - ["name", "rates", "tiers", "limits", "modalities", "capabilities", "reasoning"])[] | "\($id).\(.) (unknown field)"),
     (if (.name | type) != "string" or .name == "" then "\($id).name (not a non-empty string)" else empty end),
     (.rates | rate_errors("\($id).rates"; $d)),
     (if (.rates.input == null or .rates.output == null) then "\($id).rates (input or output missing)" else empty end),
@@ -80,6 +80,12 @@ bad_field="$(jq -r --argjson decision "${decision}" '
       (.capabilities | if keys != ["reasoning", "toolCall"] or ([.[] | type == "boolean"] | all | not)
         then "\($id).capabilities (needs boolean toolCall and reasoning)" else empty end)
     end),
+    (if has("reasoning") | not then empty
+      elif .capabilities.reasoning != true then "\($id).reasoning (needs capabilities.reasoning true)"
+      elif (.reasoning | type != "object" or keys != ["effort"]) then "\($id).reasoning (needs exactly effort)"
+      else .reasoning.effort | if type != "array" or . == [] or (unique | length) != length
+          or . - ["none", "minimal", "low", "medium", "high", "xhigh", "max"] != []
+        then "\($id).reasoning.effort (not a list of unique effort levels)" else empty end end),
     (.modalities | if (.input | type) != "array" or (.input | index("text")) == null or (.input - ["text", "image"]) != []
         or .output != ["text"] then "\($id).modalities (not text in, optional image, text out)" else empty end)
 ' "${CATALOG}")"
