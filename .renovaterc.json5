@@ -200,13 +200,6 @@
       ],
     },
     {
-      description: "Track Music Assistant nightly dev releases",
-      matchPackageNames: ["ghcr.io/music-assistant/server"],
-      versioning: "pep440",
-      ignoreUnstable: false,
-      allowedVersions: "/[.]dev\\d+$/",
-    },
-    {
       description: "Each ClusterImageCatalog row is one Postgres major, so never move a row to the next major",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/cloudnative-pg/postgresql"],
