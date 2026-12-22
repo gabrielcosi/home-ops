@@ -6,7 +6,7 @@ trigger:
       expr: >-
         pr.bot && ["registry.xcd.dev/gabrielcosi/", "registry.xcd.dev/shirleyrossell/"].exists(p, pr.title.contains(p) || pr.body.contains(p))
 review:
-  model: agentgateway/anthropic/claude-sonnet-5-5
+  model: agentgateway/anthropic/claude-sonnet-5-6
   fallback: agentgateway/proxyapi/claude-sonnet-5-5
   effort: high
   agents:
