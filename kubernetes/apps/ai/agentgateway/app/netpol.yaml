@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/instance: agentgateway
     app.kubernetes.io/name: agentgateway
 spec:
-  description: Restrict agentgateway to the LLM API, probe, and metrics ingress, and egress to the model router, the transcription model, cliproxyapi, its rate limiter, shared-pg, opencode.ai, and api.anthropic.com.
+  description: Restrict agentgateway to the LLM API, probe, and metrics ingress, and egress to the model router, cliproxyapi, its rate limiter, shared-pg, opencode.ai, and api.anthropic.com.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: agentgateway
@@ -74,14 +74,6 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: llmkube-system
             k8s:inference.llmkube.dev/model-router: models
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: llmkube-system
-            k8s:inference.llmkube.dev/service: cohere-transcribe-2 # remove once https://github.com/defilantech/LLMKube/issues/2703 ships
       toPorts:
         - ports:
             - port: "8080"

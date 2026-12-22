@@ -38,27 +38,6 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: llmkube-transcribe # remove once https://github.com/defilantech/LLMKube/issues/2703 ships
-  namespace: llmkube-system
-spec:
-  description: Allow agentgateway to reach the transcription model directly.
-  endpointSelector:
-    matchLabels:
-      inference.llmkube.dev/service: cohere-transcribe-2
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: ai
-            k8s:app.kubernetes.io/instance: agentgateway
-            k8s:app.kubernetes.io/name: agentgateway
-      toPorts:
-        - ports:
-            - port: "8080"
-              protocol: TCP
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
   name: llmkube-router
   namespace: llmkube-system
 spec:

@@ -24,18 +24,6 @@ agentgateway:
         defaults:
           transformation:
             model: llmRequest.model.stripPrefix("llmkube/")
-      - name: llmkube-stt # remove once https://github.com/defilantech/LLMKube/issues/2703 ships
-        provider:
-          custom:
-            providerOverride: llmkube
-            formats:
-              - type: completions
-        params:
-          baseUrl: http://cohere-transcribe-2.llmkube-system.svc.cluster.local:8080/v1
-          apiKey: llmkube-local
-        defaults:
-          transformation:
-            model: llmRequest.model.stripPrefix("llmkube/")
       - name: llmkube-systemone
         provider:
           custom:
@@ -137,7 +125,7 @@ agentgateway:
           reference: llmkube-systemone
       - name: llmkube/cohere-transcribe-2
         provider:
-          reference: llmkube-stt
+          reference: llmkube
       - name: llmkube/d3-flash
         provider:
           reference: llmkube-systemone
