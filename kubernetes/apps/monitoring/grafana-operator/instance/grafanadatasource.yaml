@@ -4,6 +4,7 @@ kind: GrafanaDatasource
 metadata:
   name: victoriametrics
 spec:
+  resyncPeriod: 1m
   instanceSelector:
     matchLabels:
       dashboards: grafana
@@ -20,6 +21,7 @@ kind: GrafanaDatasource
 metadata:
   name: victorialogs
 spec:
+  resyncPeriod: 1m
   instanceSelector:
     matchLabels:
       dashboards: grafana
@@ -38,6 +40,7 @@ kind: GrafanaDatasource
 metadata:
   name: alertmanager
 spec:
+  resyncPeriod: 1m
   instanceSelector:
     matchLabels:
       dashboards: grafana
