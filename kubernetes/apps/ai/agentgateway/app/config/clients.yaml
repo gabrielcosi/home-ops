@@ -23,7 +23,9 @@ agentgateway:
               - opencode/deepseek-v4.1-flash
               - opencode/glm-5.3-flash
               - anthropic/claude-opus-5-5
+              - anthropic/claude-opus-5-6
               - anthropic/claude-sonnet-5-5
+              - anthropic/claude-sonnet-5-6
               - proxyapi/claude-opus-5-5
               - proxyapi/claude-sonnet-5-5
           - key: $agentgateway_key_home_ops_ci

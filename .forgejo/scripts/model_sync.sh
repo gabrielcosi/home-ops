@@ -71,12 +71,12 @@ def pricing($id):
 def row($provider; $id):
   $dev[$id] as $m
   | if $m.decision then
-      {provider: $provider, base_model: $id} + pricing($id)
+      {provider: $provider, base_model: $id, name: $go[$id].name} + pricing($id)
       + {limits: {context: $m.limit.context},
          modalities: {input: $m.modalities.input, output: ["text"]},
          capabilities: {toolCall: false}}
     else
-      {provider: $provider, base_model: $id} + pricing($id)
+      {provider: $provider, base_model: $id, name: $go[$id].name} + pricing($id)
       + {limits: {context: $m.limit.context, output: $m.limit.output},
          modalities: {
            input: (if ($m.modalities.input | index("image")) then ["text", "image"] else ["text"] end),
@@ -86,7 +86,8 @@ def row($provider; $id):
 
 # Decision models bill input only and publish no output limit.
 def complete:
-  ([.tiers[]?.contextOver] | all(. > 0))
+  (.name // "") != ""
+  and ([.tiers[]?.contextOver] | all(. > 0))
   and if .provider == "opencode-systemone" then
     (.limits.context // 0) > 0 and (.rates.input | tonumber? // 0) > 0 and .rates.output == "0"
   else
@@ -242,7 +243,7 @@ plan() {
   : "${OPENCODE_API_KEY:?OPENCODE_API_KEY is required}"
   curl -fsS -H "Authorization: Bearer ${OPENCODE_API_KEY}" "${base}/models" > "${work}/models.json"
   jq '[.data[].id] | sort' "${work}/models.json" > "${work}/catalog.json"
-  jq '[.data[] | {key: .id, value: {training: .go.training, zdr: .go.zdr, cost: .cost.text}}] | from_entries' "${work}/models.json" > "${work}/go.json"
+  jq '[.data[] | {key: .id, value: {name, training: .go.training, zdr: .go.zdr, cost: .cost.text}}] | from_entries' "${work}/models.json" > "${work}/go.json"
   # models.dev publishes no decision models in api.json, so their datasheet comes from Go's own list.
   jq '[.data[] | select(.type == "decision") | {key: .id, value: {
       id, decision: true, family, release_date, description,

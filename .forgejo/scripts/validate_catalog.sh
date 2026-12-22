@@ -55,7 +55,8 @@ bad_field="$(jq -r --argjson decision "${decision}" '
         | "\($at).cacheWriteDetails.\(.key) (needs a 1h or 12h key and a positive number string)")
     end);
   .providers.opencode.models | to_entries[] | .key as $id | .value | ($decision | index($id) != null) as $d
-  | ((keys - ["rates", "tiers", "limits", "modalities", "capabilities"])[] | "\($id).\(.) (unknown field)"),
+  | ((keys - ["name", "rates", "tiers", "limits", "modalities", "capabilities"])[] | "\($id).\(.) (unknown field)"),
+    (if (.name | type) != "string" or .name == "" then "\($id).name (not a non-empty string)" else empty end),
     (.rates | rate_errors("\($id).rates"; $d)),
     (if (.rates.input == null or .rates.output == null) then "\($id).rates (input or output missing)" else empty end),
     (if has("tiers") | not then empty
