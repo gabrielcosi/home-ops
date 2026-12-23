@@ -85,5 +85,3 @@ spec:
       app:
         endpoints:
           - port: http
-            interval: 2m
-            scrapeTimeout: 10s

@@ -118,7 +118,6 @@ spec:
           - port: metrics
             scheme: http
             path: /metrics
-            interval: 30s
 
     route:
       api:

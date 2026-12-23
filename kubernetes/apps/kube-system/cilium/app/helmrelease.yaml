@@ -184,7 +184,6 @@ spec:
                 contextOptions: *hubbleContext
         serviceMonitor:
           enabled: true
-          interval: "30s"
         dashboards:
           enabled: false
       export:

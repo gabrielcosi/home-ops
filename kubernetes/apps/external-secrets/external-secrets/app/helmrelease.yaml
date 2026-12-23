@@ -24,7 +24,6 @@ spec:
 
     serviceMonitor:
       enabled: true
-      interval: 1m
 
     grafanaDashboard:
       enabled: true
@@ -41,7 +40,6 @@ spec:
 
       serviceMonitor:
         enabled: true
-        interval: 1m
 
     certController:
       resources:
@@ -53,4 +51,3 @@ spec:
 
       serviceMonitor:
         enabled: true
-        interval: 1m

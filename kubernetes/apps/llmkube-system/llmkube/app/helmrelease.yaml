@@ -31,7 +31,6 @@ spec:
         additionalLabels: {}
       inferencePodMonitor:
         enabled: true
-        interval: 10s
         additionalLabels: {}
         metricRelabelings:
           - action: drop

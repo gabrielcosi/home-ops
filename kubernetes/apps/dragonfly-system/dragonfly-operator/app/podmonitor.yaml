@@ -16,4 +16,3 @@ spec:
     - role
   podMetricsEndpoints:
     - port: admin
-      interval: 30s
