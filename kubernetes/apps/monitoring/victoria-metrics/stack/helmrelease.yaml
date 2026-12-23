@@ -15,6 +15,10 @@ spec:
   values:
     fullnameOverride: victoria-metrics-cluster
 
+    global:
+      license:
+        acceptEULA: true
+
     victoria-metrics-operator:
       enabled: false
 
@@ -61,7 +65,13 @@ spec:
         KubeHpaMaxedOut:
           create: false
         RecordingRulesNoData:
-          create: false
+          spec:
+            expr: |-
+              max by (file, group, recording) (max_over_time(vmalert_recording_rules_last_evaluation_samples[7d])) < 1
+              and on (file, group, recording) vmalert_recording_rules_last_evaluation_samples
+            for: 1d
+            annotations:
+              description: Recording rule {{ $labels.recording }} from group {{ $labels.group }} has produced no samples for 7 days.
         KubeAPIDown:
           spec:
             expr: absent(up{job="apiserver"} == 1)
@@ -207,6 +217,18 @@ spec:
         image:
           repository: quay.io/prometheus/alertmanager
           tag: v0.35.1
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65534
+          runAsGroup: 65534
+          fsGroup: 65534
+          fsGroupChangePolicy: OnRootMismatch
+          seccompProfile:
+            type: RuntimeDefault
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ['ALL']
         nodeSelector:
           node-role.kubernetes.io/control-plane: ''
         topologySpreadConstraints:
@@ -225,7 +247,7 @@ spec:
               resources:
                 requests:
                   storage: 10Mi
-              storageClassName: ceph-block
+              storageClassName: miroir-local
         resources:
           requests:
             cpu: 5m
@@ -312,10 +334,6 @@ spec:
       vmScrape:
         spec:
           relabelConfigs:
-            - action: labelmap
-              regex: __meta_kubernetes_node_label_(.+)
-            - action: labeldrop
-              regex: (beta_kubernetes_io_.*|extensions_talos_dev_.*|feature_node_kubernetes_io_.*|gpu_intel_com_.*|intel_feature_node_kubernetes_io_.*|kubernetes_io_arch|kubernetes_io_os|topology_kubernetes_io_.*)
             - sourceLabels:
                 - __metrics_path__
               targetLabel: metrics_path
@@ -329,8 +347,6 @@ spec:
               regex: .+;
             - action: labeldrop
               regex: (uid|id|name)
-            - action: labeldrop
-              regex: (beta_kubernetes_io_.*|extensions_talos_dev_.*|feature_node_kubernetes_io_.*|gpu_intel_com_.*|intel_feature_node_kubernetes_io_.*|kubernetes_io_arch|kubernetes_io_os|topology_kubernetes_io_.*)
             - action: drop
               sourceLabels:
                 - __name__
@@ -361,23 +377,38 @@ spec:
           memory: 64Mi
 
     vmagent:
+      additionalRemoteWrites:
+        - url: http://vmsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:8428/api/v1/write
       spec:
         selectAllByDefault: true
-        scrapeInterval: 30s
+        maxScrapeInterval: 20s
+        minScrapeInterval: 20s
+        replicaCount: 2
+        podDisruptionBudget:
+          maxUnavailable: 1
+        statefulMode: true
+        statefulStorage:
+          volumeClaimTemplate:
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 20Gi
+              storageClassName: miroir-local
+        remoteWriteSettings:
+          maxDiskUsagePerURL: 8GiB
         nodeSelector:
           node-role.kubernetes.io/control-plane: ''
-        securityContext: &securityContext
-          runAsNonRoot: true
-          runAsUser: 1000
-          runAsGroup: 1000
-          fsGroup: 1000
-          fsGroupChangePolicy: OnRootMismatch
-          seccompProfile:
-            type: RuntimeDefault
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
-          capabilities:
-            drop: ['ALL']
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: vmagent
+                app.kubernetes.io/instance: victoria-metrics-cluster
+        useStrictSecurity: true
         resources:
           requests:
             cpu: 200m
@@ -393,9 +424,22 @@ spec:
       spec:
         selectAllByDefault: true
         evaluationInterval: 30s
+        replicaCount: 2
+        podDisruptionBudget:
+          maxUnavailable: 1
         nodeSelector:
           node-role.kubernetes.io/control-plane: ''
-        securityContext: *securityContext
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            matchLabelKeys:
+              - pod-template-hash
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: vmalert
+                app.kubernetes.io/instance: victoria-metrics-cluster
+        useStrictSecurity: true
         resources:
           requests:
             cpu: 25m
@@ -404,13 +448,30 @@ spec:
             memory: 256Mi
         datasource:
           url: http://vmauth-victoria-metrics-cluster.monitoring.svc.cluster.local:8427
+        remoteWrite:
+          url: http://vmagent-victoria-metrics-cluster.monitoring.svc.cluster.local:8429/api/v1/write
+        remoteRead:
+          url: http://vmsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:8428
 
     vmauth:
       enabled: true
       spec:
+        replicaCount: 2
+        podDisruptionBudget:
+          maxUnavailable: 1
         nodeSelector:
           node-role.kubernetes.io/control-plane: ''
-        securityContext: *securityContext
+        topologySpreadConstraints:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: DoNotSchedule
+            matchLabelKeys:
+              - pod-template-hash
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: vmauth
+                app.kubernetes.io/instance: victoria-metrics-cluster
+        useStrictSecurity: true
         resources:
           requests:
             cpu: 20m
@@ -435,25 +496,89 @@ spec:
                 - /select/logsql/.*
               url_prefix: http://victoria-logs.monitoring.svc.cluster.local:9428
 
-    vmsingle:
-      annotations:
-        helm.sh/resource-policy: keep
+    vmcluster:
+      enabled: true
       spec:
-        retentionPeriod: 90d
-        terminationGracePeriodSeconds: 60
-        nodeSelector:
-          node-role.kubernetes.io/control-plane: ''
-        securityContext: *securityContext
-        resources:
-          requests:
-            cpu: 200m
-            memory: 2Gi
-          limits:
-            memory: 4Gi
-        storage:
-          accessModes:
-            - ReadWriteOnce
+        retentionPeriod: 1y
+        replicationFactor: 2
+        downsampling:
+          dedupInterval: 20s
+        vmstorage:
+          replicaCount: 3
+          minReadySeconds: 30
+          podDisruptionBudget:
+            maxUnavailable: 1
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ''
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: vmstorage
+                  app.kubernetes.io/instance: victoria-metrics-cluster
+          useStrictSecurity: true
           resources:
             requests:
-              storage: 100Gi
-          storageClassName: ceph-block
+              cpu: 200m
+              memory: 2Gi
+            limits:
+              memory: 4Gi
+          storage:
+            volumeClaimTemplate:
+              spec:
+                accessModes:
+                  - ReadWriteOnce
+                resources:
+                  requests:
+                    storage: 80Gi
+                storageClassName: miroir-local
+        vmselect:
+          replicaCount: 2
+          podDisruptionBudget:
+            maxUnavailable: 1
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ''
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: vmselect
+                  app.kubernetes.io/instance: victoria-metrics-cluster
+          useStrictSecurity: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+          storage: null
+        vminsert:
+          replicaCount: 2
+          podDisruptionBudget:
+            maxUnavailable: 1
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ''
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              matchLabelKeys:
+                - pod-template-hash
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: vminsert
+                  app.kubernetes.io/instance: victoria-metrics-cluster
+          useStrictSecurity: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+
+    vmsingle:
+      enabled: false

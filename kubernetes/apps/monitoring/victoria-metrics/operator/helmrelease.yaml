@@ -35,6 +35,10 @@ spec:
       - name: VM_CONFIG_RELOADER_LIMIT_MEMORY
         value: 64Mi
 
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
+
     resources:
       requests:
         cpu: 15m

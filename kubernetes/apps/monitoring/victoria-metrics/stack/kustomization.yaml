@@ -10,3 +10,4 @@ resources:
   - ./prometheusrule.yaml
   - ./hosts.yaml
   - ./helmrelease.yaml
+  - ./vmsingle.yaml
