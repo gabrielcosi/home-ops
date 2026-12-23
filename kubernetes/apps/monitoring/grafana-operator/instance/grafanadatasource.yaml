@@ -33,7 +33,7 @@ spec:
     uid: victorialogs
     type: victoriametrics-logs-datasource
     access: proxy
-    url: http://victoria-logs.monitoring.svc.cluster.local:9428
+    url: http://vlsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:9428
 ---
 apiVersion: grafana.integreatly.org/v1beta1
 kind: GrafanaDatasource

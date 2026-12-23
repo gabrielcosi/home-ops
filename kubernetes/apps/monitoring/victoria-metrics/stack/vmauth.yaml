@@ -49,7 +49,7 @@ spec:
     - paths:
         - /insert/jsonline.*
       static:
-        url: http://victoria-logs.monitoring.svc.cluster.local:9428
+        url: http://vlsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:9428
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMUser
@@ -70,4 +70,4 @@ spec:
     - paths:
         - /insert/jsonline.*
       static:
-        url: http://victoria-logs.monitoring.svc.cluster.local:9428
+        url: http://vlsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:9428

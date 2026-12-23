@@ -444,53 +444,52 @@ spec:
             memory: 100Mi
           limits:
             memory: 256Mi
-        datasource:
-          url: http://vmauth-victoria-metrics-cluster.monitoring.svc.cluster.local:8427
 
-    vmauth:
-      enabled: true
-      spec:
-        replicaCount: 2
-        podDisruptionBudget:
-          maxUnavailable: 1
-        nodeSelector:
-          node-role.kubernetes.io/control-plane: ''
-        topologySpreadConstraints:
-          - maxSkew: 1
-            topologyKey: kubernetes.io/hostname
-            whenUnsatisfiable: DoNotSchedule
-            matchLabelKeys:
-              - pod-template-hash
-            labelSelector:
-              matchLabels:
-                app.kubernetes.io/name: vmauth
-                app.kubernetes.io/instance: victoria-metrics-cluster
-        useStrictSecurity: true
-        resources:
-          requests:
-            cpu: 20m
-            memory: 25Mi
-          limits:
-            memory: 50Mi
-        extraArgs:
-          requestBufferSize: '65536'
-        unauthorizedUserAccessSpec:
-          url_map:
-            - src_paths:
-                - /api/v1/query.*
-                - /api/v1/labels
-                - /api/v1/label/.*
-                - /api/v1/series.*
-                - /api/v1/status/.*
-              url_prefix: http://vmselect-victoria-metrics-cluster.monitoring.svc.cluster.local:8481/select/0/prometheus
-              discover_backend_ips: true
-            - src_paths:
-                - /api/v1/rules.*
-                - /api/v1/alerts.*
-              url_prefix: http://vmalert-victoria-metrics-cluster.monitoring.svc.cluster.local:8080
-            - src_paths:
-                - /select/logsql/.*
-              url_prefix: http://victoria-logs.monitoring.svc.cluster.local:9428
+    internal:
+      vmauth:
+        name: '{{ .fullname }}'
+        spec:
+          replicaCount: 2
+          podDisruptionBudget:
+            maxUnavailable: 1
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ''
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              matchLabelKeys:
+                - pod-template-hash
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: vmauth
+                  app.kubernetes.io/instance: victoria-metrics-cluster
+          useStrictSecurity: true
+          resources:
+            requests:
+              cpu: 20m
+              memory: 25Mi
+            limits:
+              memory: 50Mi
+          extraArgs:
+            requestBufferSize: '65536'
+          unauthorizedUserAccessSpec:
+            discover_backend_ips: true
+            url_map:
+              - src_paths:
+                  - /api/v1/query.*
+                  - /api/v1/labels
+                  - /api/v1/label/.*
+                  - /api/v1/series.*
+                  - /api/v1/status/.*
+                url_prefix: http://vmselect-victoria-metrics-cluster.monitoring.svc.cluster.local:8481/select/0/prometheus
+              - src_paths:
+                  - /api/v1/rules.*
+                  - /api/v1/alerts.*
+                url_prefix: http://vmalert-victoria-metrics-cluster.monitoring.svc.cluster.local:8080
+              - src_paths:
+                  - /select/logsql/.*
+                url_prefix: http://vlsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:9428
 
     vmcluster:
       enabled: true
@@ -584,3 +583,82 @@ spec:
 
     vmsingle:
       enabled: false
+
+    vlsingle:
+      enabled: true
+      spec:
+        retentionPeriod: 1y
+        retentionMaxDiskSpaceUsageBytes: 45GiB
+        nodeSelector:
+          node-role.kubernetes.io/control-plane: ''
+        useStrictSecurity: true
+        resources:
+          requests:
+            cpu: 60m
+            memory: 600Mi
+          limits:
+            memory: 2Gi
+        storage:
+          storageClassName: miroir-local
+          resources:
+            requests:
+              storage: 50Gi
+        syslogSpec:
+          udpListeners:
+            - listenPort: 5514
+              streamFields: '["hostname","app_name"]'
+          tcpListeners:
+            - listenPort: 5514
+              streamFields: '["hostname","app_name"]'
+        extraArgs:
+          syslog.useLocalTimestamp.udp: 'true'
+          syslog.useRemoteIP.udp: 'true'
+          syslog.useRemoteIP.tcp: 'true'
+        serviceSpec:
+          metadata:
+            name: vlsingle-syslog
+            annotations:
+              io.cilium/lb-ipam-ips: '192.168.69.189'
+          spec:
+            type: LoadBalancer
+            ports:
+              - name: syslog-udp
+                port: 514
+                targetPort: 5514
+                protocol: UDP
+              - name: syslog-tcp
+                port: 514
+                targetPort: 5514
+                protocol: TCP
+
+    vlagent:
+      enabled: true
+      spec:
+        k8sCollector:
+          msgFields:
+            - message
+            - msg
+            - log
+            - requestURI
+          decolorizeFields:
+            - _msg
+        useStrictSecurity: true
+        resources:
+          requests:
+            cpu: 20m
+            memory: 128Mi
+          limits:
+            memory: 375Mi
+        extraArgs:
+          fileCollector.glob: /var/run/cilium/hubble/traffic.log,/var/run/cilium/hubble/denied.log,/var/run/cilium/hubble/dns.log
+          fileCollector.extraFields: '{"app":"hubble","kind":"traffic"},{"app":"hubble","kind":"denied"},{"app":"hubble","kind":"dns"}'
+          fileCollector.msgField: flow.l7.dns.query,flow.drop_reason_desc,flow.verdict,agent_event.type
+        volumes:
+          - name: hubble-export
+            hostPath:
+              path: /var/run/cilium/hubble
+              type: DirectoryOrCreate
+        volumeMounts:
+          - name: hubble-export
+            mountPath: /var/run/cilium/hubble
+            readOnly: true

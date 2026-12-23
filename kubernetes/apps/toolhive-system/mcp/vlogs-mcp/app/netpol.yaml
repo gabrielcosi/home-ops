@@ -69,8 +69,8 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: monitoring
-            k8s:app.kubernetes.io/name: victoria-logs-single
-            k8s:app.kubernetes.io/instance: victoria-logs
+            k8s:app.kubernetes.io/name: vlsingle
+            k8s:app.kubernetes.io/instance: victoria-metrics-cluster
       toPorts:
         - ports:
             - port: "9428"

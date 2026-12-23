@@ -2,6 +2,84 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
+  name: vlsingle
+  namespace: monitoring
+spec:
+  description: Restrict vlsingle ingress to its writers, readers, metrics scrapes, the host, and UniFi and NAS syslog.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: victoria-metrics-cluster
+      app.kubernetes.io/name: vlsingle
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics-cluster
+            app.kubernetes.io/name: vlagent
+        - matchLabels:
+            app.kubernetes.io/instance: talos-logs-relay
+            app.kubernetes.io/name: fluent-bit-collector
+        - matchLabels:
+            app.kubernetes.io/name: vmauth
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics-cluster
+            app.kubernetes.io/name: vmagent
+        - matchLabels:
+            app: grafana
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: toolhive-system
+            k8s:app: vlogs-mcp
+      toPorts:
+        - ports:
+            - port: '9428'
+              protocol: TCP
+    - fromEntities:
+        - host
+    - fromCIDRSet:
+        - cidr: 192.168.1.0/24
+        - cidr: 192.168.42.1/32
+      toPorts:
+        - ports:
+            - port: '5514'
+              protocol: UDP
+    - fromCIDRSet:
+        - cidr: 192.168.42.20/32
+      toPorts:
+        - ports:
+            - port: '5514'
+              protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: vlagent
+  namespace: monitoring
+spec:
+  description: Restrict vlagent ingress to metrics scrapes, the host, and its backend.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: victoria-metrics-cluster
+      app.kubernetes.io/name: vlagent
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics-cluster
+            app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: '9429'
+              protocol: TCP
+    - fromEntities:
+        - host
+    - fromCIDR:
+        - 10.43.0.0/16
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
   name: vmagent
   namespace: monitoring
 spec:
@@ -79,6 +157,9 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
             app.kubernetes.io/name: vmselect
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics-cluster
+            app.kubernetes.io/name: vlsingle
     - fromCIDR:
         - 10.43.0.0/16
       icmps:

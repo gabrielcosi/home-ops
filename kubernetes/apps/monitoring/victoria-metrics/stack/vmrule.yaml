@@ -2,11 +2,11 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
-  name: victoria-logs-syslog
+  name: syslog
   namespace: monitoring
 spec:
   groups:
-    - name: victoria-logs.syslog
+    - name: syslog
       type: vlogs
       interval: 5m
       rules:

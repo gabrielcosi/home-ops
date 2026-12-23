@@ -1,0 +1,29 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: talos-logs-relay
+  namespace: monitoring
+spec:
+  description: Restrict the Talos logs relay ingress to its own node and metrics scrapes.
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: talos-logs-relay
+      app.kubernetes.io/name: fluent-bit-collector
+  ingress:
+    - fromEntities:
+        - host
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics-cluster
+            app.kubernetes.io/name: vmagent
+      toPorts:
+        - ports:
+            - port: '2020'
+              protocol: TCP
+    - fromCIDR:
+        - 10.43.0.0/16
+      icmps:
+        - fields:
+            - type: DestinationUnreachable
+              family: IPv4

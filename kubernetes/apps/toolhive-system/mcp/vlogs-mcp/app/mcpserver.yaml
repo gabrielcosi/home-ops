@@ -11,7 +11,7 @@ spec:
     name: mcp-tools
   env:
     - name: VL_INSTANCE_ENTRYPOINT
-      value: http://victoria-logs.monitoring.svc.cluster.local:9428
+      value: http://vlsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:9428
     - name: MCP_SERVER_MODE
       value: http
     - name: MCP_LISTEN_ADDR
