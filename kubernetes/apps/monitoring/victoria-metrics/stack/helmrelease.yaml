@@ -436,6 +436,8 @@ spec:
               url_prefix: http://victoria-logs.monitoring.svc.cluster.local:9428
 
     vmsingle:
+      annotations:
+        helm.sh/resource-policy: keep
       spec:
         retentionPeriod: 90d
         terminationGracePeriodSeconds: 60
