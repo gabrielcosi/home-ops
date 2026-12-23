@@ -61,6 +61,8 @@ spec:
     spec:
       template:
         spec:
+          nodeSelector:
+            node-role.kubernetes.io/control-plane: ''
           containers:
             - name: grafana
               volumeMounts:

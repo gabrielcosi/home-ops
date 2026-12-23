@@ -5,7 +5,7 @@ metadata:
   name: vmagent
   namespace: monitoring
 spec:
-  description: Restrict vmagent ingress to vmauth-ingest, vmalert, its own scrapes, the host, and its backends.
+  description: Restrict vmagent ingress to vmauth-ingest, its own scrapes, the host, and its backends.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: victoria-metrics-cluster
@@ -15,9 +15,6 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: ingest
             app.kubernetes.io/name: vmauth
-        - matchLabels:
-            app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmalert
       toPorts:
         - ports:
             - port: '8429'
@@ -35,9 +32,6 @@ spec:
     - fromEntities:
         - host
     - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmsingle
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
             app.kubernetes.io/name: vminsert
@@ -81,10 +75,7 @@ spec:
             app.kubernetes.io/name: vmauth
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmagent
-        - matchLabels:
-            app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmsingle
+            app.kubernetes.io/name: vminsert
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
             app.kubernetes.io/name: vmselect
@@ -158,7 +149,7 @@ metadata:
   name: vmauth
   namespace: monitoring
 spec:
-  description: Restrict vmauth ingress to grafana, kromgo, metrics scrapes, the host, and its backends.
+  description: Restrict vmauth ingress to metrics readers, metrics scrapes, the host, and its backends.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: victoria-metrics-cluster
@@ -170,6 +161,11 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: kromgo
             app.kubernetes.io/name: kromgo
+        - matchLabels:
+            app: keda-operator
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: rook-ceph
+            k8s:app: rook-ceph-mgr
       toPorts:
         - ports:
             - port: '8427'
@@ -189,7 +185,7 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmsingle
+            app.kubernetes.io/name: vmselect
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
             app.kubernetes.io/name: vmalert
@@ -203,48 +199,10 @@ spec:
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: vmsingle
-  namespace: monitoring
-spec:
-  description: Restrict vmsingle ingress to its writers and readers, the host, and vmalert.
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/instance: victoria-metrics-cluster
-      app.kubernetes.io/name: vmsingle
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmagent
-        - matchLabels:
-            app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmauth
-        - matchLabels:
-            app: keda-operator
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: toolhive-system
-            k8s:app: vmetrics-mcp
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: rook-ceph
-            k8s:app: rook-ceph-mgr
-      toPorts:
-        - ports:
-            - port: '8428'
-              protocol: TCP
-    - fromEntities:
-        - host
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/instance: victoria-metrics-cluster
-            app.kubernetes.io/name: vmalert
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
   name: vminsert
   namespace: monitoring
 spec:
-  description: Restrict vminsert ingress to vmagent, the host, and its backends.
+  description: Restrict vminsert ingress to vmagent, vmalert, the host, and its backends.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: victoria-metrics-cluster
@@ -254,6 +212,9 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
             app.kubernetes.io/name: vmagent
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics-cluster
+            app.kubernetes.io/name: vmalert
       toPorts:
         - ports:
             - port: '8480'
@@ -271,7 +232,7 @@ metadata:
   name: vmselect
   namespace: monitoring
 spec:
-  description: Restrict vmselect ingress to its peers, metrics scrapes, the host, and its backends.
+  description: Restrict vmselect ingress to its peers, vmauth, vmetrics-mcp, metrics scrapes, the host, and its backends.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: victoria-metrics-cluster
@@ -284,6 +245,12 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
             app.kubernetes.io/name: vmselect
+        - matchLabels:
+            app.kubernetes.io/instance: victoria-metrics-cluster
+            app.kubernetes.io/name: vmauth
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: toolhive-system
+            k8s:app: vmetrics-mcp
       toPorts:
         - ports:
             - port: '8481'

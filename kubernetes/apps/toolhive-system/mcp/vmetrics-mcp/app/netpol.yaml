@@ -69,9 +69,9 @@ spec:
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: monitoring
-            k8s:app.kubernetes.io/name: vmsingle
+            k8s:app.kubernetes.io/name: vmselect
             k8s:app.kubernetes.io/instance: victoria-metrics-cluster
       toPorts:
         - ports:
-            - port: "8428"
+            - port: "8481"
               protocol: TCP

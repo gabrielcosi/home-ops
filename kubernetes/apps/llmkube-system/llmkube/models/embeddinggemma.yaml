@@ -195,6 +195,6 @@ spec:
   triggers:
     - type: prometheus
       metadata:
-        serverAddress: http://vmsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:8428
+        serverAddress: http://vmauth-victoria-metrics-cluster.monitoring.svc.cluster.local:8427
         query: vector(3) and on() (sum(kube_deployment_status_replicas_available{namespace="llmkube-system",deployment=~"embeddinggemma-2|embeddinggemma-2-wrk"}) == 0)
         threshold: "1"

@@ -377,8 +377,6 @@ spec:
           memory: 64Mi
 
     vmagent:
-      additionalRemoteWrites:
-        - url: http://vmsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:8428/api/v1/write
       spec:
         selectAllByDefault: true
         maxScrapeInterval: 20s
@@ -448,10 +446,6 @@ spec:
             memory: 256Mi
         datasource:
           url: http://vmauth-victoria-metrics-cluster.monitoring.svc.cluster.local:8427
-        remoteWrite:
-          url: http://vmagent-victoria-metrics-cluster.monitoring.svc.cluster.local:8429/api/v1/write
-        remoteRead:
-          url: http://vmsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:8428
 
     vmauth:
       enabled: true
@@ -484,10 +478,12 @@ spec:
           url_map:
             - src_paths:
                 - /api/v1/query.*
+                - /api/v1/labels
                 - /api/v1/label/.*
                 - /api/v1/series.*
                 - /api/v1/status/.*
-              url_prefix: http://vmsingle-victoria-metrics-cluster.monitoring.svc.cluster.local:8428
+              url_prefix: http://vmselect-victoria-metrics-cluster.monitoring.svc.cluster.local:8481/select/0/prometheus
+              discover_backend_ips: true
             - src_paths:
                 - /api/v1/rules.*
                 - /api/v1/alerts.*
@@ -503,6 +499,12 @@ spec:
         replicationFactor: 2
         downsampling:
           dedupInterval: 20s
+          rules:
+            - periods:
+                - offset: 30d
+                  interval: 5m
+                - offset: 180d
+                  interval: 1h
         vmstorage:
           replicaCount: 3
           minReadySeconds: 30
