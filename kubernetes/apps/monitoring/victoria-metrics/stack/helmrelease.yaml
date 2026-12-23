@@ -642,6 +642,13 @@ spec:
             - requestURI
           decolorizeFields:
             - _msg
+          streamFields:
+            - kubernetes.pod_name
+            - kubernetes.pod_namespace
+            - kubernetes.container_name
+            - kubernetes.pod_labels.app.kubernetes.io/name
+        remoteWriteSettings:
+          maxDiskUsagePerURL: 10GB
         useStrictSecurity: true
         resources:
           requests:
