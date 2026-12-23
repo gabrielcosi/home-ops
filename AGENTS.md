@@ -17,6 +17,7 @@ Homelab infrastructure-as-code. Work from the repo root.
 - `flate` renders and validates the Flux tree; no `helm`/`kustomize`/`flux` binaries needed.
 - `op` (1Password CLI) holds secret material.
 - `kubectl` and `talosctl` default to read-only credentials. Privileged tasks fetch admin credentials from 1Password for each run; use `//talos:admin` or `//kubernetes:admin` for approved changes.
+- When the user grants temporary access with `//kubernetes:grant-access <namespaces|all> <hours>`, use its kubeconfig in `.kube/` for the approved work; never use its pod or exec rights to read Secrets or to act as another ServiceAccount.
 - Commands that print configs or secrets, such as `get mc` or `get secret -o yaml`, run only when the user asks, in a separate Rex block (`rex run --wait -- …`).
 - If the read-only identity hits Forbidden on a new operator's resources, add its API group to the reader ClusterRole in the same change.
 - Metrics, logs and firing alerts: use the `vmetrics-mcp` and `vlogs-mcp` tools, not a port-forward.
@@ -30,11 +31,11 @@ Never change live infrastructure or cluster state. If recovery needs it, ask for
 Forbidden:
 
 - `//bootstrap:cluster` and its stages
-- `//kubernetes`: `admin`, `apply-ks`, `delete-ks`, `sync`, `prune-pods`, `browse-pvc`, `debug-node`, `maintenance`, `view-secret`
+- `//kubernetes`: `admin`, `apply-ks`, `delete-ks`, `sync`, `prune-pods`, `browse-pvc`, `debug-node`, `maintenance`, `view-secret`, `revoke-access`
 - `//talos`: `admin`, `apply-node`, `reboot-node`, `reset-node`, `shutdown-node`, `upgrade-node`, `upgrade-k8s`
-- Credential tasks: `//kubernetes:gen-kubeconfig`, `//talos:gen-talosconfig`
+- Credential tasks: `//kubernetes:gen-kubeconfig`, `//kubernetes:grant-access`, `//talos:gen-talosconfig`
 
-Allowed: `flate test|build|diff`, `//kubernetes:render-local-ks`, `//talos:render-config`, `//talos:validate`, `//talos:apply-node <node> --dry-run`, read-only `kubectl`.
+Allowed: `flate test|build|diff`, `//kubernetes:render-local-ks`, `//talos:render-config`, `//talos:validate`, `//talos:apply-node <node> --dry-run`, `//kubernetes:list-access`, read-only `kubectl`.
 
 ## Validate with `flate`
 

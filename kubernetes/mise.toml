@@ -77,6 +77,85 @@ token="$token" yq -i '.users = [{"name": "reader", "user": {"token": strenv(toke
 mv -f "$cfg" "$KUBECONFIG"
 '''
 
+[tasks.grant-access]
+description = "Issue a temporary kubeconfig with write access to namespaces"
+usage = '''
+arg "<scope>" help="Comma-separated namespaces, or all"
+arg "<hours>" help="Lifetime in hours, 1 to 24"
+'''
+run = '''
+umask 077
+hours="$usage_hours"
+[[ "$hours" =~ ^([1-9]|1[0-9]|2[0-4])$ ]] || { echo "hours must be 1 to 24" >&2; exit 1; }
+if [ "$usage_scope" = all ]; then
+    namespaces="$(kubectl get namespaces -o json | jq -r '.items[].metadata.name')"
+else
+    namespaces="$(tr ',' '\n' <<<"$usage_scope")"
+    for ns in $namespaces; do kubectl get namespace "$ns" >/dev/null; done
+fi
+home="$(head -n1 <<<"$namespaces")"
+id="$(printf '%x' "$(date +%s)")"
+name="access-$id"
+dir="$(dirname "$KUBECONFIG")/.kube"
+tmpdir="$(mktemp -d)"
+cfg="$tmpdir/kubeconfig"
+trap '[ -n "${granted:-}" ] || { kubectl --kubeconfig "$cfg" delete jobs -A -l "temporary-access=$id" --cascade=foreground >/dev/null 2>&1 || true; rm -f "$dir/$name"; }; rm -rf "$tmpdir"' EXIT
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+rules="$(kubectl --kubeconfig "$cfg" api-resources --namespaced=true -o name | jq -Rn '
+    ["get", "list", "watch"] as $read
+    | ($read + ["create", "update", "patch", "delete", "deletecollection"]) as $write
+    | [inputs | select(length > 0) | split(".") | {resource: .[0], group: (.[1:] | join("."))}] as $all
+    | ($all | map(select(.group == "" and .resource != "secrets") | .resource)) as $core
+    | ($all | map(.group) | unique | map(select(. != ""))) as $groups
+    | ($groups | map(select(test("^(rbac\\.authorization\\.k8s\\.io|talos\\.dev|.*fluxcd\\..*|(generators\\.)?external-secrets\\.io)$")))) as $readonly
+    | [
+        {apiGroups: [""], resources: ($core + ["pods/exec", "pods/log", "pods/portforward"]), verbs: $write},
+        {apiGroups: ($groups - $readonly), resources: ["*"], verbs: $write},
+        {apiGroups: $readonly, resources: ["*"], verbs: $read}
+      ] | map(select(.apiGroups | length > 0))')"
+for ns in $namespaces; do
+    uid="$(jq -n --arg name "$name" --arg ns "$ns" --arg id "$id" --arg scope "$usage_scope" --argjson ttl "$((hours * 3600))" '
+        {apiVersion: "batch/v1", kind: "Job",
+         metadata: {name: $name, namespace: $ns, labels: {"temporary-access": $id}, annotations: {"temporary-access-scope": $scope}},
+         spec: {completions: 0, ttlSecondsAfterFinished: $ttl,
+                template: {spec: {restartPolicy: "Never", containers: [{name: "timer", image: "none"}]}}}}' \
+        | kubectl --kubeconfig "$cfg" create -f - -o jsonpath='{.metadata.uid}')"
+    jq -n --arg name "$name" --arg ns "$ns" --arg home "$home" --arg id "$id" --arg uid "$uid" --argjson rules "$rules" '
+        {name: $name, namespace: $ns, labels: {"temporary-access": $id},
+         ownerReferences: [{apiVersion: "batch/v1", kind: "Job", name: $name, uid: $uid}]} as $metadata
+        | {apiVersion: "v1", kind: "List", items: (
+            [{apiVersion: "rbac.authorization.k8s.io/v1", kind: "Role", metadata: $metadata, rules: $rules},
+             {apiVersion: "rbac.authorization.k8s.io/v1", kind: "RoleBinding", metadata: $metadata,
+              roleRef: {apiGroup: "rbac.authorization.k8s.io", kind: "Role", name: $name},
+              subjects: [{kind: "ServiceAccount", name: $name, namespace: $home}]}]
+            + if $ns == $home then [{apiVersion: "v1", kind: "ServiceAccount", metadata: $metadata}] else [] end)}' \
+        | kubectl --kubeconfig "$cfg" create -f - >/dev/null
+done
+token="$(kubectl --kubeconfig "$cfg" create token "$name" -n "$home" --duration="${hours}h")"
+mkdir -p "$dir"
+token="$token" home="$home" yq '.users = [{"name": "access", "user": {"token": strenv(token)}}] | .contexts[0].context.user = "access" | .contexts[0].context.namespace = strenv(home)' "$cfg" > "$dir/$name"
+granted=1
+mise run //kubernetes:list-access
+'''
+
+[tasks.list-access]
+description = "List temporary accesses and remove the kubeconfigs of ended ones"
+run = '''
+dir="$(dirname "$KUBECONFIG")/.kube"
+jobs="$(kubectl get jobs -A -l temporary-access -o json)"
+jq -r --arg dir "$dir" '
+    .items | group_by(.metadata.labels["temporary-access"])[] | .[0] as $job
+    | "\($dir)/\($job.metadata.name)  \($job.metadata.annotations["temporary-access-scope"])  ends \(($job.status.completionTime // $job.metadata.creationTimestamp | fromdateiso8601) + $job.spec.ttlSecondsAfterFinished | todateiso8601)"' <<<"$jobs"
+kubectl get rolebindings -A -l temporary-access -o json | jq -r --argjson jobs "$jobs" '
+    [$jobs.items[].metadata | [.namespace, .name]] as $timed
+    | [.items[].metadata | select([.namespace, .name] | IN($timed[]) | not) | .name] | unique[]
+    | "\(.)  has no timer left, revoke it"'
+for file in "$dir"/access-*; do
+    [ -e "$file" ] || continue
+    jq -e --arg name "${file##*/}" 'any(.items[]; .metadata.name == $name)' <<<"$jobs" >/dev/null || rm -f "$file"
+done
+'''
+
 [tasks.maintenance]
 description = "Interactively silence a node or NAS outage cascade in Alertmanager (auto-expiring; never touches Watchdog)"
 interactive = true
@@ -174,6 +253,19 @@ mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
 for phase in Failed Pending Succeeded; do
     kubectl --kubeconfig "$cfg" delete pods -A --field-selector status.phase="$phase" --ignore-not-found=true
 done
+'''
+
+[tasks.revoke-access]
+description = "Revoke a temporary access, or all of them"
+usage = 'arg "[name]" help="Access to revoke, such as access-1a2b3c"'
+run = '''
+selector='temporary-access'
+[ -z "${usage_name:-}" ] || selector="temporary-access=${usage_name##*access-}"
+tmpdir="$(mktemp -d)"; trap 'rm -rf "$tmpdir"' EXIT
+cfg="$tmpdir/kubeconfig"
+mise run //talos:secrets | mise run //talos:admin-kubeconfig "$cfg"
+kubectl --kubeconfig "$cfg" delete jobs,rolebindings,roles,serviceaccounts -A -l "$selector" --cascade=foreground --ignore-not-found
+mise run //kubernetes:list-access
 '''
 
 [tasks.sync]
