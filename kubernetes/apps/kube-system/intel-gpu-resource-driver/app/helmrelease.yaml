@@ -17,6 +17,7 @@ spec:
       staticPath: /run/cdi
       dynamicPath: /run/cdi
     kubeletPlugin:
-      privileged: true
+      manageBinding:
+        enabled: false
       healthMonitoring:
         enabled: false
