@@ -16,8 +16,6 @@ spec:
               (increase(fluentbit_output_dropped_records_total{job="talos-logs-relay", name="victorialogs"}[30m]) > 0)
               or
               (last_over_time(fluentbit_storage_fs_chunks{job="talos-logs-relay"}[5m]) > 10)
-              or
-              (rate(fluentbit_input_records_total{job="talos-logs-relay", name="talos"}[15m]) == 0)
             )
           for: 15m
           annotations:

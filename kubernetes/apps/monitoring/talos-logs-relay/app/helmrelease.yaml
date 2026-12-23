@@ -12,6 +12,21 @@ spec:
         tag: 1.2.1
         digest: sha256:03d474b17eea6d12fd3dafe4d79e10d50e509df80d66d112acf98aedf72b95fd
   interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+            patch: |
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: talos-logs-relay
+              spec:
+                template:
+                  spec:
+                    hostNetwork: true
+                    dnsPolicy: ClusterFirstWithHostNet
   values:
     fullnameOverride: talos-logs-relay
     serviceAccount:
@@ -19,17 +34,6 @@ spec:
     rbac:
       create: false
     automountServiceAccountToken: false
-    env:
-      - name: NODE_NAME
-        valueFrom:
-          fieldRef:
-            fieldPath: spec.nodeName
-    service:
-      additionalPorts:
-        - name: talos
-          port: 6050
-          containerPort: 6050
-          protocol: TCP
     resources:
       requests:
         cpu: 10m
@@ -45,15 +49,12 @@ spec:
     luaScripts:
       strip_newline.lua: |
         function strip_newline(tag, ts, record)
-          local changed = 0
-          for _, key in ipairs({"msg", "content"}) do
-            local value = record[key]
-            if type(value) == "string" and value:sub(-1) == "\n" then
-              record[key] = value:sub(1, -2)
-              changed = 2
-            end
+          local m = record["msg"]
+          if type(m) == "string" and m:sub(-1) == "\n" then
+            record["msg"] = m:sub(1, -2)
+            return 2, ts, record
           end
-          return changed, ts, record
+          return 0, ts, record
         end
     config:
       service:
@@ -66,7 +67,7 @@ spec:
           - name: tcp
             alias: talos
             tag: talos
-            listen: 0.0.0.0
+            listen: 127.0.0.1
             port: 6050
             buffer_size: 256
             chunk_size: 64
@@ -88,7 +89,6 @@ spec:
           - name: modify
             match: talos
             hard_rename: talos-level level
-            set: node ${NODE_NAME}
         outputs:
           - name: http
             alias: victorialogs

@@ -5,7 +5,7 @@ metadata:
   name: vlsingle
   namespace: monitoring
 spec:
-  description: Restrict vlsingle ingress to its writers, readers, metrics scrapes, the host, and UniFi and NAS syslog.
+  description: Restrict vlsingle ingress to its writers, readers, metrics scrapes, the nodes, and UniFi and NAS syslog.
   endpointSelector:
     matchLabels:
       app.kubernetes.io/instance: victoria-metrics-cluster
@@ -15,9 +15,6 @@ spec:
         - matchLabels:
             app.kubernetes.io/instance: victoria-metrics-cluster
             app.kubernetes.io/name: vlagent
-        - matchLabels:
-            app.kubernetes.io/instance: talos-logs-relay
-            app.kubernetes.io/name: fluent-bit-collector
         - matchLabels:
             app.kubernetes.io/name: vmauth
         - matchLabels:
@@ -34,6 +31,12 @@ spec:
               protocol: TCP
     - fromEntities:
         - host
+    - fromEntities:
+        - remote-node
+      toPorts:
+        - ports:
+            - port: '9428'
+              protocol: TCP
     - fromCIDRSet:
         - cidr: 192.168.1.0/24
         - cidr: 192.168.42.1/32
