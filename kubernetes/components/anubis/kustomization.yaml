@@ -45,15 +45,8 @@ patches:
                 maxHistory: 3
                 install:
                   crds: CreateReplace
-                rollback:
-                  cleanupOnFail: true
                 upgrade:
-                  cleanupOnFail: true
                   crds: CreateReplace
-                  strategy:
-                    name: RemediateOnFailure
-                  remediation:
-                    retries: 2
             target:
               group: helm.toolkit.fluxcd.io
               kind: HelmRelease
