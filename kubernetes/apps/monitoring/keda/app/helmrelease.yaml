@@ -7,7 +7,7 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://registry.xcd.dev/x/kedacore.github.io/charts/keda
+      url: oci://registry.xcd.dev/x/helm/kedacore.github.io/charts/keda
       ref:
         tag: 2.21.2
         digest: sha256:e6f10cc908e4c84bce832da817750c4234af82f8bd257c9ba4e95b9eb9676015

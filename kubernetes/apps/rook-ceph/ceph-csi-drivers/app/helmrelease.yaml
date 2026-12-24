@@ -7,7 +7,7 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://registry.xcd.dev/x/ceph.github.io/ceph-csi-operator/ceph-csi-drivers
+      url: oci://registry.xcd.dev/x/helm/ceph.github.io/ceph-csi-operator/ceph-csi-drivers
       ref:
         tag: 1.1.2
         digest: sha256:b6d33a1713f842ebb679f358c47f788c38b2610f31e61d4d57357558bc3e8033

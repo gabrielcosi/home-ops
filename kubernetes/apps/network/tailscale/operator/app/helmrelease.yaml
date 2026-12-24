@@ -7,7 +7,7 @@ spec:
   chart:
     kind: OCIRepository
     spec:
-      url: oci://registry.xcd.dev/x/pkgs.tailscale.com/helmcharts/tailscale-operator
+      url: oci://registry.xcd.dev/x/helm/pkgs.tailscale.com/helmcharts/tailscale-operator
       ref:
         tag: 1.106.6
         digest: sha256:005747077304928a18d365d2af194859d31b587d0755e927420e6b919f7b3146
