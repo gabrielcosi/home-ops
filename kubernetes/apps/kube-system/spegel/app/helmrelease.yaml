@@ -20,10 +20,12 @@ spec:
       allowPrivilegeEscalation: false
       capabilities:
         drop: ['ALL']
+    service:
+      registry:
+        nodePort: 30020
     serviceMonitor:
       enabled: true
 
     spegel:
+      containerdMirrorAdd: false
       containerdRegistryConfigPath: /etc/cri/conf.d/hosts
-      additionalMirrorTargets:
-        - https://registry.xcd.dev

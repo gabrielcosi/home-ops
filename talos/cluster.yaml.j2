@@ -134,6 +134,13 @@ content: |
     device_ownership_from_security_context = true
 ---
 apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: '*'
+endpoints:
+  - url: http://127.0.0.1:30020
+  - url: https://registry.xcd.dev
+---
+apiVersion: v1alpha1
 kind: RegistryAuthConfig
 name: registry.xcd.dev
 auth: op://k8s/shared/private_registry_auth
