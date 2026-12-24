@@ -71,7 +71,7 @@ spec:
           expr: |-
             (100 - max by (instance, serial_number) (smartctl_device_percentage_used * on (instance, device) group_left (serial_number) smartctl_device))
               / (deriv((max by (instance, serial_number) (smartctl_device_percentage_used * on (instance, device) group_left (serial_number) smartctl_device))[14d:1h]) * 86400 > 0)
-              < 180
+              < 365
           for: 6h
           annotations:
             summary: >-
@@ -81,13 +81,25 @@ spec:
 
         - alert: SmartDeviceWritesIncreased
           expr: |-
-            (
-              avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m])
-                / avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d)
-              > 1.5
-            )
-            and avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m]) * 86400 > 50e9
-            and count_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d) > 3600
+            max_over_time((
+              (
+                avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m])
+                  / avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d)
+                > 1.25
+              )
+              and avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m]) * 86400 > 50e9
+              and count_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d) > 3600
+            )[12h:10m])
+            unless
+            max_over_time((
+              (
+                avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m])
+                  / avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d)
+                > 1.25
+              )
+              and avg_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[7d:10m]) * 86400 > 50e9
+              and count_over_time((max by (instance, serial_number) ((rate(smartctl_device_bytes_written[10m]) < 2e9) * on (instance, device) group_left (serial_number) smartctl_device))[28d:10m] offset 7d) > 3600
+            )[7d:10m] offset 12h)
           for: 1h
           annotations:
             summary: >-
