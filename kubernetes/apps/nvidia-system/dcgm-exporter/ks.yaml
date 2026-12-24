@@ -6,13 +6,11 @@ metadata:
 spec:
   dependsOn:
     - name: nvidia-dra-driver
-      namespace: nvidia-system
     - name: gpu-operator
-      namespace: nvidia-system
   interval: 1h
-  path: ./kubernetes/apps/monitoring/dcgm-exporter/app
+  path: ./kubernetes/apps/nvidia-system/dcgm-exporter/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
     name: dcgm-exporter
-  targetNamespace: monitoring
+  targetNamespace: nvidia-system

@@ -6,6 +6,7 @@ components:
   - ../../components/flux-alerts
 resources:
   - ./namespace.yaml
+  - ./dcgm-exporter/ks.yaml
   - ./gpu-operator/ks.yaml
   - ./lact/ks.yaml
   - ./nvidia-dra-driver/ks.yaml

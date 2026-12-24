@@ -38,9 +38,6 @@ spec:
       enabled: false
     toolkit:
       installDir: /var/lib/nvidia
-      env:
-        - name: NRI_MANAGEMENT_CDI_DEVICE_NAMESPACES
-          value: monitoring
       resources:
         requests:
           cpu: 5m
