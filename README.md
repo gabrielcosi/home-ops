@@ -95,14 +95,16 @@ graph TD
 
 - **OS & etcd** — 480 GB Micron 5300/5400 PRO SATA SSD (power-loss protection)
 - **Rook-Ceph** — 1 TB Samsung 990 PRO NVMe (2280)
-- **Miroir** — 256 GB SK hynix BC511 NVMe, replicated with DRBD
+- **Miroir** — 256 GB SK hynix BC511 NVMe, local and DRBD-replicated volumes
 - **Network** — Mellanox ConnectX-4 Lx dual-port SFP+ — 2 × 10 G LACP (1 G onboard unused)
 
 **Minisforum MS-02 (Core Ultra 9 285HX, 24C/24T) · 96 GB DDR5 · Talos / Kubernetes**
 
 - **GPU** — NVIDIA RTX PRO 4000 Blackwell SFF, 24 GB
-- **OS & Miroir** — 1 TB SK hynix Platinum P41 NVMe
-- **Network** — 10 G Realtek RTL8127 + 2.5 G Intel I226-LM, active-backup bond
+- **GPU** — NVIDIA RTX PRO 2000 Blackwell, 16 GB
+- **OS** — 1 TB SK hynix Platinum P41 NVMe
+- **Miroir** — 2 TB Samsung 9100 PRO NVMe
+- **Network** — Intel X710 dual-port SFP+ — 2 × 10 G LACP (Realtek and I226 onboard disabled)
 
 ### Storage
 
