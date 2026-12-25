@@ -86,7 +86,7 @@ spec:
             readOnly: true
       mise:
         type: image
-        image: ghcr.io/jdx/mise:2026.12.12@sha256:3119e488a7f5f3b7eee6d31dda8ce7f78709bdc3c84c17619ee8c9dbcc59cd3e
+        image: ghcr.io/jdx/mise:2026.12.18@sha256:df972b961bd7bd70fa65602b3e0ab170921af3e541a41ae1e54f0b86f94c7760
         globalMounts:
           - path: /opt/mise
             subPath: usr/local/bin
