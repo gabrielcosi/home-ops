@@ -68,10 +68,9 @@ spec:
       main:
         annotations:
           gatus.home-operations.com/endpoint: |
-            url: https://registry.xcd.dev/v2/
+            url: https://registry.xcd.dev/readyz
             conditions:
-              - '[STATUS] == 401'
-              - '[BODY].errors[0].code == UNAUTHORIZED'
+              - '[STATUS] == 200'
         hostnames:
           - 'registry.xcd.dev'
         parentRefs:
@@ -85,3 +84,13 @@ spec:
     serviceMonitor:
       main:
         enabled: true
+
+    prometheusRule:
+      enabled: true
+
+    dashboard:
+      enabled: true
+      grafanaOperator:
+        enabled: true
+        matchLabels:
+          dashboards: grafana
