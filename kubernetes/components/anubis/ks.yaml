@@ -8,14 +8,11 @@ spec:
     labels:
       app.kubernetes.io/name: &app ${APP}
   interval: 1h
-  path: ./kubernetes/components/anubis/base/anubis
+  path: ./kubernetes/components/anubis/app
   postBuild:
     substitute:
       APP: *app
-      APP_NAMESPACE: ${APP_NAMESPACE}
       ANUBIS_TARGET: ${ANUBIS_TARGET}
-      ANUBIS_DIFFICULTY: '${ANUBIS_DIFFICULTY:="4"}'
-      ANUBIS_ALLOW_PATH_REGEX: '${ANUBIS_ALLOW_PATH_REGEX:=^/-anubis-extra-paths-disabled-}'
   prune: true
   retryInterval: 2m
   sourceRef:

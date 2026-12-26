@@ -70,6 +70,37 @@ spec:
           - type: ban
             duration: 4h
         on_success: break
+      scenarios:
+        anubis-repeated-solves.yaml: |
+          type: leaky
+          name: custom/anubis-repeated-solves
+          description: "Detect an IP that keeps solving Anubis challenges"
+          filter: "evt.Meta.log_type == 'http_access-log' && evt.Meta.http_status == '302' && evt.Parsed.request startsWith '/.within.website/x/cmd/anubis/api/pass-challenge'"
+          groupby: evt.Meta.source_ip
+          capacity: 5
+          leakspeed: 12m
+          blackhole: 5m
+          labels:
+            service: http
+            behavior: "http:crawl"
+            label: "Anubis repeated solves"
+            confidence: 3
+            spoofable: 0
+            remediation: true
+        anubis-honeypot.yaml: |
+          type: trigger
+          name: custom/anubis-honeypot
+          description: "Detect a client that follows the hidden Anubis honeypot link"
+          filter: "evt.Meta.log_type == 'http_access-log' && evt.Parsed.request startsWith '/.within.website/x/cmd/anubis/api/honeypot/'"
+          groupby: evt.Meta.source_ip
+          blackhole: 5m
+          labels:
+            service: http
+            behavior: "http:crawl"
+            label: "Anubis honeypot"
+            confidence: 3
+            spoofable: 0
+            remediation: true
     container_runtime: containerd
     image:
       repository: ghcr.io/crowdsecurity/crowdsec

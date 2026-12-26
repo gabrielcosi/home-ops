@@ -5,7 +5,7 @@ metadata:
   name: gabrielcosi
 spec:
   components:
-    - ../../../../components/anubis
+    - ../../../../components/anubis/helmrelease
     - ../../../../components/dragonfly/dedicated
   dependsOn:
     - name: dragonfly-operator
@@ -30,6 +30,4 @@ spec:
     substitute:
       APP: gabrielcosi
       APP_NAMESPACE: portfolio
-      ANUBIS_DRAGONFLY_DB: '12'
       ANUBIS_TARGET: http://gabrielcosi.portfolio.svc.cluster.local:3000
-      ANUBIS_ALLOW_PATH_REGEX: '^/(rss\.xml|atom\.xml|feed\.xml|index\.xml|feed\.atom|index\.rss|feed/?|rss/?|rss/feed\.xml)'

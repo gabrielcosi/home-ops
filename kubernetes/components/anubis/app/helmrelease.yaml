@@ -25,14 +25,14 @@ spec:
               tag: v1.29.1@sha256:077444e53e9b6b92ed8c6a71074b5327911109a6a8e1c87b57aa8ef03919f76d
             env:
               BIND: ":8080"
+              COOKIE_EXPIRATION_TIME: "24h"
               COOKIE_HTTP_ONLY: "true"
               COOKIE_PARTITIONED: "false"
               COOKIE_SAME_SITE: Lax
-              DIFFICULTY: '${ANUBIS_DIFFICULTY:="4"}'
               ED25519_PRIVATE_KEY_HEX:
                 valueFrom:
                   secretKeyRef:
-                    name: ${APP}-anubis-key
+                    name: ${APP}-anubis
                     key: ED25519_PRIVATE_KEY_HEX
               JWT_RESTRICTION_HEADER: User-Agent
               METRICS_BIND: ":9090"
@@ -96,7 +96,7 @@ spec:
     persistence:
       policy:
         type: secret
-        name: ${APP}-anubis-dragonfly
+        name: ${APP}-anubis
         items:
           - key: policy.yaml
             path: policy.yaml

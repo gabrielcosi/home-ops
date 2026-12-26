@@ -7,7 +7,7 @@ spec:
   components:
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup
-    - ../../../../components/anubis
+    - ../../../../components/anubis/httproute
     - ../../../../components/dragonfly/dedicated
   dependsOn:
     - name: cloudnative-pg-catalog
@@ -44,7 +44,6 @@ spec:
     substitute:
       APP: forgejo
       APP_NAMESPACE: forgejo
-      ANUBIS_DRAGONFLY_DB: '10'
       ANUBIS_TARGET: http://forgejo-http.forgejo.svc.cluster.local:3000
       DRAGONFLY_PASSWORD_KEY: dragonfly_auth
       KOPIUR_CAPACITY: "10Gi"
