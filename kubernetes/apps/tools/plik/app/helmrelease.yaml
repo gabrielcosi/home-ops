@@ -33,7 +33,7 @@ spec:
           app:
             image:
               repository: mirror.gcr.io/rootgg/plik
-              tag: 1.5.0@sha256:acfff971808e1aaec1964f13f97391c16bd4d54933c7c39a462795eea4f944e6
+              tag: 1.5.1@sha256:677ed6b518b2354ff0cd8e99577e6faae1a19177b75c86295121ef68e844c5c3
             envFrom:
               - secretRef:
                   name: plik-oidc-credentials
