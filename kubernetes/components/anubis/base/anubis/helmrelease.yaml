@@ -26,12 +26,15 @@ spec:
             env:
               BIND: ":8080"
               COOKIE_HTTP_ONLY: "true"
+              COOKIE_PARTITIONED: "false"
+              COOKIE_SAME_SITE: Lax
               DIFFICULTY: '${ANUBIS_DIFFICULTY:="4"}'
               ED25519_PRIVATE_KEY_HEX:
                 valueFrom:
                   secretKeyRef:
                     name: ${APP}-anubis-key
                     key: ED25519_PRIVATE_KEY_HEX
+              JWT_RESTRICTION_HEADER: User-Agent
               METRICS_BIND: ":9090"
               OG_EXPIRY_TIME: "24h"
               OG_PASSTHROUGH: "true"
