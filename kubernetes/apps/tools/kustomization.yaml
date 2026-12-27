@@ -12,6 +12,7 @@ resources:
   - ./freeze-frame/ks.yaml
   - ./it-tools/ks.yaml
   - ./miniflux/ks.yaml
+  - ./orbit/ks.yaml
   - ./outline/ks.yaml
   - ./plik/ks.yaml
   - ./renovate-operator/ks.yaml
