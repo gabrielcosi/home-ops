@@ -114,13 +114,7 @@ agentgateway:
       - name: anthropic/claude-haiku-5-5
         provider:
           reference: anthropic
-      - name: anthropic/claude-opus-5-5
-        provider:
-          reference: anthropic
       - name: anthropic/claude-opus-5-6
-        provider:
-          reference: anthropic
-      - name: anthropic/claude-sonnet-5-5
         provider:
           reference: anthropic
       - name: anthropic/claude-sonnet-5-6
@@ -222,10 +216,10 @@ agentgateway:
       - name: proxyapi/claude-haiku-5-5
         provider:
           reference: proxyapi-claude
-      - name: proxyapi/claude-opus-5-5
+      - name: proxyapi/claude-opus-5-6
         provider:
           reference: proxyapi-claude
-      - name: proxyapi/claude-sonnet-5-5
+      - name: proxyapi/claude-sonnet-5-6
         provider:
           reference: proxyapi-claude
       - name: proxyapi/gpt-6-luna
