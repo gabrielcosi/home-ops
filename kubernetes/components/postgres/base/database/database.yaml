@@ -6,5 +6,6 @@ metadata:
 spec:
   cluster:
     name: shared-pg
+  extensions: ${DATABASE_EXTENSIONS}
   name: ${APP}
   owner: ${DATABASE_OWNER:=${APP}}

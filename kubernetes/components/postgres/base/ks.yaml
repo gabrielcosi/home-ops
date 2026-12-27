@@ -27,4 +27,6 @@ spec:
   postBuild:
     substitute:
       APP: ${APP}
+      DATABASE_EXTENSIONS: |
+        ${DATABASE_EXTENSIONS:=[]}
       DATABASE_OWNER: ${DATABASE_OWNER:=${APP}}

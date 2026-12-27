@@ -1,0 +1,160 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: silo
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.5.2
+        digest: sha256:81aab42275a1cbb1f627d1eda582c76a9f156437868876db83bef20b6d857c70
+  interval: 1h
+  values:
+    controllers:
+      silo:
+        annotations:
+          reloader.stakater.com/auto: 'true'
+        pod:
+          terminationGracePeriodSeconds: 120
+          resourceClaims:
+            - name: gpu
+              resourceClaimTemplateName: silo-gpu
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            supplementalGroups:
+              - 44
+              - 104
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          app:
+            image:
+              repository: ghcr.io/home-operations/silo-server
+              tag: 0.24.2@sha256:e9c005eeb7b92cb0967a5be75624c69aeaf6285646d47501812cc66bba4a7a47
+            env:
+              TZ: Europe/Berlin
+              SILO_PUBLIC_URL: https://watch.xcd.dev
+              SILO_CONFIG_FILE: /etc/silo/config.yaml
+              SILO_TRUSTED_PROXIES: 10.42.0.0/16
+              SILO_METRICS_LISTEN: 0.0.0.0:9090
+              SILO_AUDIOBOOKSHELF_ENABLED: 'false'
+              SILO_JELLYFIN_ENABLED: 'false'
+              SILO_LAN_DISCOVERY: 'false'
+              SILO_BACKUP_ENABLED: 'false'
+              SILO_NET_TCP_CONGESTION: 'off'
+              SILO_NET_TCP_SEND_BUFFER: 'off'
+              SECRET_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-secrets
+                    key: SECRET_KEY
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-postgres
+                    key: url
+              OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: silo-oidc-credentials
+                    key: client_secret
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: &port 8080
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/ready
+                    port: *port
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/health
+                    port: *port
+                  periodSeconds: 10
+                  failureThreshold: 120
+            resources:
+              claims:
+                - name: gpu
+              requests:
+                cpu: 25m
+                memory: 512Mi
+              limits:
+                memory: 8Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+
+    service:
+      app:
+        ports:
+          http:
+            primary: true
+            port: *port
+          metrics:
+            port: 9090
+
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: metrics
+
+    route:
+      app:
+        hostnames:
+          - 'watch.xcd.dev'
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+
+    persistence:
+      config:
+        type: configMap
+        name: silo-config
+        globalMounts:
+          - path: /etc/silo/config.yaml
+            subPath: config.yaml
+            readOnly: true
+
+      data:
+        existingClaim: silo
+        globalMounts:
+          - path: /config
+
+      media:
+        type: nfs
+        server: tank.internal
+        path: /mnt/home-pool/library
+        globalMounts:
+          - path: /media
+            readOnly: true
+
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

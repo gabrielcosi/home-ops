@@ -2,13 +2,16 @@
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDOIDCClient
 metadata:
-  name: jellyfin
+  name: silo
 spec:
-  name: Jellyfin
-  clientID: jellyfin
+  name: Silo
+  clientID: silo
+  logo:
+    autoGenerate: false
+    logoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/silo-server.svg
   launchUrl: https://watch.xcd.dev
   callbackUrls:
-    - https://watch.xcd.dev/sso/OID/redirect/pocket-id
+    - https://watch.xcd.dev/api/v2/auth/oauth/callback
   pkceEnabled: true
   skipConsent: true
   deviceCodeEnabled: false
@@ -22,8 +25,8 @@ spec:
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUserGroup
 metadata:
-  name: jellyfin-users
+  name: silo-users
 spec:
-  friendlyName: Jellyfin Users
+  friendlyName: Silo Users
   allowedOIDCClients:
-    - name: jellyfin
+    - name: silo

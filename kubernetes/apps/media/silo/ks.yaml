@@ -2,27 +2,35 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: jellyfin
+  name: silo
 spec:
   dependsOn:
     - name: keda
       namespace: monitoring
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: cloudnative-pg
+      namespace: cnpg-system
+    - name: shared-pg
+      namespace: database
     - name: pocket-id
       namespace: identity-system
   components:
+    - ../../../../components/gpu
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup
     - ../../../../components/keda/nfs
+    - ../../../../components/postgres/pass
   interval: 1h
-  path: ./kubernetes/apps/media/jellyfin/app
+  path: ./kubernetes/apps/media/silo/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
-    name: jellyfin
+    name: silo
   targetNamespace: media
   postBuild:
     substitute:
-      APP: jellyfin
+      APP: silo
+      DATABASE_EXTENSIONS: '[{"name":"vector"}]'
+      DATABASE_HOST: shared-pg-rw.database.svc.cluster.local
       KOPIUR_CAPACITY: "10Gi"
