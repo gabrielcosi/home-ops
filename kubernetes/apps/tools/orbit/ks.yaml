@@ -7,12 +7,7 @@ spec:
   components:
     - ../../../../components/kopiur/restore
     - ../../../../components/kopiur/backup
-    - ../../../../components/postgres/pass
   dependsOn:
-    - name: cloudnative-pg
-      namespace: cnpg-system
-    - name: shared-pg
-      namespace: database
     - name: rook-ceph-cluster
       namespace: rook-ceph
     - name: pocket-id
@@ -32,5 +27,4 @@ spec:
   postBuild:
     substitute:
       APP: orbit
-      DATABASE_HOST: shared-pg-rw.database.svc.cluster.local
       KOPIUR_CAPACITY: "1Gi"
