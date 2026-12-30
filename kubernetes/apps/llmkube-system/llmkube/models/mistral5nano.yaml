@@ -87,7 +87,7 @@ spec:
       failureThreshold: 3
   modelCache:
     storageClassName: miroir-local
-    size: 60Gi
+    size: 70Gi
     runtimeCache:
       enabled: true
       mountPath: /runtime-cache
