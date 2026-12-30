@@ -16,7 +16,7 @@ model_aliases:
 
 fallback_providers:
   - provider: custom:agentgateway
-    model: llmkube/qwen3.8-flash-next
+    model: llmkube/mistral-5-nano
 
 model_catalog:
   enabled: false

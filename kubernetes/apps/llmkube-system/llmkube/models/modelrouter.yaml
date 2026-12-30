@@ -28,10 +28,9 @@ spec:
       resolution: endpoint
       balancing:
         mode: LoadAware
-    - name: qwen3-8-flash-next
-      displayName: qwen3.8-flash-next
+    - name: mistral-5-nano
       inferenceServiceRef:
-        name: qwen3-8-flash-next
+        name: mistral-5-nano
     - name: qwen3-tts
       inferenceServiceRef:
         name: qwen3-tts

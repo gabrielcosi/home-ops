@@ -19,7 +19,7 @@ agentgateway:
                 tokens_day: 200000000
             allowedModels:
               - llmkube/embeddinggemma-2
-              - llmkube/qwen3.8-flash-next
+              - llmkube/mistral-5-nano
               - opencode/deepseek-v4.1-flash
               - opencode/glm-5.3-flash
               - anthropic/claude-opus-5-6
@@ -33,7 +33,7 @@ agentgateway:
                 requests_minute: 75
                 tokens_day: 40000000
             allowedModels:
-              - llmkube/qwen3.8-flash-next
+              - llmkube/mistral-5-nano
               - opencode/deepseek-v4.1-flash
           - key: $agentgateway_key_hermes
             metadata:
@@ -42,7 +42,7 @@ agentgateway:
                 requests_minute: 30
                 tokens_day: 25000000
             allowedModels:
-              - llmkube/qwen3.8-flash-next
+              - llmkube/mistral-5-nano
               - opencode/mimo-v2.6-flash
           - key: $agentgateway_key_n8n
             metadata:
@@ -61,8 +61,8 @@ agentgateway:
             allowedModels:
               - llmkube/cohere-transcribe-2
               - llmkube/embeddinggemma-2
+              - llmkube/mistral-5-nano
               - llmkube/qwen3-tts
-              - llmkube/qwen3.8-flash-next
           - key: $agentgateway_key_memini
             metadata:
               name: memini
@@ -85,7 +85,7 @@ agentgateway:
               limits:
                 requests_minute: 20
             allowedModels:
-              - llmkube/qwen3.8-flash-next
+              - llmkube/mistral-5-nano
             budgets:
               - name: session
                 limit:

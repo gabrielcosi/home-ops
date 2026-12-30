@@ -8,10 +8,10 @@ resources:
   - ./embeddinggemma.yaml
   - ./externalsecret.yaml
   - ./grafanadashboard.yaml
+  - ./mistral5nano.yaml
   - ./modelrouter.yaml
   - ./netpol.yaml
   - ./pool.yaml
   - ./prometheusrule.yaml
-  - ./qwen38flashnext.yaml
   - ./qwen3tts.yaml
   - ./vmrule.yaml

@@ -43,7 +43,7 @@ spec:
               ENABLE_OLLAMA_API: false
               ENABLE_OPENAI_API: true
               OPENAI_API_BASE_URL: 'http://agentgateway.ai.svc.cluster.local:4000/v1'
-              SYSTEM_MODEL_EXTERNAL: llmkube/qwen3.8-flash-next
+              SYSTEM_MODEL_EXTERNAL: llmkube/mistral-5-nano
               DEFAULT_MODEL_METADATA: '{"capabilities": {"web_search": true}, "defaultFeatureIds": ["web_search"]}'
               DEFAULT_PROMPT_SUGGESTIONS: 'null'
               ENABLE_FOLLOW_UP_GENERATION: false

@@ -132,10 +132,10 @@ agentgateway:
       - name: llmkube/embeddinggemma-2
         provider:
           reference: llmkube
-      - name: llmkube/qwen3-tts
+      - name: llmkube/mistral-5-nano
         provider:
           reference: llmkube
-      - name: llmkube/qwen3.8-flash-next
+      - name: llmkube/qwen3-tts
         provider:
           reference: llmkube
       - name: opencode/deepseek-v4-pro

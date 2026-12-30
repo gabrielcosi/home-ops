@@ -2,17 +2,17 @@
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: Model
 metadata:
-  name: qwen3-8-flash-next
+  name: mistral-5-nano
 spec:
-  source: s3://models/swift-1.5-flash-next/v1
+  source: s3://models/mistral-5-nano-openuncensored/v1
   sourceSecretRef:
     name: models-s3
   format: custom
-  quantization: IQ3_S
+  quantization: MXFP4
   files:
-    - Swift-1.5-Flash-Next-abliterated-IQ3_S.basalt
+    - Mistral-5-Nano-Preview-OpenUncensored-MXFP4.basalt
   fileSha256:
-    Swift-1.5-Flash-Next-abliterated-IQ3_S.basalt: "753cb7c4824f7438e9578ac02eb5da9c36a006be76f1ca72615ba6df635b1878"
+    Mistral-5-Nano-Preview-OpenUncensored-MXFP4.basalt: "3628af0846e30b5f80f1e91016b726ac72eb7a1851d15cb3476b9b97e7a75c03"
   hardware:
     accelerator: cuda
     gpu:
@@ -26,9 +26,9 @@ spec:
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
 metadata:
-  name: qwen3-8-flash-next
+  name: mistral-5-nano
 spec:
-  modelRef: qwen3-8-flash-next
+  modelRef: mistral-5-nano
   runtime: generic
   stageModel: true
   image: ghcr.io/gabrielcosi/containers/basalt:v0.12.0@sha256:eb743b6b622d60138f1bf6fa337357234e23a3f1498f248dc12a04a5ea837797 # renovate: docker=ghcr.io/gabrielcosi/containers/basalt
@@ -41,38 +41,32 @@ spec:
     - --port
     - "8080"
     - --alias
-    - qwen3-8-flash-next
+    - mistral-5-nano
     - --allowed-host
     - .llmkube-system.svc.cluster.local
     - --max-context
-    - "262144"
+    - "1048576"
     - --fit-max-tokens
     - --max-running
-    - "4"
+    - "8"
     - --kv
     - int8
     - --vision
     - dynamic
     - --resident-budget-gib
     - "2"
-    - --prompt-cache
-    - "2"
     - --pool-workers
     - "4"
-    - --conversation-cache-mib
-    - "0"
     - --conversation-cache-disk-mib
     - "38912"
+    - --conversation-cache-disk-queue-mib
+    - "8192" # fits a 1M-token conversation until https://github.com/jesdga95/basalt/pull/5207
     - --temperature
     - "1.0"
     - --top-p
-    - "0.95"
-    - --top-k
-    - "20"
+    - "1.0"
     - --min-p
-    - "0"
-    - --reasoning-effort
-    - medium
+    - "0.005"
   env:
     - name: HOME
       value: /runtime-cache
@@ -93,7 +87,7 @@ spec:
       failureThreshold: 3
   modelCache:
     storageClassName: miroir-local
-    size: 90Gi
+    size: 60Gi
     runtimeCache:
       enabled: true
       mountPath: /runtime-cache
