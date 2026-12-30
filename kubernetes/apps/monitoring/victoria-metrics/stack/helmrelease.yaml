@@ -409,7 +409,7 @@ spec:
         useStrictSecurity: true
         resources:
           requests:
-            cpu: 200m
+            cpu: 225m
             memory: 275Mi
           limits:
             memory: 650Mi
@@ -552,8 +552,8 @@ spec:
           useStrictSecurity: true
           resources:
             requests:
-              cpu: 50m
-              memory: 256Mi
+              cpu: 150m
+              memory: 400Mi
             limits:
               memory: 2Gi
           storage: null
@@ -576,7 +576,7 @@ spec:
           useStrictSecurity: true
           resources:
             requests:
-              cpu: 50m
+              cpu: 175m
               memory: 256Mi
             limits:
               memory: 1Gi
@@ -595,7 +595,7 @@ spec:
         resources:
           requests:
             cpu: 60m
-            memory: 600Mi
+            memory: 700Mi
           limits:
             memory: 2Gi
         storage:
