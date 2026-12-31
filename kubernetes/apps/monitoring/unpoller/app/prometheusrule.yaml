@@ -43,17 +43,6 @@ spec:
           labels:
             severity: warning
 
-        - alert: UniFiDeviceMemoryLeak
-          expr: |-
-            predict_linear(unpoller_device_memory_utilization_ratio[12h], 24 * 3600) > 0.95
-              and unpoller_device_memory_utilization_ratio > 0.85
-          for: 1h
-          annotations:
-            summary: >-
-              UniFi device {{ $labels.name }} is trending toward memory exhaustion within 24 hours
-          labels:
-            severity: warning
-
         - alert: UniFiControllerUnreachable
           expr: |-
             unpoller_controller_up == 0
