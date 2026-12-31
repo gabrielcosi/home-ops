@@ -47,8 +47,6 @@ rules:
 context:
   - path: AGENTS.md
     description: Repository layout, file naming, Flux app shape, secrets and pinning conventions.
-comments:
-  summary: .agents/kritika/summary.md.tmpl
 tools:
   "aqua:home-operations/flate": "v0.8.3" # renovate: github-releases=home-operations/flate
   "aqua:google/go-containerregistry": "v0.22.1" # renovate: github-releases=google/go-containerregistry
