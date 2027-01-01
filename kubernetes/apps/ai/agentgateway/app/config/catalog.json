@@ -466,37 +466,6 @@
             ]
           }
         },
-        "glm-5.3-fast": {
-          "name": "GLM-5.3 Fast",
-          "rates": {
-            "input": "2.8",
-            "output": "8.8",
-            "cacheRead": "0.52"
-          },
-          "limits": {
-            "context": 1000000,
-            "output": 131072
-          },
-          "modalities": {
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": true,
-            "reasoning": true
-          },
-          "reasoning": {
-            "effort": [
-              "low",
-              "high",
-              "max"
-            ]
-          }
-        },
         "glm-5.3-flash": {
           "name": "GLM-5.3-Flash",
           "rates": {
@@ -683,39 +652,6 @@
             "output": "10",
             "cacheRead": "0.2",
             "cacheWrite": "2"
-          },
-          "limits": {
-            "context": 1048576,
-            "output": 1048576
-          },
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "capabilities": {
-            "toolCall": true,
-            "reasoning": true
-          },
-          "reasoning": {
-            "effort": [
-              "low",
-              "high",
-              "max"
-            ]
-          }
-        },
-        "kimi-k3.1-pro-fast": {
-          "name": "Kimi K3.1 Pro Fast",
-          "rates": {
-            "input": "4",
-            "output": "20",
-            "cacheRead": "0.4",
-            "cacheWrite": "4"
           },
           "limits": {
             "context": 1048576,

@@ -150,9 +150,6 @@ agentgateway:
       - name: opencode/glm-5.3
         provider:
           reference: opencode
-      - name: opencode/glm-5.3-fast
-        provider:
-          reference: opencode
       - name: opencode/glm-5.3-flash
         provider:
           reference: opencode
@@ -169,9 +166,6 @@ agentgateway:
         provider:
           reference: opencode
       - name: opencode/kimi-k3.1-pro
-        provider:
-          reference: opencode
-      - name: opencode/kimi-k3.1-pro-fast
         provider:
           reference: opencode
       - name: opencode/kimi-k3.2-flash
