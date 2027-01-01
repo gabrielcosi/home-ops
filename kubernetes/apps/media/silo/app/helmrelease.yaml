@@ -42,6 +42,7 @@ spec:
               TZ: Europe/Berlin
               SILO_PUBLIC_URL: https://watch.xcd.dev
               SILO_CONFIG_FILE: /etc/silo/config.yaml
+              SILO_TRANSCODE_NODES_FILE: /etc/silo/nodes.yaml
               SILO_TRUSTED_PROXIES: 10.42.0.0/16
               SILO_METRICS_LISTEN: 0.0.0.0:9090
               SILO_AUDIOBOOKSHELF_ENABLED: 'false'
@@ -138,8 +139,14 @@ spec:
         type: configMap
         name: silo-config
         globalMounts:
-          - path: /etc/silo/config.yaml
-            subPath: config.yaml
+          - path: /etc/silo
+            readOnly: true
+
+      keys:
+        type: secret
+        name: silo-secrets
+        globalMounts:
+          - path: /keys
             readOnly: true
 
       data:

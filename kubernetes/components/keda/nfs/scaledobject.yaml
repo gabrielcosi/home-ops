@@ -11,11 +11,11 @@ spec:
   pollingInterval: 5
   cooldownPeriod: 0
   minReplicaCount: 0
-  maxReplicaCount: 1
+  maxReplicaCount: ${ZEROSCALER_REPLICAS:=1}
   triggers:
     - type: prometheus
       metadata:
         serverAddress: http://vmauth-victoria-metrics-cluster.monitoring.svc.cluster.local:8427
         metricName: ${ZEROSCALER_METRIC_NAME:=probe_success}
-        query: ${ZEROSCALER_METRIC_NAME:=probe_success}{job="${ZEROSCALER_JOB_NAME:=nfs_probe}"} == 1
+        query: (${ZEROSCALER_METRIC_NAME:=probe_success}{job="${ZEROSCALER_JOB_NAME:=nfs_probe}"} == 1) * ${ZEROSCALER_REPLICAS:=1}
         threshold: "1"
