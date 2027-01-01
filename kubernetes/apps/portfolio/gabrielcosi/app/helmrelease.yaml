@@ -39,6 +39,12 @@ spec:
             image:
               repository: registry.xcd.dev/gabrielcosi/gabrielcosi.dev
               tag: latest@sha256:c2f807a70a6943be3e51bd8f0ca6a63755b6f87b8170430552a99bc8801c598b
+            env:
+              REDIS_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: gabrielcosi-dragonfly
+                    key: url
             envFrom:
               - secretRef:
                   name: gabrielcosi-secrets
