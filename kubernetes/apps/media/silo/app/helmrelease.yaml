@@ -47,6 +47,7 @@ spec:
               SILO_AUDIOBOOKSHELF_ENABLED: 'false'
               SILO_JELLYFIN_ENABLED: 'false'
               SILO_LAN_DISCOVERY: 'false'
+              SILO_SIGNUP_ENABLED: 'false'
               SILO_BACKUP_ENABLED: 'false'
               SILO_NET_TCP_CONGESTION: 'off'
               SILO_NET_TCP_SEND_BUFFER: 'off'
