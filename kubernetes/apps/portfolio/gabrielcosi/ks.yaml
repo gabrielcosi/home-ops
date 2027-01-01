@@ -6,18 +6,11 @@ metadata:
 spec:
   components:
     - ../../../../components/anubis/helmrelease
-    - ../../../../components/dragonfly/dedicated
     - ../../../../components/dragonfly/shared
   dependsOn:
     - name: dragonfly
       namespace: database
-    - name: dragonfly-operator
-      namespace: dragonfly-system
   healthChecks:
-    - apiVersion: dragonflydb.io/v1alpha1
-      kind: Dragonfly
-      name: gabrielcosi-dragonfly
-      namespace: portfolio
     - apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       name: gabrielcosi
