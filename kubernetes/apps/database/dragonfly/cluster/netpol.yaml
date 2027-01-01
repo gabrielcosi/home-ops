@@ -28,6 +28,9 @@ spec:
             k8s:io.kubernetes.pod.namespace: media
             k8s:app.kubernetes.io/name: silo
         - matchLabels:
+            k8s:io.kubernetes.pod.namespace: portfolio
+            k8s:app.kubernetes.io/name: gabrielcosi
+        - matchLabels:
             k8s:app.kubernetes.io/controller: anubis
           matchExpressions:
             - key: k8s:io.kubernetes.pod.namespace

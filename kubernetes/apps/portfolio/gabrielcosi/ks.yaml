@@ -7,7 +7,10 @@ spec:
   components:
     - ../../../../components/anubis/helmrelease
     - ../../../../components/dragonfly/dedicated
+    - ../../../../components/dragonfly/shared
   dependsOn:
+    - name: dragonfly
+      namespace: database
     - name: dragonfly-operator
       namespace: dragonfly-system
   healthChecks:
@@ -30,4 +33,5 @@ spec:
     substitute:
       APP: gabrielcosi
       APP_NAMESPACE: portfolio
+      DRAGONFLY_DB: '6'
       ANUBIS_TARGET: http://gabrielcosi.portfolio.svc.cluster.local:3000
