@@ -38,7 +38,7 @@ spec:
           app:
             image:
               repository: ghcr.io/music-assistant/server
-              tag: 2.12.0b2@sha256:7addad9f06e81fc393b7dc094ce6bc0ab2d8d6b747d868031a7f89fa4bdb6a0c # renovate: docker=ghcr.io/music-assistant/server versioning=pep440
+              tag: 2.12.0b4@sha256:8764c69604fe360086def297474eb1ddd9f41aa419c6d17ce9726969f64553d6 # renovate: docker=ghcr.io/music-assistant/server versioning=pep440
             env:
               TZ: Europe/Berlin
               LOG_LEVEL: info
