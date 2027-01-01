@@ -13,6 +13,8 @@ spec:
       namespace: cnpg-system
     - name: shared-pg
       namespace: database
+    - name: dragonfly
+      namespace: database
     - name: pocket-id
       namespace: identity-system
   components:
@@ -21,6 +23,7 @@ spec:
     - ../../../../components/kopiur/backup
     - ../../../../components/keda/nfs
     - ../../../../components/postgres/pass
+    - ../../../../components/dragonfly/shared
   interval: 1h
   path: ./kubernetes/apps/media/silo/app
   prune: true
@@ -33,6 +36,8 @@ spec:
       APP: silo
       DATABASE_EXTENSIONS: '[{"name":"vector"}]'
       DATABASE_HOST: shared-pg-rw.database.svc.cluster.local
+      DRAGONFLY_CHANNELS: allchannels
+      DRAGONFLY_DB: '5'
       KOPIUR_CAPACITY: "10Gi"
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
