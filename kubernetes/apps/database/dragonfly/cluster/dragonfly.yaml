@@ -8,12 +8,12 @@ spec:
   replicas: 2
 
   aclFromSecret:
-    name: dragonfly-acl
-    key: users.acl
+    name: dragonfly-users
+    key: users_acl
 
   podMetadata:
     annotations:
-      dragonfly.home-ops/acl-revision: '5'
+      dragonfly.home-ops/acl-hash: '${ACL_HASH:=none}'
 
   env:
     - name: MAX_MEMORY

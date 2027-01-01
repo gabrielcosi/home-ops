@@ -14,6 +14,12 @@ spec:
       namespace: database
   interval: 1h
   path: ./kubernetes/apps/database/dragonfly/cluster
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: dragonfly-users
+        optional: true
+    substituteStrategy: Always
   prune: true
   sourceRef:
     kind: ExternalArtifact
