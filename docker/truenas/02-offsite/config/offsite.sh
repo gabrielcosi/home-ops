@@ -20,6 +20,7 @@ while IFS=: read -r bucket mode; do
   case "${mode}" in
     crypt) dest="boxcrypt:${bucket}" ;;
     plain) dest="box:offsite/plain/${bucket}" ;;
+    skip) continue ;;
     *)
       echo "${bucket}: unknown mode '${mode}'"
       failed=1
@@ -46,6 +47,16 @@ if [ "${listed}" -eq 0 ]; then
   echo "OFFSITE_BUCKETS lists no buckets"
   exit 1
 fi
+
+if ! rclone lsf --dirs-only s3: > /tmp/existing; then
+  echo "listing the buckets failed"
+  failed=1
+fi
+while IFS=/ read -r bucket _; do
+  grep -q "^${bucket}:" /tmp/buckets && continue
+  echo "${bucket}: exists but is not in OFFSITE_BUCKETS"
+  failed=1
+done < /tmp/existing
 
 if [ "${failed}" -ne 0 ]; then
   echo "one or more buckets failed to sync"
