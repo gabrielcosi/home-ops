@@ -14,7 +14,7 @@ spec:
   metadata:
     labels:
       app.kubernetes.io/name: renovate
-  image: ghcr.io/renovatebot/renovate:45.54.0@sha256:0e6d2c69e4c0d6c6abfa5912bd50034d7a44a8ca75f188719b975b03c88b1e3c
+  image: ghcr.io/renovatebot/renovate:45.61.0@sha256:0f16f4775c300d3edb661f6c93842921ff0a19bf1400bef28aad93bc4b7957aa
   parallelism: 3
   priorityClassName: batch-low
   affinity:
