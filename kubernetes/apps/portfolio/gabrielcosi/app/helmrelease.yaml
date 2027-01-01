@@ -45,9 +45,6 @@ spec:
                   secretKeyRef:
                     name: gabrielcosi-dragonfly
                     key: url
-            envFrom:
-              - secretRef:
-                  name: gabrielcosi-secrets
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: false
